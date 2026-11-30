@@ -11,6 +11,10 @@
 		"message": "Zapisz wszystkie karty",
 		"description": "Command (Ctrl+Shift+U): 'Save all tabs'"
 	},
+	"commandSaveEntireTabs": {
+		"message": "Zapisz wybrane karty (całe strony)",
+		"description": "Command (no default shortcut): 'Save the selected tabs (entire pages)'"
+	},
 	"commandCustomShortcut": {
 		"message": "Skrót niestandardowy",
 		"description": "Command label: 'Custom shortcut'"
@@ -95,6 +99,10 @@
 		"message": "Zapisz wybór",
 		"description": "Menu entry: 'Save selection'"
 	},
+	"menuEditAndSaveSelection": {
+		"message": "Dodaj adnotację i zapisz wybór...",
+		"description": "Menu entry: 'Annotate and save the selection...'"
+	},
 	"menuSaveFrame": {
 		"message": "Zapisz ramkę",
 		"description": "Menu entry: 'Save frame'"
@@ -114,6 +122,42 @@
 	"menuSaveAllTabs": {
 		"message": "Zapisz wszystkie karty",
 		"description": "Menu entry: 'Save all tabs'"
+	},
+	"menuSaveTabGroup": {
+		"message": "Zapisz grupę kart",
+		"description": "Menu entry: 'Save tab group'"
+	},
+	"menuSaveSelectedTabsInArchive": {
+		"message": "Zapisz wybrane karty w jednym archiwum",
+		"description": "Menu entry: 'Save selected tabs in one archive'"
+	},
+	"menuSaveUnpinnedTabsInArchive": {
+		"message": "Zapisz nieprzypięte karty w jednym archiwum",
+		"description": "Menu entry: 'Save unpinned tabs in one archive'"
+	},
+	"menuSaveAllTabsInArchive": {
+		"message": "Zapisz wszystkie karty w jednym archiwum",
+		"description": "Menu entry: 'Save all tabs in one archive'"
+	},
+	"menuSaveTabGroupInArchive": {
+		"message": "Zapisz grupę kart w jednym archiwum",
+		"description": "Menu entry: 'Save tab group in one archive'"
+	},
+	"menuAddTabToArchive": {
+		"message": "Dodaj kartę do tworzonego archiwum",
+		"description": "Menu entry: 'Add the tab to the archive in progress'"
+	},
+	"menuAddSelectedTabsToArchive": {
+		"message": "Dodaj wybrane karty do tworzonego archiwum",
+		"description": "Menu entry: 'Add the selected tabs to the archive in progress'"
+	},
+	"menuAddTabGroupToArchive": {
+		"message": "Dodaj grupę kart do tworzonego archiwum",
+		"description": "Menu entry: 'Add the tab group to the archive in progress'"
+	},
+	"menuViewArchive": {
+		"message": "Zobacz tworzone archiwum...",
+		"description": "Menu entry: 'View the archive in progress...'"
 	},
 	"menuBatchSaveUrls": {
 		"message": "Zapisz wsadowo adresy URL...",
@@ -211,6 +255,14 @@
 		"message": "wyświetlaj pasek informacyjny podczas przeglądania zapisanej strony",
 		"description": "Options page label: 'display an infobar when viewing a saved page'"
 	},
+	"optionDisplayInfobarFileAccessFirefox": {
+		"message": "SingleFile nie może wyświetlić paska informacyjnego ani zapisać stron otwartych z systemu plików, ponieważ nie ma uprawnień dostępu do plików lokalnych. Aby to naprawić, włącz „Dostęp do lokalnych plików na komputerze” w sekcji „Uprawnienia i dane” na stronie SingleFile w about:addons.",
+		"description": "Options page warning displayed in Firefox when the extension cannot access local files: 'SingleFile cannot display the infobar or save pages opened from the filesystem because it is not allowed to access local files. To fix this, enable \"Access local files on your computer\" in \"Permissions and data\" on the SingleFile page in about:addons.'"
+	},
+	"optionDisplayInfobarFileAccessChromium": {
+		"message": "SingleFile nie może wyświetlić paska informacyjnego ani zapisać stron otwartych z systemu plików, ponieważ nie ma uprawnień dostępu do adresów URL plików. Aby to naprawić, włącz „Zezwalaj na dostęp do adresów URL plików” na stronie SingleFile na stronie rozszerzeń przeglądarki.",
+		"description": "Options page warning displayed in Chromium-based browsers when the extension cannot access file URLs: 'SingleFile cannot display the infobar or save pages opened from the filesystem because it is not allowed to access file URLs. To fix this, enable \"Allow access to file URLs\" on the SingleFile page in the extensions page of the browser.'"
+	},
 	"optionInfobarTemplate": {
 		"message": "szablon zawartości paska informacyjnego",
 		"description": "Options page label: 'template of the infobar content'"
@@ -246,6 +298,10 @@
 	"optionAutoClose": {
 		"message": "automatycznie zamykaj kartę po zapisaniu strony",
 		"description": "Options page label: 'auto-close the tab after the page is saved'"
+	},
+	"optionButtonSaveSelection": {
+		"message": "zapisz wybór, jeśli istnieje, w momencie kliknięcia przycisku SingleFile",
+		"description": "Options page label: 'save the selection, if there is one, when clicking on the SingleFile button'"
 	},
 	"optionCustomShortcut": {
 		"message": "polecenie skrótu klawiaturowego",
@@ -403,6 +459,34 @@
 		"message": "utwórz katalog główny",
 		"description": "Options page label: 'create a root directory'"
 	},
+	"optionArchiveDedupPages": {
+		"message": "przechowuj tylko raz pliki współdzielone przez strony archiwum wielostronicowego",
+		"description": "Options page label: 'store only once the files shared by the pages of a multi-page archive'"
+	},
+	"optionArchiveTableOfContents": {
+		"message": "dodaj spis treści do archiwów wielostronicowych",
+		"description": "Options page label: 'add a table of contents to multi-page archives'"
+	},
+	"optionArchiveMarkUnarchivedLinks": {
+		"message": "oznacz odnośniki do stron, które nie znajdują się w archiwum wielostronicowym",
+		"description": "Options page label: 'mark the links to pages that are not in the multi-page archive'"
+	},
+	"optionArchivePageTransitions": {
+		"message": "przejścia między stronami w archiwach wielostronicowych",
+		"description": "Options page label: 'page transitions in multi-page archives'"
+	},
+	"optionArchivePageTransitionsAuto": {
+		"message": "gdy zapisane strony o to poproszą",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': a transition is displayed only when the saved page asks for one in its stylesheets"
+	},
+	"optionArchivePageTransitionsFade": {
+		"message": "zanikaj",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': 'fade'"
+	},
+	"optionArchivePageTransitionsNone": {
+		"message": "brak",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': 'none'"
+	},
 	"optionDisableCompression": {
 		"message": "wyłącz kompresję",
 		"description": "Options page label: 'disable compression'"
@@ -463,6 +547,10 @@
 		"message": "pomniejsz stronę podczas zapisywania",
 		"description": "Options page label: 'zoom out the page during the capture'"
 	},
+	"optionLoadDeferredContentKeepEmulatedScreenSize": {
+		"message": "zachowaj emulowany rozmiar ekranu podczas zapisywania",
+		"description": "Options page label: 'keep the emulated screen size during the capture'"
+	},
 	"optionLoadDeferredContentDispatchScrollEvent": {
 		"message": "symuluj przewijanie",
 		"description": "Options page label: 'simulate scrolling'"
@@ -515,6 +603,10 @@
 		"message": "usuwaj arkusze stylów dla urządzeń innych niż ekrany",
 		"description": "Options page label: 'remove stylesheets for alternative devices to screens'"
 	},
+	"optionApplyPrintStylesheets": {
+		"message": "zastosuj arkusze stylów do wydruku (zapisz stronę tak, jakby miała zostać wydrukowana)",
+		"description": "Options page label: 'apply the print stylesheets (save the page as it would be printed)'"
+	},
 	"optionsNetworkSubTitle": {
 		"message": "Sieć",
 		"description": "Options sub-title: 'Network'"
@@ -555,6 +647,10 @@
 		"message": "obrazy",
 		"description": "Options page label: 'images'"
 	},
+	"optionLinkBlockedImages": {
+		"message": "wczytaj zablokowane obrazy z oryginalnej witryny (zapisana strona nie jest niezależna)",
+		"description": "Options page label: 'load the blocked images from the original site (the saved page is not self-contained)'"
+	},
 	"optionsDestinationSubTitle": {
 		"message": "Cel",
 		"description": "Options sub-title: 'Destination'"
@@ -570,6 +666,42 @@
 	"optionsAutoSettingsSubTitle": {
 		"message": "Reguły automatycznej konfiguracji",
 		"description": "Options sub-title: the table of rules that pick a profile automatically from the URL of the page being saved"
+	},
+	"optionsGlobalSettingsSubTitle": {
+		"message": "Ustawienia współdzielone przez wszystkie profile",
+		"description": "Options title displayed above the sections that do not depend on the selected profile"
+	},
+	"optionsAutoSaveTabsSubTitle": {
+		"message": "Automatycznie zapisane karty",
+		"description": "Options sub-title: the tab groups and the containers whose tabs are auto-saved"
+	},
+	"optionAutoSaveTabsDescription": {
+		"message": "karty wybranych grup i kontenerów są zapisywane automatycznie, podobnie jak karty wskazane w menu automatycznego zapisywania",
+		"description": "Options page: description displayed under the sub-title 'Auto-saved tabs'"
+	},
+	"optionAutoSaveTabGroups": {
+		"message": "grupy kart",
+		"description": "Options page label: title of the list of tab groups whose tabs are auto-saved"
+	},
+	"optionAutoSaveTabGroupsPermission": {
+		"message": "Zezwól SingleFile na odczytywanie grup kart",
+		"description": "Options page button: asks the browser for the permission to read the names of the tab groups"
+	},
+	"optionAutoSaveTabGroupsEmpty": {
+		"message": "Żadna nazwana grupa kart nie jest otwarta",
+		"description": "Options page: text displayed in place of the list of tab groups when there is none"
+	},
+	"optionAutoSaveTabGroupNotOpen": {
+		"message": "(nieotwarta)",
+		"description": "Options page: suffix displayed after the name of a checked tab group that is not open in the browser"
+	},
+	"optionAutoSaveContainers": {
+		"message": "kontenery",
+		"description": "Options page label: title of the list of containers (Firefox) whose tabs are auto-saved"
+	},
+	"optionAutoSaveNoContainer": {
+		"message": "karty bez kontenera",
+		"description": "Options page option: auto-save the tabs that are not in a container (Firefox)"
 	},
 	"optionsDeleteDisplayedRulesConfirm": {
 		"message": "Potwierdź usunięcie wszystkich wyświetlanych reguł",
@@ -1097,13 +1229,17 @@
 		"message": "Sformatuj stronę dla lepszej czytelności",
 		"description": "Title of the button 'Format the page for better readability' in the editor"
 	},
+	"editorEditInfobar": {
+		"message": "Edytuj komunikat na pasku informacyjnym",
+		"description": "Title of the button 'Edit the infobar message' in the editor, also the text of the prompt asking for the message"
+	},
 	"editorCutInnerPage": {
-		"message": "Włącz/wyłącz usuwanie elementów wewnętrznych",
-		"description": "Title of the button 'Enable/disable removing of internal elements' in the editor"
+		"message": "Usuń element pod kursorem myszy (czerwone obramowanie)",
+		"description": "Title of the button 'Remove the element under the mouse' in the editor"
 	},
 	"editorCutOuterPage": {
-		"message": "Włącz/wyłącz usuwanie elementów zewnętrznych",
-		"description": "Title of the button 'Enable/disable removing of external elements' in the editor"
+		"message": "Zachowaj element pod kursorem myszy i usuń całą resztę (zielone obramowanie)",
+		"description": "Title of the button 'Keep the element under the mouse and remove everything else' in the editor"
 	},
 	"editorUndoCutPage": {
 		"message": "Przywróć ostatni usunięty element",
@@ -1140,6 +1276,14 @@
 	"pendingsCancelAllButton": {
 		"message": "Anuluj wszystkie",
 		"description": "Pending saves button 'Cancel all'"
+	},
+	"pendingsPauseButton": {
+		"message": "Wstrzymaj",
+		"description": "Pending saves button 'Pause'"
+	},
+	"pendingsResumeButton": {
+		"message": "Wznów",
+		"description": "Pending saves button 'Resume'"
 	},
 	"pendingsURLTitle": {
 		"message": "Adres URL",
@@ -1208,6 +1352,10 @@
 	"batchSaveUrlsSavePagesButton": {
 		"message": "Zapisz strony",
 		"description": "label of the button 'Save pages'"
+	},
+	"batchSaveUrlsAddToArchiveButton": {
+		"message": "Dodaj do tworzonego archiwum",
+		"description": "Button label in the 'batch save URLs' page: 'Add to the archive in progress'"
 	},
 	"batchSaveUrlsURLTitle": {
 		"message": "Adres URL",
@@ -1319,7 +1467,7 @@
 	},
 	"menusUseForAllStatus": {
 		"message": "Wszystkie menu używają teraz tych wpisów.",
-		"description": "Menu editor status after using a layout for all menus"
+		"description": "Menu editor status after applying the entries of a menu to all the menus"
 	},
 	"menusContextPage": {
 		"message": "Strona",
@@ -1471,7 +1619,7 @@
 	},
 	"menusJsonLabel": {
 		"message": "Menu jako JSON",
-		"description": "Menu editor section: 'Layout as JSON'"
+		"description": "Menu editor section: 'Menus as JSON'"
 	},
 	"menusJsonApplyButton": {
 		"message": "Zastosuj",
@@ -1528,5 +1676,49 @@
 	"menusContextHelp": {
 		"message": "Ten wpis nie jest wyświetlany w wybranym kontekście ($1).",
 		"description": "Menu editor note for an entry whose contexts exclude the context selected above the list"
+	},
+	"archiveTitle": {
+		"message": "Tworzone archiwum",
+		"description": "Title of the 'Archive in progress' page, which lists the pages added to a multi-page archive before it is saved"
+	},
+	"archiveNoPages": {
+		"message": "Brak stron",
+		"description": "Text displayed in the 'Archive in progress' page when no page has been added"
+	},
+	"archiveRemoveAllButton": {
+		"message": "Usuń wszystkie",
+		"description": "Button label in the 'Archive in progress' page: 'Remove all'"
+	},
+	"archiveSaveButton": {
+		"message": "Zapisz archiwum",
+		"description": "Button label in the 'Archive in progress' page: 'Save the archive'"
+	},
+	"archiveFilenameLabel": {
+		"message": "Nazwa pliku",
+		"description": "Label of the file name field in the 'Archive in progress' page"
+	},
+	"archiveProfileLabel": {
+		"message": "Profil",
+		"description": "Label of the profile dropdown in the 'Archive in progress' page"
+	},
+	"archiveMoveUpButton": {
+		"message": "Przenieś w górę",
+		"description": "Tooltip of the button moving a page up in the 'Archive in progress' page"
+	},
+	"archiveMoveDownButton": {
+		"message": "Przenieś w dół",
+		"description": "Tooltip of the button moving a page down in the 'Archive in progress' page"
+	},
+	"archiveRemoveButton": {
+		"message": "Usuń",
+		"description": "Tooltip of the button removing a page in the 'Archive in progress' page"
+	},
+	"archiveNotSaved": {
+		"message": "niezapisana",
+		"description": "Status displayed in the 'Archive in progress' page for a page that could not be saved"
+	},
+	"archiveFailedPages": {
+		"message": "Strony niezapisane: $1",
+		"description": "Text displayed in the 'Archive in progress' page with the number of pages that could not be saved"
 	}
 }

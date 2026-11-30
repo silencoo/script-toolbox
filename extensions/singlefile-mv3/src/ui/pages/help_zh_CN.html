@@ -16,7 +16,7 @@
             <h2>SingleFile</h2>
             <h4>将整个页面保存到单个HTML文件中</h4>
         </div><span id="index"><a href="#getting-started">开始使用</a>-<a href="#general-notes">附加说明</a>-<a
-                href="#options">选项说明</a>-<a href="#annotation-editor">注释编辑器</a>-<a href="#notes">技术说明</a>-<a
+                href="#options">选项说明</a>-<a href="#multi-page-archives">多页存档</a>-<a href="#annotation-editor">注释编辑器</a>-<a href="#notes">技术说明</a>-<a
                 href="#template-variables">模板变量</a>-<a href="#template-functions">模板函数</a>-<a
                 href="#external-messages">与其他扩展集成</a>-<a href="#known-issues">已知问题</a>-<a
                 href="#unknown-issues">排除未知问题</a>-<a href="#contributors">贡献者</a></span>
@@ -41,9 +41,11 @@
                     <li>您还可以一键处理多个选项卡并保存：<ul>
                             <li id="selectableTabsMenu">所选选项卡，</li>
                             <li>或未缝合的标签，</li>
-                            <li>或所有选项卡。</li>
+                            <li>或所有选项卡，</li>
+                            <li>或当前标签页所在标签页组中的标签页。</li>
                         </ul>
                     </li>
+                    <li>您还可以将多个选项卡保存到一个文件中，或分步创建这样的文件，请参阅<a href="#multi-page-archives">多页存档</a>。</li>
                     <li id="autoSaveMenu">上下文菜单还允许您激活以下内容的自动保存：<ul>
                             <li>当前标签，</li>
                             <li>或未缝合的标签，</li>
@@ -52,13 +54,13 @@
                     </li>
                     <li>在使用保存页面之前，您可以突出显示文本、添加注释、格式化和删除内容<a href="#annotation-editor">注释编辑器</a>通过在上下文菜单中选择“注释并保存页面…”
                     </li>
-                    <li id="autoSaveHint">当自动保存功能处于活动状态时，页面每次加载后（如果没有，则在卸载前）都会自动保存。</li>
+                    <li id="autoSaveHint">当自动保存功能处于活动状态时，页面每次加载后（如果没有，则在卸载前）都会自动保存。页面在滚动时加载的内容，只有在您滚动到该处后才会被保存。</li>
                     <li>从上下文菜单中选择“保存选择”，而不首先选择任何内容，以显示一个选择器，该选择器将通过用鼠标悬停在内容上来帮助您选择内容。</li>
                     <li>您可以在选项页面的“菜单”部分自定义菜单中显示的条目及其顺序。</li>
                     <li>右键单击SingleFile按钮，选择“选项”打开选项页面。</li>
                     <li id="saveToGDriveHint">启用“目的地&gt;上传到Google Drive”选项，将页面上传到Google云端硬盘</li>
                     <li id="shortcutsSection">
-                        您可以使用可自定义的快捷键Ctrl+Shift+Y保存当前选项卡或所选选项卡。转到about:addons，在齿轮菜单中选择“管理扩展快捷方式”，在Firefox中更改它。首选chrome://extensions/shortcuts在Chrome中更改它。。
+                        您可以使用可自定义的快捷键Ctrl+Shift+Y保存当前选项卡或所选选项卡。请注意，如果页面中选中了文本，此快捷键只保存所选内容而不是整个页面。要始终保存整个页面，请为命令“Save the selected tabs (entire pages)”指定快捷键，该命令没有默认快捷键。转到about:addons，在齿轮菜单中选择“管理扩展快捷方式”，在Firefox中更改它。首选chrome://extensions/shortcuts在Chrome中更改它。。
                     </li>
                     <li>默认保存文件夹是在浏览器中配置的下载文件夹，参见Firefox中的about:preferences，chrome://settings在Chrome浏览器中，在Safari浏览器中选择“设置”&gt;“常规”&gt;“文件下载位置”。
                     </li>
@@ -99,6 +101,9 @@
                     <li data-options-label="autoCloseLabel"><span class="option">选项：保存页面后自动关闭选项卡</span>
                         <p>选中此选项可在保存内部显示的页面后自动关闭选项卡。</p>
                     </li>
+                    <li data-options-label="buttonSaveSelectionLabel"><span class="option">选项：单击SingleFile按钮时保存所选内容（如果有）</span>
+                        <p>选中此选项后，如果页面中有选中的内容，单击SingleFile按钮时只保存所选内容。未选中任何内容时，保存整个页面。上下文菜单的条目不受此选项影响。</p>
+                    </li>
                     <li data-options-label="customShortcutLabel">
                         <span class="option">选项：键盘快捷命令</span>
                         <p>使用此选项可以选择哪个自定义键盘快捷命令（在浏览器扩展的快捷键页面中定义）将触发当前配置文件。当在此处分配了快捷键后，使用该快捷键将按照此配置文件的设置保存页面。</p>
@@ -115,7 +120,7 @@
                         <p>模板示例：</p>
                         <ul>
                             <li><code>{page-title} ({date-iso} {time-locale}).html</code>将为标题为“SingleFile简介”的页面生成类似“SingleFile介绍（2018-09-15
-                                11_06_03 PM）.html”的文件名。</li>
+                                11：06：03 PM）.html”的文件名。</li>
                             <li><code>archives/{url-last-segment} - {date-iso}</code>将为托管在上的页面生成类似“welcome-2018-09-15”的文件名https://example.com/welcome.html.保存的文件将保存在子目录“archives”中。
                             </li>
                             <li><code>archives/{year-locale}/{month-locale}/{day-locale}/{page-title}.html</code>将生成文件名，如“Introduction
@@ -170,6 +175,24 @@
                     <li data-options-label="createRootDirectoryLabel"><span class="option">选项：创建根目录</span>
                         <p>选中此选项可在ZIP文件中创建根目录。目录名由时间戳和显示已保存页面的选项卡的标识符组成。</p>
                     </li>
+                    <li data-options-label="archiveDedupPagesLabel"><span class="option">选项：多页存档中各页面共用的文件只存储一次</span>
+                        <p>选中此选项后，<a href="#multi-page-archives">多页存档</a>中多个页面共用的文件（例如图像、字体、样式表）只存储一次。当页面来自同一网站时，存档会更小。在ZIP文件中，每个重复文件都会被替换为指向已存储文件的符号链接。请注意，不支持ZIP文件中符号链接的工具（例如Windows的文件资源管理器）会解压出一个小的文本文件，而不是重复的文件。</p>
+                    </li>
+                    <li data-options-label="archiveTableOfContentsLabel"><span class="option">选项：为多页存档添加目录</span>
+                        <p>取消选中此选项可保存不带目录的<a href="#multi-page-archives">多页存档</a>。此时存档会打开第一个页面，其他页面只能通过已保存页面中的链接访问。</p>
+                    </li>
+                    <li data-options-label="archiveMarkUnarchivedLinksLabel"><span class="option">选项：标记指向不在多页存档中的页面的链接</span>
+                        <p>选中此选项后，指向未保存在<a href="#multi-page-archives">多页存档</a>中的页面的每个链接后面都会显示一个小箭头。这样的链接会打开原始网站。箭头是在显示存档时添加的，已保存的页面不会被修改。</p>
+                    </li>
+                    <li data-options-label="archivePageTransitionsLabel"><span class="option">选项：多页存档中的页面过渡效果</span>
+                        <p>选择在<a href="#multi-page-archives">多页存档</a>的页面之间切换时显示的过渡效果：</p>
+                        <ul>
+                            <li><code>“when the saved pages ask for it”</code>：仅当离开的页面在其样式表中要求过渡效果时才显示（默认）。</li>
+                            <li><code>“fade”</code>：始终显示淡入淡出效果。</li>
+                            <li><code>“none”</code>：不显示过渡效果。</li>
+                        </ul>
+                        <p>当系统设置为减少动态效果时，不显示任何过渡效果。</p>
+                    </li>
                     <li data-options-label="disableCompressionLabel"><span class="option">选项：禁用压缩</span>
                         <p>选中此选项可禁用ZIP文件的压缩。这有助于减少CPU消耗和保存页面所需的时间，但会增加生成的文件的大小。</p>
                     </li>
@@ -209,7 +232,7 @@
                             original src”、“data-sf-original href”）。对于CSS内容，URL存储为以“原始URL:”开头的注释。</p>
                     </li>
                     <li data-options-label="removeInfobarSavedDateLabel"><span class="option">选项：不包括保存的日期</span>
-                        <p>选中此选项可删除已保存页面中包含并显示在信息栏中的已保存日期。</p>
+                        <p>选中此选项可删除已保存页面中包含并显示在信息栏中的已保存日期。当页面保存为 ZIP 文件或自解压 ZIP 文件时，其中的文件日期均为 1980 年 1 月 1 日，文件中也不记录保存时间：对同一未更改的页面保存两次会得到相同的文件，受密码保护的文件除外。</p>
                     </li>
                     <li data-options-label="saveRawPageLabel"><span class="option">选项：保存原始页面</span>
                         <p>选中此选项可保存浏览器收到的原始HTML文件。选中此选项后，页面将保存为禁用JavaScript。选中此选项可能会更改文档。</p>
@@ -222,6 +245,7 @@
                             class="option">选项：查看保存的页面时显示信息栏</span>
                         <p>选中此选项可在查看已保存的页面时，在页面右上角显示ℹ按钮。单击此按钮，您可以获取有关保存日期的更多信息并打开原始URL。</p>
                         <p class="notice">建议<u>选中</u>此选项</p>
+                        <p class="notice">在 Firefox 153 及更高版本中，只有在 about:addons 的 SingleFile 页面的“权限和数据”中启用“访问计算机上的本地文件”权限后，才会显示信息栏。在基于 Chromium 的浏览器中，必须在扩展页面中启用“允许访问文件URL”选项。</p>
                     </li>
                     <li data-options-label="infobarTemplateLabel"><span class="option">选项：信息栏内容模板</span>
                         <p>该模板允许您自定义信息栏中显示的内容。您可以使用任何有效字符，<code>\n</code>表示换行或<code>\t</code>表示制表符。您还可以使用以下任何变量<a
@@ -255,6 +279,10 @@
                     <li data-options-label="removeAlternativeMediasLabel"><span class="option">选项：删除屏幕替代设备的样式表</span>
                         <p>选中此选项可删除不用于屏幕显示的样式表，如打印预览和语音合成器的样式表。选中此选项可以帮助减小文件的大小。</p>
                     </li>
+                    <li data-options-label="applyPrintStylesheetsLabel"><span class="option">选项：应用打印样式表（按打印效果保存页面）</span>
+                        <p>选中此选项可按网站为打印提供的布局保存页面。在提供打印布局的网站上，该布局通常只显示文章，不显示导航和广告。保存的页面在屏幕上显示时会应用为打印编写的样式表，仅用于屏幕的样式表会被删除。选中此选项时，“删除隐藏元素”选项将被忽略，因为打印布局可能会显示在屏幕上隐藏的元素，因此文件可能会更大。对于不提供打印样式表的网站，此选项无效。</p>
+                        <p class="notice">建议<u>取消选中</u>此选项</p>
+                    </li>
                     <li data-options-label="groupDuplicateStylesheetsLabel"><span class="option">选项：将重复的样式表分组在一起</span>
                         <p>选中此选项可将所有重复的内联样式表组合在一起。选中此选项不应更改文档，并且可以大大减小文件的大小。对于基于ZIP文件的存档格式，此选项将被忽略。请注意，此选项需要启用JavaScript才能正常运行。
                         </p>
@@ -276,6 +304,8 @@
                     </li>
                     <li data-options-label="loadDeferredContentLabel"><span class="option">选项：保存滚动时加载的内容</span>
                         <p>选中此选项可保存所有尚未显示的延迟内容（图像、帧，以及页面在滚动时卸载的消息）。这可能有助于在不滚动页面的情况下保存所有图像。此功能已尽最大努力，并不能保证在所有网站上都能正常工作。这也会增加保存页面所需的时间。
+                        </p>
+                        <p>此选项对自动保存无效，自动保存会按页面当前显示的内容进行保存。如需自动保存包含全部内容的页面，请在保存前滚动浏览整个页面。
                         </p>
                         <p class="notice">建议<u>选中</u>此选项</p>
                     </li>
@@ -439,6 +469,7 @@
                     </li>
                     <li data-options-label="saveToRestFormApiLabel"><span class="option">选项：上传到REST表单API</span>
                         <p>选中此选项可将页面保存在接受表单数据的API终结点上。</p>
+                        <p>如果API返回的JSON对象包含值为HTTP(S) URL的<code>url</code>属性，则在选中“在新选项卡中打开已保存的页面”选项时显示该URL，“将新书签链接到已保存的页面”选项也会使用该URL。</p>
                         <p class="notice">建议<u>取消选中</u>此选项</p>
                     </li>
                     <li data-options-label="saveToRestFormApiUrlLabel"><span class="option">选项：URL</span>
@@ -458,6 +489,9 @@
                 <ul>
                     <li data-options-label="blockResourcesLabel"><span class="option">选项：被阻止的资源</span>
                         <p>选中以下选项以阻止下载相应的资源类型。</p>
+                    </li>
+                    <li data-options-label="linkBlockedImagesLabel"><span class="option">选项：从原始网站加载被阻止的图像</span>
+                        <p>此选项需要先阻止图像。选中此选项可在保存的页面中保留图像的地址，而不是将图像删除。保存的页面会小得多，并从原始网站显示图像。这意味着保存的页面不是自包含的：打开页面时，浏览器会连接原始网站，该网站可以得知页面被阅读；在离线时、网站删除图像时或网站拒绝向保存的页面发送图像时，图像不会显示。</p>
                     </li>
                     <li data-options-label="blockMixedContentLabel"><span class="option">选项：阻止混合内容</span>
                         <p>选中此选项可在以HTTPS查看页面时阻止从HTTP提供的活动内容。您可以找到有关混合内容页面的更多信息<a
@@ -589,9 +623,11 @@
                             <li><strong>什么是存在证明（数据锚定）？</strong><br>数据锚定包括通过将数据链接到防篡改和带时间戳的区块链来为数据构建带时间戳存在证明。数据锚定实施依赖于比特币区块链的弹性和不变性，以提供最佳的安全级别
                             </li>
                             <li><strong>这如何保护我的数据？</strong><br>锚定机制仅处理数据展示。您的数据将保留在您计算指纹的地方，即浏览器中。他们的机密性完全得到了保护。</li>
-                            <li><strong>备份后的第二天，您可以在此处免费获得证明收据：<a
-                                        href="https://gildas-lormeau.github.io/singlefile-woleet/index.html"
-                                        target="_blank">gildas-lormeau.github.io/singlefile-woleet/index.html</a>证明收据将用于验证证据的有效性</strong>
+                            <li><strong>如何获得证明？</strong><br>证明是一个称为证明收据的文件。SingleFile不会将其与页面一起保存。您需要自行免费下载，地址为<a
+                                    href="https://gildas-lormeau.github.io/singlefile-woleet/index.html"
+                                    target="_blank">gildas-lormeau.github.io/singlefile-woleet/index.html</a>。页面保存几小时后即可获得收据。为保险起见，请等到第二天。
+                            </li>
+                            <li><strong>为什么要下载证明收据？</strong><br>在您下载之前，收据仅存储在Woleet的服务器上。如果该服务停止，未下载的收据将会丢失，页面也将无法再被证明。下载后，无需Woleet即可验证收据。请将其与保存的页面放在同一文件夹中。请勿修改保存的页面：收据仅对保存时的原始文件有效。
                             </li>
                         </ul>
                         <p>更多信息<a href="https://doc.woleet.io" target="_blank">doc.woleet.io</a></p>
@@ -634,6 +670,16 @@
                         <p>选中此选项可显示用于为每条规则关联自动保存所用配置文件（或禁用自动保存）的列。</p>
                     </li>
                 </ul>
+                <p id="auto-saved-tabs">自动保存的标签页</p>
+                <ul>
+                    <li>此部分允许您自动保存某些标签页组中的标签页，在Firefox中还可以自动保存某些容器中的标签页。除了在自动保存菜单中选择的标签页之外，已勾选的组和容器中的标签页也会被自动保存。这些设置由所有配置文件共享。针对某个URL禁用自动保存的自动设置规则仍然有效。</li>
+                    <li data-options-label="autoSaveTabGroupsLabel"><span class="option">选项：标签页组</span>
+                        <p>勾选需要自动保存其标签页的标签页组。读取标签页组的名称需要一项权限，请点击“Allow SingleFile to read the tab groups”按钮授予该权限。组通过其名称来识别：没有名称的组无法选择，名称相同的组会被一起选中，重命名后的组需要重新勾选。已勾选但未打开的组的名称会以变暗的方式保留在列表中。</p>
+                    </li>
+                    <li data-options-label="autoSaveContainersLabel"><span class="option">选项：容器</span>
+                        <p>勾选需要自动保存其标签页的容器（仅限Firefox）。“Tabs without a container”用于选择不在任何容器中的标签页。</p>
+                    </li>
+                </ul>
                 <p id="menus">菜单</p>
                 <ul>
                     <li data-options-label="menusEditorLabel" id="menusOption"><span class="option">选项：选择菜单中显示的条目及其顺序</span>
@@ -653,6 +699,44 @@
                     <li><span class="option">重置</span>
                         <p>将所有选项重置为默认值。</p>
                     </li>
+                </ul>
+            </li>
+            <li><a id="multi-page-archives">多页存档</a>
+                <p>多页存档是一个包含多个已保存页面的文件。打开时会显示列出这些页面的目录。在存档的页面中，指向存档内另一个页面的链接会打开已保存的副本，而不是原始网站。</p>
+                <p>将选项卡保存到同一个存档</p>
+                <ul>
+                    <li>打开SingleFile按钮<img class="icon" src="../resources/icon_16.png">的上下文菜单，选择“保存标签页”，然后选择：<ul>
+                            <li id="selectableTabsArchiveMenu">“将选中标签页保存到同一个存档”，</li>
+                            <li>或“将未固定标签页保存到同一个存档”，</li>
+                            <li>或“将所有标签页保存到同一个存档”，</li>
+                            <li>或“Save tab group in one archive”，保存当前标签页所在标签页组中的标签页。</li>
+                        </ul>
+                    </li>
+                    <li>页面按选项卡的顺序排列。文件使用第一个选项卡的名称和保存位置。</li>
+                    <li>无法保存的选项卡不会包含在存档中。保存存档时，会显示一条错误消息，列出缺少的选项卡。</li>
+                </ul>
+                <p>分步创建存档</p>
+                <ul>
+                    <li>在“保存标签页”菜单中选择：<ul>
+                            <li>“Add the tab to the archive in progress”，</li>
+                            <li id="selectableTabsAddMenu">或“Add the selected tabs to the archive in progress”，</li>
+                            <li>或“Add the tab group to the archive in progress”，添加当前标签页所在标签页组中的标签页。</li>
+                        </ul>
+                        页面会被保存并保留在SingleFile中，此时不会写入任何文件。
+                    </li>
+                    <li>要添加链接，请在上下文菜单中选择“批量保存网址...”或“保存所选链接”，然后在列出网址的页面中单击“Add to the archive in progress”。</li>
+                    <li>在“保存标签页”菜单中选择“View the archive in progress...”以显示已添加的页面。您可以重命名页面、更改页面顺序和移除页面。选择文件名和配置文件，然后单击“Save the archive”。</li>
+                    <li>无法保存的页面会在列表中显示为“not saved”。它不会写入存档，并会保留在列表中，直到您将其移除。</li>
+                    <li>保存存档后，页面仍保留在列表中，直到您将其移除。您可以添加更多页面并再次保存存档。</li>
+                    <li>如果已在选项页面的“菜单”部分将“Add the tab to the archive in progress”添加到页面的上下文菜单中，则在链接上使用它会添加该链接指向的页面，而不是当前页面。</li>
+                    <li>您可以在浏览器的扩展快捷键页面中为“Add the tab to the archive in progress”和“Archive in progress”指定键盘快捷键。它们没有默认快捷键。</li>
+                    <li>隐私窗口的选项卡无法添加到正在创建的存档中。</li>
+                </ul>
+                <p>存档的格式</p>
+                <ul>
+                    <li>格式由“文件格式&gt;格式”选项决定。使用“HTML”格式时，存档会保存为“自解压缩 ZIP（通用）”文件，因为HTML文件无法包含多个页面。</li>
+                    <li>以“ZIP”格式保存的存档无法在浏览器中打开，但可以在注释编辑器中打开。</li>
+                    <li>多页存档不能使用密码保护。</li>
                 </ul>
             </li>
             <li><a id="annotation-editor">注释编辑器</a>
@@ -711,13 +795,13 @@
                     <li><code>{page-author}</code>: 页面的作者</li>
                     <li><code>{page-creator}</code>: 页面的创建者</li>
                     <li><code>{page-publisher}</code>: 页面的出版者</li>
-                    <li><code>{datetime-iso}</code>: 保存日期和时间的 ISO 格式（例如 "2018-09-15T22_38_26_317Z"）</li>
-                    <li><code>{datetime-utc}</code>: 保存日期和时间的 UTC 格式（例如 "Sat, 15 Sep 2018 22_38_26 GMT"）</li>
-                    <li><code>{datetime-locale}</code>: 日期和时间的本地化值（例如 "9_16_2018, 12_54_31 AM"）</li>
-                    <li><code>{date-iso}</code>: 保存日期的 ISO 格式（例如 "2018-09-15"）</li>
+                    <li><code>{datetime-iso}</code>: 保存日期和时间的 ISO 格式（UTC，例如 "2018-09-15T22:38:26.317Z"）</li>
+                    <li><code>{datetime-utc}</code>: 保存日期和时间的 UTC 格式（例如 "Sat, 15 Sep 2018 22:38:26 GMT"）</li>
+                    <li><code>{datetime-locale}</code>: 日期和时间的本地化值（例如 "9_16_2018, 12:54:31 AM"）</li>
+                    <li><code>{date-iso}</code>: 保存日期的 ISO 格式（UTC，例如 "2018-09-15"）</li>
                     <li><code>{date-locale}</code>: 保存日期的本地化值（例如 "16_09_2018"）</li>
-                    <li><code>{time-iso}</code>: 保存时间的 ISO 格式（例如 "22_38_26_317"）</li>
-                    <li><code>{time-locale}</code>: 保存时间的本地化值（例如 "00_38_26"）</li>
+                    <li><code>{time-iso}</code>: 保存时间的 ISO 格式（UTC，例如 "22:38:26.317"）</li>
+                    <li><code>{time-locale}</code>: 保存时间的本地化值（例如 "00:38:26"）</li>
                     <li><code>{time-ms}</code>: 保存时间的 Unix Epoch 后的毫秒数（例如 1563582018000）</li>
                     <li><code>{day-utc}</code>: 保存日期的 UTC 格式的天数（例如 "15"）</li>
                     <li><code>{day-locale}</code>: 天数的本地化值（例如 "15"）</li>
@@ -731,13 +815,13 @@
                     <li><code>{minutes-locale}</code>: 分钟的本地化值（例如 "38"）</li>
                     <li><code>{seconds-utc}</code>: 保存日期的 UTC 格式的秒数（例如 "31"）</li>
                     <li><code>{seconds-locale}</code>: 秒数的本地化值（例如 "31"）</li>
-                    <li><code>{visit-datetime-iso}</code>: 访问日期和时间的 ISO 格式（例如 "2018-09-15T22_38_26_317Z"）</li>
-                    <li><code>{visit-datetime-utc}</code>: 访问日期和时间的 UTC 格式（例如 "Sat, 15 Sep 2018 22_38_26 GMT"）</li>
-                    <li><code>{visit-datetime-locale}</code>: 日期和时间的本地化值（例如 "9_16_2018, 12_54_31 AM"）</li>
-                    <li><code>{visit-date-iso}</code>: 访问日期的 ISO 格式（例如 "2018-09-15"）</li>
+                    <li><code>{visit-datetime-iso}</code>: 访问日期和时间的 ISO 格式（UTC，例如 "2018-09-15T22:38:26.317Z"）</li>
+                    <li><code>{visit-datetime-utc}</code>: 访问日期和时间的 UTC 格式（例如 "Sat, 15 Sep 2018 22:38:26 GMT"）</li>
+                    <li><code>{visit-datetime-locale}</code>: 日期和时间的本地化值（例如 "9_16_2018, 12:54:31 AM"）</li>
+                    <li><code>{visit-date-iso}</code>: 访问日期的 ISO 格式（UTC，例如 "2018-09-15"）</li>
                     <li><code>{visit-date-locale}</code>: 访问日期的本地化值（例如 "16_09_2018"）</li>
-                    <li><code>{visit-time-iso}</code>: 访问时间的 ISO 格式（例如 "22_38_26_317"）</li>
-                    <li><code>{visit-time-locale}</code>: 访问时间的本地化值（例如 "00_38_26"）</li>
+                    <li><code>{visit-time-iso}</code>: 访问时间的 ISO 格式（UTC，例如 "22:38:26.317"）</li>
+                    <li><code>{visit-time-locale}</code>: 访问时间的本地化值（例如 "00:38:26"）</li>
                     <li><code>{visit-time-ms}</code>: 访问时间的 Unix Epoch 后的毫秒数（例如 1563582018000）</li>
                     <li><code>{visit-day-utc}</code>: 访问日期的 UTC 格式的天数（例如 "15"）</li>
                     <li><code>{visit-day-locale}</code>: 访问日期的本地化天数（例如 "15"）</li>
@@ -788,6 +872,9 @@
                     <li><code>{profile-name}</code>: 用于保存页面的配置文件名称</li>
                     <li><code>{filename-extension}</code>: 根据文件格式的文件名扩展名（例如 "html"、"u.zip.html"、"zip.html"、"zip"）</li>
                     <li><code>{save-action}</code>: 保存页面时使用的操作（例如 "page"、"selection"）</li>
+                    <li><code>{singlefile-name}</code>: 用于保存页面的应用程序名称（即 "SingleFile"）</li>
+                    <li><code>{singlefile-version}</code>: 用于保存页面的应用程序版本（例如 "1.43.0"）</li>
+                    <li><code>{singlefile-url}</code>: SingleFile 网站的地址（即 "https://www.getsinglefile.com"）</li>
                     <li><code>{options-json}</code>: 用于保存页面的选项的 JSON 表示。每个属性名称采用小驼峰命名法（例如 "blockScripts"）</li>
                     <li><code>{options-text}</code>: 用于保存页面的选项的文本表示。文本表示由选项及其值的列表组成，以换行符分隔（例如 "saveRawPage:
                         false\includeInfobar: true..."）</li>
@@ -817,6 +904,11 @@
                         不等于 <code>expected</code>，则返回 <code>trueValue</code>，否则返回 <code>falseValue</code>（例如
                         "%if-not-equals&lt;{page-title}|Untitled|{page-title}|{page-heading}&gt;" 当页面标题不等于 "Untitled"
                         时返回页面标题，否者返回页面标题）。</li>
+                    <li><code>%switch&lt;value|case1|result1|case2|result2|...|default&gt;</code>: 将 <code>value</code>
+                        依次与每个 <code>case</code> 比较，返回第一个相等项对应的 <code>result</code>，如果都不相等则返回
+                        <code>default</code>（例如 "%switch&lt;{url-hostname-domain}|bbc|BBC|imdb|IMDb|%capitalize&lt;{url-hostname-domain}&gt;&gt;"
+                        当域名为 "bbc" 时返回 "BBC"，为 "imdb" 时返回 "IMDb"，否则返回首字母大写的域名）。
+                    </li>
                     <li><code>%if-contains&lt;value|expected|trueValue|falseValue&gt;</code>: 如果 <code>value</code> 包含
                         <code>expected</code>，则返回 <code>trueValue</code>，否则返回 <code>falseValue</code>（例如
                         "%if-contains&lt;{page-title}|Untitled|{page-heading}|{page-title}&gt;" 当页面标题包含 "Untitled"
@@ -944,6 +1036,14 @@
                     <li><code>"save-selected-tabs"</code>：保存所选选项卡</li>
                     <li><code>"save-unpinned-tabs"</code>：保存未固定的选项卡</li>
                     <li><code>"save-all-tabs"</code>：保存所有选项卡</li>
+                    <li><code>"save-tab-group"</code>: save the tabs of the tab group of the current tab</li>
+                    <li><code>"save-selected-tabs-in-archive"</code>：将所选选项卡保存到同一个存档中</li>
+                    <li><code>"save-unpinned-tabs-in-archive"</code>：将未固定的选项卡保存到同一个存档中</li>
+                    <li><code>"save-all-tabs-in-archive"</code>：将所有选项卡保存到同一个存档中</li>
+                    <li><code>"save-tab-group-in-archive"</code>: save the tabs of the tab group of the current tab in one archive</li>
+                    <li><code>"add-tab-to-archive"</code>: add the current tab to the archive in progress</li>
+                    <li><code>"add-selected-tabs-to-archive"</code>: add the selected tabs to the archive in progress</li>
+                    <li><code>"add-tab-group-to-archive"</code>: add the tabs of the tab group of the current tab to the archive in progress</li>
                 </ul>
                 </p>
             </li>
@@ -976,6 +1076,7 @@
                         </ul>
                     </li>
                     <li>火狐<ul>
+                            <li>自 Firefox 153 起，您必须在 about:addons 的 SingleFile 页面的“权限和数据”中启用“访问计算机上的本地文件”权限，以便在查看已保存的页面时显示信息栏，保存或注释存储在文件系统上的页面。</li>
                             <li>如果设置为“提示输入名称”，则“文件名&gt;文件名冲突解决”选项不起作用。</li>
                             <li>有时，SingleFile无法保存沙盒iframe的内容。</li>
                             <li>在处理文件系统中的页面时，外部资源（如图像、样式表、字体等）将不会嵌入到保存的页面中。</li>
@@ -1029,6 +1130,7 @@
                     <li>土耳其语翻译由hbaklan943完成(<a href="https://github.com/hbaklan943" target="_blank">GitHub配置文件</a>)</li>
                     <li>乌克兰语翻译由perdolka完成(<a href="https://github.com/perdolka" target="_blank">GitHub配置文件</a>)吉尔达斯·洛默
                     </li>
+                    <li>越南语翻译由dinhkarate完成(<a href="https://github.com/dinhkarate" target="_blank">GitHub配置文件</a>)</li>
                 </ul>
             </li>
             <li><a id="icons">图标</a>

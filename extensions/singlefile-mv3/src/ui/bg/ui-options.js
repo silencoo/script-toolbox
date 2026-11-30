@@ -33,10 +33,14 @@ import {
 } from "./../common/filename-replacement.js";
 
 const EXTERNAL_CAPTURE_PING_DELAY = 15000;
+const TAB_GROUPS_PERMISSION = "tabGroups";
+const DEFAULT_CONTAINER_ID = "firefox-default";
+const AUTO_SAVE_TABS_INPUT_CLASS = "auto-save-tabs-input";
 const EXTERNAL_CAPTURE_PENDING_REQUEST_TIMEOUT = 300000;
 const HELP_ICON_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAABIUlEQVQ4y+2TsarCMBSGvxTBRdqiUZAWOrhJB9EXcPKFfCvfQYfulUKHDqXg4CYUJSioYO4mSDX3ttzt3n87fMlHTpIjlsulxpDZbEYYhgghSNOUOI5Ny2mZYBAELBYLer0eAJ7ncTweKYri4x7LJJRS0u12n7XrukgpjSc0CpVSXK/XZ32/31FKNW85z3PW6zXT6RSAJEnIsqy5UGvNZrNhu90CcDqd+C6tT6J+v//2Th+PB2VZ1hN2Oh3G4zGTyQTbtl/YbrdjtVpxu91+Ljyfz0RRhG3bzOfzF+Y4TvNXvlwuaK2pE4tfzr/wzwsty0IIURlL0998KxRCMBqN8H2/wlzXJQxD2u12vVkeDoeUZUkURRU+GAw4HA7s9/sK+wK6CWHasQ/S/wAAAABJRU5ErkJggg==";
 const HELP_PAGE_PATH_PREFIX = "/src/ui/pages/help";
 const HELP_PAGE_PATH_DEFAULT = "/src/ui/pages/help.html";
+const HELP_PAGE_LANGUAGES = ["zh_CN"];
 const SHARE_API_SUPPORTED = navigator.canShare && navigator.canShare({ files: [new File([new Blob([""], { type: "text/html" })], "test.html")] });
 let DEFAULT_PROFILE_NAME,
 	DISABLED_PROFILE_NAME,
@@ -67,6 +71,7 @@ const blockVideosLabel = document.getElementById("blockVideosLabel");
 const blockFontsLabel = document.getElementById("blockFontsLabel");
 const blockStylesheetsLabel = document.getElementById("blockStylesheetsLabel");
 const blockImagesLabel = document.getElementById("blockImagesLabel");
+const linkBlockedImagesLabel = document.getElementById("linkBlockedImagesLabel");
 const acceptHeaderDocumentLabel = document.getElementById("acceptHeaderDocumentLabel");
 const acceptHeaderScriptLabel = document.getElementById("acceptHeaderScriptLabel");
 const acceptHeaderAudioLabel = document.getElementById("acceptHeaderAudioLabel");
@@ -116,6 +121,7 @@ const imageQualityLabel = document.getElementById("imageQualityLabel");
 const loadDeferredContentLabel = document.getElementById("loadDeferredContentLabel");
 const loadDeferredContentMaxIdleTimeLabel = document.getElementById("loadDeferredContentMaxIdleTimeLabel");
 const loadDeferredContentKeepZoomLevelLabel = document.getElementById("loadDeferredContentKeepZoomLevelLabel");
+const loadDeferredContentKeepEmulatedScreenSizeLabel = document.getElementById("loadDeferredContentKeepEmulatedScreenSizeLabel");
 const loadDeferredContentDispatchScrollEventLabel = document.getElementById("loadDeferredContentDispatchScrollEventLabel");
 const loadDeferredContentBeforeFramesLabel = document.getElementById("loadDeferredContentBeforeFramesLabel");
 const addMenuEntryLabel = document.getElementById("addMenuEntryLabel");
@@ -157,12 +163,20 @@ const autoSaveExternalSaveLabel = document.getElementById("autoSaveExternalSaveL
 const removeAlternativeFontsLabel = document.getElementById("removeAlternativeFontsLabel");
 const removeAlternativeImagesLabel = document.getElementById("removeAlternativeImagesLabel");
 const removeAlternativeMediasLabel = document.getElementById("removeAlternativeMediasLabel");
+const applyPrintStylesheetsLabel = document.getElementById("applyPrintStylesheetsLabel");
 const saveCreatedBookmarksLabel = document.getElementById("saveCreatedBookmarksLabel");
 const passReferrerOnErrorLabel = document.getElementById("passReferrerOnErrorLabel");
 const replaceBookmarkURLLabel = document.getElementById("replaceBookmarkURLLabel");
 const allowedBookmarkFoldersLabel = document.getElementById("allowedBookmarkFoldersLabel");
 const ignoredBookmarkFoldersLabel = document.getElementById("ignoredBookmarkFoldersLabel");
 const createRootDirectoryLabel = document.getElementById("createRootDirectoryLabel");
+const archiveDedupPagesLabel = document.getElementById("archiveDedupPagesLabel");
+const archiveTableOfContentsLabel = document.getElementById("archiveTableOfContentsLabel");
+const archiveMarkUnarchivedLinksLabel = document.getElementById("archiveMarkUnarchivedLinksLabel");
+const archivePageTransitionsLabel = document.getElementById("archivePageTransitionsLabel");
+const archivePageTransitionsAutoLabel = document.getElementById("archivePageTransitionsAutoLabel");
+const archivePageTransitionsFadeLabel = document.getElementById("archivePageTransitionsFadeLabel");
+const archivePageTransitionsNoneLabel = document.getElementById("archivePageTransitionsNoneLabel");
 const disableCompressionLabel = document.getElementById("disableCompressionLabel");
 const preventAppendedDataLabel = document.getElementById("preventAppendedDataLabel");
 const passwordLabel = document.getElementById("passwordLabel");
@@ -190,6 +204,12 @@ const destinationLabel = document.getElementById("destinationLabel");
 const bookmarksLabel = document.getElementById("bookmarksLabel");
 const autoSaveLabel = document.getElementById("autoSaveLabel");
 const autoSettingsLabel = document.getElementById("autoSettingsLabel");
+const globalSettingsLabel = document.getElementById("globalSettingsLabel");
+const autoSaveTabsLabel = document.getElementById("autoSaveTabsLabel");
+const autoSaveTabsDescriptionLabel = document.getElementById("autoSaveTabsDescriptionLabel");
+const autoSaveTabGroupsLabel = document.getElementById("autoSaveTabGroupsLabel");
+const autoSaveTabGroupsEmptyLabel = document.getElementById("autoSaveTabGroupsEmptyLabel");
+const autoSaveContainersLabel = document.getElementById("autoSaveContainersLabel");
 const autoSettingsUrlLabel = document.getElementById("autoSettingsUrlLabel");
 const autoSettingsProfileLabel = document.getElementById("autoSettingsProfileLabel");
 const autoSettingsAutoSaveProfileLabel = document.getElementById("autoSettingsAutoSaveProfileLabel");
@@ -198,6 +218,7 @@ const showAutoSaveProfileLabel = document.getElementById("showAutoSaveProfileLab
 const groupDuplicateImagesLabel = document.getElementById("groupDuplicateImagesLabel");
 const confirmInfobarLabel = document.getElementById("confirmInfobarLabel");
 const autoCloseLabel = document.getElementById("autoCloseLabel");
+const buttonSaveSelectionLabel = document.getElementById("buttonSaveSelectionLabel");
 const editorLabel = document.getElementById("editorLabel");
 const openEditorLabel = document.getElementById("openEditorLabel");
 const openSavedPageLabel = document.getElementById("openSavedPageLabel");
@@ -253,6 +274,7 @@ const blockAudiosInput = document.getElementById("blockAudiosInput");
 const blockFontsInput = document.getElementById("blockFontsInput");
 const blockStylesheetsInput = document.getElementById("blockStylesheetsInput");
 const blockImagesInput = document.getElementById("blockImagesInput");
+const linkBlockedImagesInput = document.getElementById("linkBlockedImagesInput");
 const acceptHeaderDocumentInput = document.getElementById("acceptHeaderDocumentInput");
 const acceptHeaderScriptInput = document.getElementById("acceptHeaderScriptInput");
 const acceptHeaderAudioInput = document.getElementById("acceptHeaderAudioInput");
@@ -297,6 +319,7 @@ const customStylesheetInput = document.getElementById("customStylesheetInput");
 const loadDeferredContentInput = document.getElementById("loadDeferredContentInput");
 const loadDeferredContentMaxIdleTimeInput = document.getElementById("loadDeferredContentMaxIdleTimeInput");
 const loadDeferredContentKeepZoomLevelInput = document.getElementById("loadDeferredContentKeepZoomLevelInput");
+const loadDeferredContentKeepEmulatedScreenSizeInput = document.getElementById("loadDeferredContentKeepEmulatedScreenSizeInput");
 const loadDeferredContentDispatchScrollEventInput = document.getElementById("loadDeferredContentDispatchScrollEventInput");
 const loadDeferredContentBeforeFramesInput = document.getElementById("loadDeferredContentBeforeFramesInput");
 const contextMenuEnabledInput = document.getElementById("contextMenuEnabledInput");
@@ -346,6 +369,7 @@ const autoSaveExternalSaveInput = document.getElementById("autoSaveExternalSaveI
 const removeAlternativeFontsInput = document.getElementById("removeAlternativeFontsInput");
 const removeAlternativeImagesInput = document.getElementById("removeAlternativeImagesInput");
 const removeAlternativeMediasInput = document.getElementById("removeAlternativeMediasInput");
+const applyPrintStylesheetsInput = document.getElementById("applyPrintStylesheetsInput");
 const saveCreatedBookmarksInput = document.getElementById("saveCreatedBookmarksInput");
 const passReferrerOnErrorInput = document.getElementById("passReferrerOnErrorInput");
 const replaceBookmarkURLInput = document.getElementById("replaceBookmarkURLInput");
@@ -353,6 +377,10 @@ const allowedBookmarkFoldersInput = document.getElementById("allowedBookmarkFold
 const ignoredBookmarkFoldersInput = document.getElementById("ignoredBookmarkFoldersInput");
 const fileFormatSelectInput = document.getElementById("fileFormatSelectInput");
 const createRootDirectoryInput = document.getElementById("createRootDirectoryInput");
+const archiveDedupPagesInput = document.getElementById("archiveDedupPagesInput");
+const archiveTableOfContentsInput = document.getElementById("archiveTableOfContentsInput");
+const archiveMarkUnarchivedLinksInput = document.getElementById("archiveMarkUnarchivedLinksInput");
+const archivePageTransitionsInput = document.getElementById("archivePageTransitionsInput");
 const disableCompressionInput = document.getElementById("disableCompressionInput");
 const preventAppendedDataInput = document.getElementById("preventAppendedDataInput");
 const passwordInput = document.getElementById("passwordInput");
@@ -366,6 +394,7 @@ const animateInfobarInput = document.getElementById("animateInfobarInput");
 const removeInfobarSavedDateInput = document.getElementById("removeInfobarSavedDateInput");
 const confirmInfobarInput = document.getElementById("confirmInfobarInput");
 const autoCloseInput = document.getElementById("autoCloseInput");
+const buttonSaveSelectionInput = document.getElementById("buttonSaveSelectionInput");
 const openEditorInput = document.getElementById("openEditorInput");
 const openSavedPageInput = document.getElementById("openSavedPageInput");
 const autoOpenEditorInput = document.getElementById("autoOpenEditorInput");
@@ -389,6 +418,12 @@ const ruleEditAutoSaveProfileInput = document.getElementById("ruleEditAutoSavePr
 const ruleAddButton = document.getElementById("ruleAddButton");
 const ruleCancelButton = document.getElementById("ruleCancelButton");
 const rulesElement = document.querySelector("#autoSettingsSection .rules-table");
+const autoSaveTabsSection = document.getElementById("autoSaveTabsSection");
+const autoSaveTabGroupsOptions = document.getElementById("autoSaveTabGroupsOptions");
+const autoSaveTabGroupsPermissionButton = document.getElementById("autoSaveTabGroupsPermissionButton");
+const autoSaveTabGroupsList = document.getElementById("autoSaveTabGroupsList");
+const autoSaveContainersOptions = document.getElementById("autoSaveContainersOptions");
+const autoSaveContainersList = document.getElementById("autoSaveContainersList");
 const rulesContainerElement = document.querySelector("#autoSettingsSection .rules-table-container");
 const ruleEditUrlInput = document.getElementById("ruleEditUrlInput");
 const ruleEditButton = document.getElementById("ruleEditButton");
@@ -659,6 +694,20 @@ addProofInput.addEventListener("click", async event => {
 externalCaptureAllowedIdsInput.addEventListener("change", updateExternalCapturePermissions, false);
 externalCaptureDeniedIdsInput.addEventListener("change", updateExternalCapturePermissions, false);
 externalCaptureApproveButton.addEventListener("click", () => respondExternalCaptureRequest(true), false);
+autoSaveTabGroupsPermissionButton.addEventListener("click", async () => {
+	try {
+		await browser.permissions.request({ permissions: [TAB_GROUPS_PERMISSION] });
+		// eslint-disable-next-line no-unused-vars
+	} catch (error) {
+		// ignored
+	}
+	await refreshAutoSaveTabs();
+}, false);
+autoSaveTabsSection.addEventListener("toggle", () => {
+	if (autoSaveTabsSection.open) {
+		refreshAutoSaveTabs();
+	}
+}, false);
 externalCaptureDenyButton.addEventListener("click", () => respondExternalCaptureRequest(false), false);
 browser.runtime.sendMessage({ method: "config.isSync" }).then(data => synchronizeInput.checked = data.sync);
 synchronizeInput.addEventListener("click", async event => {
@@ -729,6 +778,10 @@ document.body.onchange = async event => {
 	if (target.classList.contains("replacement-input")) {
 		return;
 	}
+	if (target.classList.contains(AUTO_SAVE_TABS_INPUT_CLASS)) {
+		await updateAutoSaveTabs();
+		return;
+	}
 	if (target != ruleUrlInput &&
 		target != ruleProfileInput &&
 		target != ruleAutoSaveProfileInput &&
@@ -777,6 +830,7 @@ blockVideosLabel.textContent = browser.i18n.getMessage("optionResourceVideo");
 blockFontsLabel.textContent = browser.i18n.getMessage("optionResourceFont");
 blockStylesheetsLabel.textContent = browser.i18n.getMessage("optionResourceStylesheet");
 blockImagesLabel.textContent = browser.i18n.getMessage("optionResourceImage");
+linkBlockedImagesLabel.textContent = browser.i18n.getMessage("optionLinkBlockedImages");
 acceptHeaderDocumentLabel.textContent = browser.i18n.getMessage("optionResourceDocument");
 acceptHeaderScriptLabel.textContent = browser.i18n.getMessage("optionResourceScript");
 acceptHeaderAudioLabel.textContent = browser.i18n.getMessage("optionResourceAudio");
@@ -826,6 +880,7 @@ imageQualityLabel.textContent = browser.i18n.getMessage("optionImageQuality");
 loadDeferredContentLabel.textContent = browser.i18n.getMessage("optionLoadDeferredContent");
 loadDeferredContentMaxIdleTimeLabel.textContent = browser.i18n.getMessage("optionLoadDeferredContentMaxIdleTime");
 loadDeferredContentKeepZoomLevelLabel.textContent = browser.i18n.getMessage("optionLoadDeferredContentKeepZoomLevel");
+loadDeferredContentKeepEmulatedScreenSizeLabel.textContent = browser.i18n.getMessage("optionLoadDeferredContentKeepEmulatedScreenSize");
 loadDeferredContentDispatchScrollEventLabel.textContent = browser.i18n.getMessage("optionLoadDeferredContentDispatchScrollEvent");
 loadDeferredContentBeforeFramesLabel.textContent = browser.i18n.getMessage("optionLoadDeferredContentBeforeFrames");
 addMenuEntryLabel.textContent = browser.i18n.getMessage("optionAddMenuEntry");
@@ -871,12 +926,20 @@ autoSaveExternalSaveLabel.textContent = browser.i18n.getMessage("optionAutoSaveE
 removeAlternativeFontsLabel.textContent = browser.i18n.getMessage("optionRemoveAlternativeFonts");
 removeAlternativeImagesLabel.textContent = browser.i18n.getMessage("optionRemoveAlternativeImages");
 removeAlternativeMediasLabel.textContent = browser.i18n.getMessage("optionRemoveAlternativeMedias");
+applyPrintStylesheetsLabel.textContent = browser.i18n.getMessage("optionApplyPrintStylesheets");
 saveCreatedBookmarksLabel.textContent = browser.i18n.getMessage("optionSaveCreatedBookmarks");
 passReferrerOnErrorLabel.textContent = browser.i18n.getMessage("optionPassReferrerOnError");
 replaceBookmarkURLLabel.textContent = browser.i18n.getMessage("optionReplaceBookmarkURL");
 allowedBookmarkFoldersLabel.textContent = browser.i18n.getMessage("optionAllowedBookmarkFolders");
 ignoredBookmarkFoldersLabel.textContent = browser.i18n.getMessage("optionIgnoredBookmarkFolders");
 createRootDirectoryLabel.textContent = browser.i18n.getMessage("optionCreateRootDirectory");
+archiveDedupPagesLabel.textContent = browser.i18n.getMessage("optionArchiveDedupPages");
+archiveTableOfContentsLabel.textContent = browser.i18n.getMessage("optionArchiveTableOfContents");
+archiveMarkUnarchivedLinksLabel.textContent = browser.i18n.getMessage("optionArchiveMarkUnarchivedLinks");
+archivePageTransitionsLabel.textContent = browser.i18n.getMessage("optionArchivePageTransitions");
+archivePageTransitionsAutoLabel.textContent = browser.i18n.getMessage("optionArchivePageTransitionsAuto");
+archivePageTransitionsFadeLabel.textContent = browser.i18n.getMessage("optionArchivePageTransitionsFade");
+archivePageTransitionsNoneLabel.textContent = browser.i18n.getMessage("optionArchivePageTransitionsNone");
 disableCompressionLabel.textContent = browser.i18n.getMessage("optionDisableCompression");
 preventAppendedDataLabel.textContent = browser.i18n.getMessage("optionPreventAppendedData");
 passwordLabel.textContent = browser.i18n.getMessage("optionPassword");
@@ -918,6 +981,7 @@ animateInfobarLabel.textContent = browser.i18n.getMessage("optionAnimateInfobar"
 removeInfobarSavedDateLabel.textContent = browser.i18n.getMessage("optionRemoveInfobarSavedDate");
 confirmInfobarLabel.textContent = browser.i18n.getMessage("optionConfirmInfobar");
 autoCloseLabel.textContent = browser.i18n.getMessage("optionAutoClose");
+buttonSaveSelectionLabel.textContent = browser.i18n.getMessage("optionButtonSaveSelection");
 editorLabel.textContent = browser.i18n.getMessage("optionsEditorSubTitle");
 openEditorLabel.textContent = browser.i18n.getMessage("optionOpenEditor");
 openSavedPageLabel.textContent = browser.i18n.getMessage("optionOpenSavedPage");
@@ -937,6 +1001,13 @@ exportButton.textContent = browser.i18n.getMessage("optionsExportButton");
 importButton.textContent = browser.i18n.getMessage("optionsImportButton");
 resetButton.title = browser.i18n.getMessage("optionsResetTooltip");
 autoSettingsLabel.textContent = browser.i18n.getMessage("optionsAutoSettingsSubTitle");
+globalSettingsLabel.textContent = browser.i18n.getMessage("optionsGlobalSettingsSubTitle");
+autoSaveTabsLabel.textContent = browser.i18n.getMessage("optionsAutoSaveTabsSubTitle");
+autoSaveTabsDescriptionLabel.textContent = browser.i18n.getMessage("optionAutoSaveTabsDescription");
+autoSaveTabGroupsLabel.textContent = browser.i18n.getMessage("optionAutoSaveTabGroups");
+autoSaveTabGroupsPermissionButton.textContent = browser.i18n.getMessage("optionAutoSaveTabGroupsPermission");
+autoSaveTabGroupsEmptyLabel.textContent = browser.i18n.getMessage("optionAutoSaveTabGroupsEmpty");
+autoSaveContainersLabel.textContent = browser.i18n.getMessage("optionAutoSaveContainers");
 autoSettingsUrlLabel.textContent = autoSettingsUrlLabel.title = browser.i18n.getMessage("optionsAutoSettingsUrl");
 autoSettingsProfileLabel.textContent = autoSettingsProfileLabel.title = browser.i18n.getMessage("optionsAutoSettingsProfile");
 autoSettingsAutoSaveProfileLabel.textContent = autoSettingsAutoSaveProfileLabel.title = browser.i18n.getMessage("optionsAutoSettingsAutoSaveProfile");
@@ -985,6 +1056,23 @@ browser.runtime.sendMessage({ method: "tabsData.get" }).then(allTabsData => {
 });
 getHelpContents();
 initExternalCapturePermissions();
+refreshAutoSaveTabs();
+
+async function displayFileAccessWarning() {
+	let fileAccessAllowed, firefoxVersion;
+	try {
+		fileAccessAllowed = await browser.extension.isAllowedFileSchemeAccess();
+		if (browser.runtime.getBrowserInfo) {
+			firefoxVersion = parseInt((await browser.runtime.getBrowserInfo()).version, 10);
+		}
+	} catch {
+		fileAccessAllowed = true;
+	}
+	if (!fileAccessAllowed && (firefoxVersion === undefined || firefoxVersion >= 153)) {
+		document.getElementById("fileAccessWarningLabel").textContent = browser.i18n.getMessage(firefoxVersion === undefined ? "optionDisplayInfobarFileAccessChromium" : "optionDisplayInfobarFileAccessFirefox");
+		document.getElementById("fileAccessWarning").hidden = false;
+	}
+}
 
 function setLinkLabel(linkElement, messageName) {
 	const label = browser.i18n.getMessage(messageName);
@@ -993,6 +1081,7 @@ function setLinkLabel(linkElement, messageName) {
 }
 
 function init() {
+	displayFileAccessWarning();
 	if (!BACKGROUND_SAVE_SUPPORTED) {
 		document.getElementById("backgroundSaveOptions").hidden = true;
 		document.getElementById("confirmFilenameOption").hidden = true;
@@ -1114,6 +1203,8 @@ async function refresh(profileName) {
 	blockFontsInput.checked = profileOptions.blockFonts;
 	blockStylesheetsInput.checked = profileOptions.blockStylesheets;
 	blockImagesInput.checked = profileOptions.blockImages;
+	linkBlockedImagesInput.checked = profileOptions.linkBlockedImages;
+	linkBlockedImagesInput.disabled = !profileOptions.blockImages;
 	acceptHeaderDocumentInput.value = profileOptions.acceptHeaders.document;
 	acceptHeaderScriptInput.value = profileOptions.acceptHeaders.script;
 	acceptHeaderAudioInput.value = profileOptions.acceptHeaders.audio;
@@ -1182,6 +1273,8 @@ async function refresh(profileName) {
 	loadDeferredContentMaxIdleTimeInput.value = profileOptions.loadDeferredContentMaxIdleTime;
 	loadDeferredContentKeepZoomLevelInput.checked = profileOptions.loadDeferredContentKeepZoomLevel;
 	loadDeferredContentKeepZoomLevelInput.disabled = !profileOptions.loadDeferredContent;
+	loadDeferredContentKeepEmulatedScreenSizeInput.checked = profileOptions.loadDeferredContentKeepEmulatedScreenSize;
+	loadDeferredContentKeepEmulatedScreenSizeInput.disabled = !profileOptions.loadDeferredContent;
 	loadDeferredContentMaxIdleTimeInput.disabled = !profileOptions.loadDeferredContent;
 	loadDeferredContentDispatchScrollEventInput.checked = profileOptions.loadDeferredContentDispatchScrollEvent;
 	loadDeferredContentDispatchScrollEventInput.disabled = !profileOptions.loadDeferredContent;
@@ -1228,6 +1321,7 @@ async function refresh(profileName) {
 	imageQualityInput.disabled = !(profileOptions.imageReductionFactor > 1);
 	customShortcutInput.value = profileOptions.customShortcut || "";
 	removeAlternativeMediasInput.checked = profileOptions.removeAlternativeMedias;
+	applyPrintStylesheetsInput.checked = profileOptions.applyPrintStylesheets;
 	saveCreatedBookmarksInput.checked = profileOptions.saveCreatedBookmarks;
 	passReferrerOnErrorInput.checked = profileOptions.passReferrerOnError;
 	replaceBookmarkURLInput.checked = profileOptions.replaceBookmarkURL;
@@ -1240,6 +1334,10 @@ async function refresh(profileName) {
 		"self-extracting-zip-universal" : "self-extracting-zip" : "zip" : "html";
 	createRootDirectoryInput.checked = profileOptions.createRootDirectory;
 	createRootDirectoryInput.disabled = !profileOptions.compressContent;
+	archiveDedupPagesInput.checked = profileOptions.archiveDedupPages;
+	archiveTableOfContentsInput.checked = profileOptions.archiveTableOfContents;
+	archiveMarkUnarchivedLinksInput.checked = profileOptions.archiveMarkUnarchivedLinks;
+	archivePageTransitionsInput.value = profileOptions.archivePageTransitions;
 	disableCompressionInput.checked = profileOptions.disableCompression;
 	disableCompressionInput.disabled = !profileOptions.compressContent;
 	preventAppendedDataInput.checked = profileOptions.preventAppendedData;
@@ -1263,6 +1361,7 @@ async function refresh(profileName) {
 	removeInfobarSavedDateInput.checked = profileOptions.removeSavedDate;
 	confirmInfobarInput.checked = profileOptions.confirmInfobarContent;
 	autoCloseInput.checked = profileOptions.autoClose;
+	buttonSaveSelectionInput.checked = profileOptions.buttonSaveSelection;
 	openEditorInput.checked = profileOptions.openEditor;
 	openSavedPageInput.checked = profileOptions.openSavedPage;
 	autoOpenEditorInput.checked = profileOptions.autoOpenEditor;
@@ -1383,6 +1482,7 @@ async function update() {
 			blockFonts: blockFontsInput.checked,
 			blockStylesheets: blockStylesheetsInput.checked,
 			blockImages: blockImagesInput.checked,
+			linkBlockedImages: linkBlockedImagesInput.checked,
 			acceptHeaders: {
 				document: acceptHeaderDocumentInput.value,
 				script: acceptHeaderScriptInput.value,
@@ -1424,6 +1524,7 @@ async function update() {
 			loadDeferredContent: loadDeferredContentInput.checked,
 			loadDeferredContentMaxIdleTime: Math.max(loadDeferredContentMaxIdleTimeInput.value, 0),
 			loadDeferredContentKeepZoomLevel: loadDeferredContentKeepZoomLevelInput.checked,
+			loadDeferredContentKeepEmulatedScreenSize: loadDeferredContentKeepEmulatedScreenSizeInput.checked,
 			loadDeferredContentDispatchScrollEvent: loadDeferredContentDispatchScrollEventInput.checked,
 			loadDeferredContentBeforeFrames: loadDeferredContentBeforeFramesInput.checked,
 			contextMenuEnabled: contextMenuEnabledInput.checked,
@@ -1456,6 +1557,7 @@ async function update() {
 			removeAlternativeFonts: removeAlternativeFontsInput.checked,
 			removeAlternativeImages: removeAlternativeImagesInput.checked,
 			removeAlternativeMedias: removeAlternativeMediasInput.checked,
+			applyPrintStylesheets: applyPrintStylesheetsInput.checked,
 			saveCreatedBookmarks: saveCreatedBookmarksInput.checked,
 			passReferrerOnError: passReferrerOnErrorInput.checked,
 			replaceBookmarkURL: replaceBookmarkURLInput.checked,
@@ -1463,6 +1565,10 @@ async function update() {
 			ignoredBookmarkFolders: ignoredBookmarkFoldersInput.value.replace(/([^\\]),/g, "$1 ,").split(/[^\\],/).map(folder => folder.replace(/\\,/g, ",")),
 			compressContent: fileFormatSelectInput.value.includes("zip"),
 			createRootDirectory: createRootDirectoryInput.checked,
+			archiveDedupPages: archiveDedupPagesInput.checked,
+			archiveTableOfContents: archiveTableOfContentsInput.checked,
+			archiveMarkUnarchivedLinks: archiveMarkUnarchivedLinksInput.checked,
+			archivePageTransitions: archivePageTransitionsInput.value,
 			disableCompression: disableCompressionInput.checked,
 			preventAppendedData: preventAppendedDataInput.checked,
 			selfExtractingArchive: fileFormatSelectInput.value.includes("self-extracting"),
@@ -1480,6 +1586,7 @@ async function update() {
 			removeSavedDate: removeInfobarSavedDateInput.checked,
 			confirmInfobarContent: confirmInfobarInput.checked,
 			autoClose: autoCloseInput.checked,
+			buttonSaveSelection: buttonSaveSelectionInput.checked,
 			openEditor: openEditorInput.checked,
 			openSavedPage: openSavedPageInput.checked,
 			autoOpenEditor: autoOpenEditorInput.checked,
@@ -1608,6 +1715,63 @@ async function initExternalCapturePermissions() {
 			externalCaptureApproveButton.focus();
 		}
 	}
+}
+
+async function refreshAutoSaveTabs() {
+	const { groups, containers } = await browser.runtime.sendMessage({ method: "autoSaveTabs.get" });
+	const groupItems = [
+		...groups.names.map(name => ({ id: name, name })),
+		...groups.selected.filter(name => !groups.names.includes(name)).map(name => ({ id: name, name, unavailable: true, suffix: browser.i18n.getMessage("optionAutoSaveTabGroupNotOpen") }))
+	];
+	const containerItems = [
+		{ id: DEFAULT_CONTAINER_ID, name: browser.i18n.getMessage("optionAutoSaveNoContainer"), localized: true },
+		...containers.items,
+		...containers.selected
+			.filter(id => id != DEFAULT_CONTAINER_ID && !containers.items.find(item => item.id == id))
+			.map(id => ({ id, name: id, unavailable: true }))
+	];
+	autoSaveTabsSection.hidden = !groups.supported && !containers.supported;
+	autoSaveTabGroupsOptions.hidden = !groups.supported;
+	autoSaveTabGroupsPermissionButton.hidden = groups.granted;
+	autoSaveTabGroupsEmptyLabel.hidden = !groups.granted || Boolean(groupItems.length);
+	autoSaveContainersOptions.hidden = !containers.supported;
+	displayAutoSaveTabs(autoSaveTabGroupsList, groupItems, groups.selected);
+	displayAutoSaveTabs(autoSaveContainersList, containerItems, containers.selected);
+}
+
+function displayAutoSaveTabs(listElement, items, selectedIds) {
+	listElement.textContent = "";
+	items.forEach((item, indexItem) => {
+		const optionElement = document.createElement("div");
+		const labelElement = document.createElement("label");
+		const inputElement = document.createElement("input");
+		optionElement.className = "option second-level";
+		if (item.unavailable) {
+			optionElement.classList.add("unavailable");
+		}
+		if (!item.localized) {
+			optionElement.classList.add("verbatim");
+		}
+		inputElement.type = "checkbox";
+		inputElement.id = listElement.id + "-" + indexItem;
+		inputElement.className = AUTO_SAVE_TABS_INPUT_CLASS;
+		inputElement.dataset.value = item.id;
+		inputElement.checked = selectedIds.includes(item.id);
+		labelElement.htmlFor = inputElement.id;
+		labelElement.textContent = item.suffix ? item.name + " " + item.suffix : item.name;
+		optionElement.append(labelElement, inputElement);
+		listElement.append(optionElement);
+	});
+}
+
+async function updateAutoSaveTabs() {
+	const getSelectedIds = listElement => Array.from(listElement.querySelectorAll("input"))
+		.filter(inputElement => inputElement.checked)
+		.map(inputElement => inputElement.dataset.value);
+	await browser.runtime.sendMessage({
+		method: "autoSaveTabs.set",
+		autoSaveTabs: { groups: getSelectedIds(autoSaveTabGroupsList), containers: getSelectedIds(autoSaveContainersList) }
+	});
 }
 
 async function refreshExternalCapturePermissions() {
@@ -1904,31 +2068,11 @@ async function getHelpContents() {
 	});
 }
 
-async function getHelpPageURL() {
+function getHelpPageURL() {
 	const language = browser.i18n.getUILanguage().replace(/-/g, "_");
-	try {
-		const url = browser.runtime.getURL(HELP_PAGE_PATH_PREFIX + "_" + language + ".html");
-		await (await fetch(url)).arrayBuffer();
-		return url;
-		// eslint-disable-next-line no-unused-vars
-	} catch (error) {
-		try {
-			const url = browser.runtime.getURL(HELP_PAGE_PATH_PREFIX + "_" + language.split("_")[0] + ".html");
-			await (await fetch(url)).arrayBuffer();
-			return url;
-			// eslint-disable-next-line no-unused-vars
-		} catch (error) {
-			try {
-				const url = browser.runtime.getURL(HELP_PAGE_PATH_PREFIX + "_" + language.split("_")[1] + ".html");
-				await (await fetch(url)).arrayBuffer();
-				return url;
-			}
-			// eslint-disable-next-line no-unused-vars
-			catch (error) {
-				return browser.runtime.getURL(HELP_PAGE_PATH_DEFAULT);
-			}
-		}
-	}
+	const [languageCode, regionCode] = language.split("_");
+	const helpPageLanguage = [language, languageCode, regionCode].find(candidate => HELP_PAGE_LANGUAGES.includes(candidate));
+	return browser.runtime.getURL(helpPageLanguage ? HELP_PAGE_PATH_PREFIX + "_" + helpPageLanguage + ".html" : HELP_PAGE_PATH_DEFAULT);
 }
 
 function getText(blob) {
