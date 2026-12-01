@@ -11,6 +11,10 @@
 		"message": "Сохранить все вкладки",
 		"description": "Command (Ctrl+Shift+U): 'Save all tabs'"
 	},
+	"commandSaveEntireTabs": {
+		"message": "Сохранить выбранные вкладки (страницы целиком)",
+		"description": "Command (no default shortcut): 'Save the selected tabs (entire pages)'"
+	},
 	"commandCustomShortcut": {
 		"message": "Пользовательская горячая клавиша",
 		"description": "Command label: 'Custom shortcut'"
@@ -95,6 +99,10 @@
 		"message": "Сохранить выделенное",
 		"description": "Menu entry: 'Save selection'"
 	},
+	"menuEditAndSaveSelection": {
+		"message": "Аннотировать и сохранить выделенное...",
+		"description": "Menu entry: 'Annotate and save the selection...'"
+	},
 	"menuSaveFrame": {
 		"message": "Сохранить фрейм",
 		"description": "Menu entry: 'Save frame'"
@@ -114,6 +122,42 @@
 	"menuSaveAllTabs": {
 		"message": "Сохранить все вкладки",
 		"description": "Menu entry: 'Save all tabs'"
+	},
+	"menuSaveTabGroup": {
+		"message": "Сохранить группу вкладок",
+		"description": "Menu entry: 'Save tab group'"
+	},
+	"menuSaveSelectedTabsInArchive": {
+		"message": "Сохранить выбранные вкладки в один архив",
+		"description": "Menu entry: 'Save selected tabs in one archive'"
+	},
+	"menuSaveUnpinnedTabsInArchive": {
+		"message": "Сохранить незакреплённые вкладки в один архив",
+		"description": "Menu entry: 'Save unpinned tabs in one archive'"
+	},
+	"menuSaveAllTabsInArchive": {
+		"message": "Сохранить все вкладки в один архив",
+		"description": "Menu entry: 'Save all tabs in one archive'"
+	},
+	"menuSaveTabGroupInArchive": {
+		"message": "Сохранить группу вкладок в один архив",
+		"description": "Menu entry: 'Save tab group in one archive'"
+	},
+	"menuAddTabToArchive": {
+		"message": "Добавить вкладку в текущий архив",
+		"description": "Menu entry: 'Add the tab to the archive in progress'"
+	},
+	"menuAddSelectedTabsToArchive": {
+		"message": "Добавить выбранные вкладки в текущий архив",
+		"description": "Menu entry: 'Add the selected tabs to the archive in progress'"
+	},
+	"menuAddTabGroupToArchive": {
+		"message": "Добавить группу вкладок в текущий архив",
+		"description": "Menu entry: 'Add the tab group to the archive in progress'"
+	},
+	"menuViewArchive": {
+		"message": "Просмотр текущего архива...",
+		"description": "Menu entry: 'View the archive in progress...'"
 	},
 	"menuBatchSaveUrls": {
 		"message": "Пакетное сохранение URL...",
@@ -211,6 +255,14 @@
 		"message": "показать информационную панель при просмотре сохранённой страницы",
 		"description": "Options page label: 'display an infobar when viewing a saved page'"
 	},
+	"optionDisplayInfobarFileAccessFirefox": {
+		"message": "SingleFile не может показать информационную панель или сохранить страницы, открытые из файловой системы, так как ему не разрешён доступ к локальным файлам. Чтобы это исправить, включите «Доступ к локальным файлам на вашем компьютере» в разделе «Разрешения и данные» на странице SingleFile в about:addons.",
+		"description": "Options page warning displayed in Firefox when the extension cannot access local files: 'SingleFile cannot display the infobar or save pages opened from the filesystem because it is not allowed to access local files. To fix this, enable \"Access local files on your computer\" in \"Permissions and data\" on the SingleFile page in about:addons.'"
+	},
+	"optionDisplayInfobarFileAccessChromium": {
+		"message": "SingleFile не может показать информационную панель или сохранить страницы, открытые из файловой системы, так как ему не разрешён доступ к URL-адресам файлов. Чтобы это исправить, включите «Разрешить открывать файлы по ссылкам» на странице SingleFile в списке расширений браузера.",
+		"description": "Options page warning displayed in Chromium-based browsers when the extension cannot access file URLs: 'SingleFile cannot display the infobar or save pages opened from the filesystem because it is not allowed to access file URLs. To fix this, enable \"Allow access to file URLs\" on the SingleFile page in the extensions page of the browser.'"
+	},
 	"optionInfobarTemplate": {
 		"message": "шаблон содержимого информационной панели",
 		"description": "Options page label: 'template of the infobar content'"
@@ -246,6 +298,10 @@
 	"optionAutoClose": {
 		"message": "автозакрытие вкладки после сохранения страницы",
 		"description": "Options page label: 'auto-close the tab after the page is saved'"
+	},
+	"optionButtonSaveSelection": {
+		"message": "сохранять выделенное, если есть, при нажатии кнопки SingleFile",
+		"description": "Options page label: 'save the selection, if there is one, when clicking on the SingleFile button'"
 	},
 	"optionCustomShortcut": {
 		"message": "горячая клавиша команды",
@@ -403,6 +459,34 @@
 		"message": "создать корневую папку",
 		"description": "Options page label: 'create a root directory'"
 	},
+	"optionArchiveDedupPages": {
+		"message": "сохранять один экземпляр файла, совместно используемого страницами многостраничного архива",
+		"description": "Options page label: 'store only once the files shared by the pages of a multi-page archive'"
+	},
+	"optionArchiveTableOfContents": {
+		"message": "добавить оглавление в многостраничные архивы",
+		"description": "Options page label: 'add a table of contents to multi-page archives'"
+	},
+	"optionArchiveMarkUnarchivedLinks": {
+		"message": "отметить ссылки на страницы, которые не входят в многостраничный архив",
+		"description": "Options page label: 'mark the links to pages that are not in the multi-page archive'"
+	},
+	"optionArchivePageTransitions": {
+		"message": "переходы между страницами в многостраничных архивах",
+		"description": "Options page label: 'page transitions in multi-page archives'"
+	},
+	"optionArchivePageTransitionsAuto": {
+		"message": "при запросе от сохранённых страниц",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': a transition is displayed only when the saved page asks for one in its stylesheets"
+	},
+	"optionArchivePageTransitionsFade": {
+		"message": "затухание",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': 'fade'"
+	},
+	"optionArchivePageTransitionsNone": {
+		"message": "нет",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': 'none'"
+	},
 	"optionDisableCompression": {
 		"message": "отключить сжатие",
 		"description": "Options page label: 'disable compression'"
@@ -463,6 +547,10 @@
 		"message": "уменьшить масштаб страницы во время сохранения",
 		"description": "Options page label: 'zoom out the page during the capture'"
 	},
+	"optionLoadDeferredContentKeepEmulatedScreenSize": {
+		"message": "сохранять эмулируемый размер экрана во время сохранения",
+		"description": "Options page label: 'keep the emulated screen size during the capture'"
+	},
 	"optionLoadDeferredContentDispatchScrollEvent": {
 		"message": "имитировать прокрутку",
 		"description": "Options page label: 'simulate scrolling'"
@@ -500,7 +588,7 @@
 		"description": "Options page label: 'group duplicate stylesheets together'"
 	},
 	"optionMoveStylesInHead": {
-		"message": "переместить в основной элемент стили, найденные вне него",
+		"message": "переместить в элемент head стили, найденные вне него",
 		"description": "Options page label: 'move in the head element the styles found outside of it'"
 	},
 	"optionCustomStylesheet": {
@@ -512,8 +600,12 @@
 		"description": "Options page label: 'remove unused styles'"
 	},
 	"optionRemoveAlternativeMedias": {
-		"message": "удалить таблицы стилей для экранов альтернативных устройств",
+		"message": "удалить таблицы стилей, не предназначенные для отображения на экране",
 		"description": "Options page label: 'remove stylesheets for alternative devices to screens'"
+	},
+	"optionApplyPrintStylesheets": {
+		"message": "применить таблицы стилей для печати (сохранить страницу в том виде, в каком она будет распечатана)",
+		"description": "Options page label: 'apply the print stylesheets (save the page as it would be printed)'"
 	},
 	"optionsNetworkSubTitle": {
 		"message": "Сеть",
@@ -555,6 +647,10 @@
 		"message": "изображения",
 		"description": "Options page label: 'images'"
 	},
+	"optionLinkBlockedImages": {
+		"message": "загружать заблокированные изображения с исходного сайта (сохранённая страница не является автономной)",
+		"description": "Options page label: 'load the blocked images from the original site (the saved page is not self-contained)'"
+	},
 	"optionsDestinationSubTitle": {
 		"message": "Место назначения",
 		"description": "Options sub-title: 'Destination'"
@@ -570,6 +666,42 @@
 	"optionsAutoSettingsSubTitle": {
 		"message": "Правила автонастройки",
 		"description": "Options sub-title: the table of rules that pick a profile automatically from the URL of the page being saved"
+	},
+	"optionsGlobalSettingsSubTitle": {
+		"message": "Общие для всех профилей настройки",
+		"description": "Options title displayed above the sections that do not depend on the selected profile"
+	},
+	"optionsAutoSaveTabsSubTitle": {
+		"message": "Автосохраняемые вкладки",
+		"description": "Options sub-title: the tab groups and the containers whose tabs are auto-saved"
+	},
+	"optionAutoSaveTabsDescription": {
+		"message": "вкладки выбранных групп и контейнеров сохраняются автоматически, в дополнение к вкладкам, выбранным в меню автосохранения",
+		"description": "Options page: description displayed under the sub-title 'Auto-saved tabs'"
+	},
+	"optionAutoSaveTabGroups": {
+		"message": "группы вкладок",
+		"description": "Options page label: title of the list of tab groups whose tabs are auto-saved"
+	},
+	"optionAutoSaveTabGroupsPermission": {
+		"message": "Разрешить SingleFile читать группы вкладок",
+		"description": "Options page button: asks the browser for the permission to read the names of the tab groups"
+	},
+	"optionAutoSaveTabGroupsEmpty": {
+		"message": "Нет открытых групп вкладок",
+		"description": "Options page: text displayed in place of the list of tab groups when there is none"
+	},
+	"optionAutoSaveTabGroupNotOpen": {
+		"message": "(не открыта)",
+		"description": "Options page: suffix displayed after the name of a checked tab group that is not open in the browser"
+	},
+	"optionAutoSaveContainers": {
+		"message": "контейнеры",
+		"description": "Options page label: title of the list of containers (Firefox) whose tabs are auto-saved"
+	},
+	"optionAutoSaveNoContainer": {
+		"message": "вкладки без контейнера",
+		"description": "Options page option: auto-save the tabs that are not in a container (Firefox)"
 	},
 	"optionsDeleteDisplayedRulesConfirm": {
 		"message": "Подтвердите удаление всех отображаемых правил",
@@ -652,7 +784,7 @@
 		"description": "Options page label: 'auto-save waiting delay after page load (s)'"
 	},
 	"optionAutoSaveRepeat": {
-		"message": "переодическое автосохранение",
+		"message": "периодическое автосохранение",
 		"description": "Options page label: 'auto-save periodically'"
 	},
 	"optionAutoSaveRepeatDelay": {
@@ -676,7 +808,7 @@
 		"description": "Options page label: 'open saved pages in a new tab'"
 	},
 	"optionAutoOpenEditor": {
-		"message": "сохранять открытые страницы из редактора аннотаций SingleFile",
+		"message": "открывать страницы, сохранённые с помощью SingleFile, в редакторе аннотаций",
 		"description": "Options page label: 'open pages saved with SingleFile in the annotation editor'"
 	},
 	"optionDefaultEditorMode": {
@@ -778,7 +910,7 @@
 		"description": "Options page label: 'maximum download time (s)'"
 	},
 	"optionPassReferrerOnError": {
-		"message": "пропустить заголовок «Referer» после ошибки запроса перекрёстного источника",
+		"message": "передавать заголовок «Referer» после ошибки запроса перекрёстного источника",
 		"description": "Options page label: 'pass \"Referer\" header after a cross-origin request error'"
 	},
 	"optionSaveRawPage": {
@@ -922,7 +1054,7 @@
 		"description": "Options help link"
 	},
 	"optionSynchronize": {
-		"message": "параметры синхронизации",
+		"message": "синхронизировать параметры",
 		"description": "Options label: 'synchronize options'"
 	},
 	"optionSynchronizeError": {
@@ -1097,13 +1229,17 @@
 		"message": "Форматировать страницу для лучшей читаемости",
 		"description": "Title of the button 'Format the page for better readability' in the editor"
 	},
+	"editorEditInfobar": {
+		"message": "Изменить сообщение информационной панели",
+		"description": "Title of the button 'Edit the infobar message' in the editor, also the text of the prompt asking for the message"
+	},
 	"editorCutInnerPage": {
-		"message": "Включить/отключить удаление внутренних элементов",
-		"description": "Title of the button 'Enable/disable removing of internal elements' in the editor"
+		"message": "Удалить элемент под курсором мыши (красная рамка)",
+		"description": "Title of the button 'Remove the element under the mouse' in the editor"
 	},
 	"editorCutOuterPage": {
-		"message": "Включить/отключить удаление внешних элементов",
-		"description": "Title of the button 'Enable/disable removing of external elements' in the editor"
+		"message": "Оставить элемент под курсором мыши и удалить всё остальное (зелёная рамка)",
+		"description": "Title of the button 'Keep the element under the mouse and remove everything else' in the editor"
 	},
 	"editorUndoCutPage": {
 		"message": "Восстановить последний удалённый элемент",
@@ -1140,6 +1276,14 @@
 	"pendingsCancelAllButton": {
 		"message": "Отменить все",
 		"description": "Pending saves button 'Cancel all'"
+	},
+	"pendingsPauseButton": {
+		"message": "Приостановить",
+		"description": "Pending saves button 'Pause'"
+	},
+	"pendingsResumeButton": {
+		"message": "Возобновить",
+		"description": "Pending saves button 'Resume'"
 	},
 	"pendingsURLTitle": {
 		"message": "URL",
@@ -1208,6 +1352,10 @@
 	"batchSaveUrlsSavePagesButton": {
 		"message": "Сохранить страницы",
 		"description": "label of the button 'Save pages'"
+	},
+	"batchSaveUrlsAddToArchiveButton": {
+		"message": "Добавить в текущий архив",
+		"description": "Button label in the 'batch save URLs' page: 'Add to the archive in progress'"
 	},
 	"batchSaveUrlsURLTitle": {
 		"message": "URL",
@@ -1319,7 +1467,7 @@
 	},
 	"menusUseForAllStatus": {
 		"message": "Все меню теперь используют эти пункты.",
-		"description": "Menu editor status after using a layout for all menus"
+		"description": "Menu editor status after applying the entries of a menu to all the menus"
 	},
 	"menusContextPage": {
 		"message": "Страница",
@@ -1471,7 +1619,7 @@
 	},
 	"menusJsonLabel": {
 		"message": "Меню в формате JSON",
-		"description": "Menu editor section: 'Layout as JSON'"
+		"description": "Menu editor section: 'Menus as JSON'"
 	},
 	"menusJsonApplyButton": {
 		"message": "Применить",
@@ -1528,5 +1676,49 @@
 	"menusContextHelp": {
 		"message": "Этот пункт не отображается в выбранном контексте ($1).",
 		"description": "Menu editor note for an entry whose contexts exclude the context selected above the list"
+	},
+	"archiveTitle": {
+		"message": "Текущий архив",
+		"description": "Title of the 'Archive in progress' page, which lists the pages added to a multi-page archive before it is saved"
+	},
+	"archiveNoPages": {
+		"message": "Нет страниц",
+		"description": "Text displayed in the 'Archive in progress' page when no page has been added"
+	},
+	"archiveRemoveAllButton": {
+		"message": "Удалить все",
+		"description": "Button label in the 'Archive in progress' page: 'Remove all'"
+	},
+	"archiveSaveButton": {
+		"message": "Сохранить архив",
+		"description": "Button label in the 'Archive in progress' page: 'Save the archive'"
+	},
+	"archiveFilenameLabel": {
+		"message": "Имя файла",
+		"description": "Label of the file name field in the 'Archive in progress' page"
+	},
+	"archiveProfileLabel": {
+		"message": "Профиль",
+		"description": "Label of the profile dropdown in the 'Archive in progress' page"
+	},
+	"archiveMoveUpButton": {
+		"message": "Переместить вверх",
+		"description": "Tooltip of the button moving a page up in the 'Archive in progress' page"
+	},
+	"archiveMoveDownButton": {
+		"message": "Переместить вниз",
+		"description": "Tooltip of the button moving a page down in the 'Archive in progress' page"
+	},
+	"archiveRemoveButton": {
+		"message": "Удалить",
+		"description": "Tooltip of the button removing a page in the 'Archive in progress' page"
+	},
+	"archiveNotSaved": {
+		"message": "не сохранено",
+		"description": "Status displayed in the 'Archive in progress' page for a page that could not be saved"
+	},
+	"archiveFailedPages": {
+		"message": "Страницы не сохранены: $1",
+		"description": "Text displayed in the 'Archive in progress' page with the number of pages that could not be saved"
 	}
 }
