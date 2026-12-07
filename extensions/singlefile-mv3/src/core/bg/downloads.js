@@ -28,7 +28,7 @@ import * as bookmarks from "./bookmarks.js";
 import * as companion from "./companion.js";
 import * as business from "./business.js";
 import * as editor from "./editor.js";
-import { launchWebAuthFlow, extractAuthCode } from "./tabs-util.js";
+import { launchWebAuthFlow, extractAuthCode, sendMessage } from "./tabs-util.js";
 import * as ui from "./../../ui/bg/index.js";
 import * as woleet from "./../../lib/woleet/woleet.js";
 import { GDrive } from "./../../lib/gdrive/gdrive.js";
@@ -47,8 +47,13 @@ const tabData = new Map();
 const viewerBlobURLs = new Map();
 const SCOPES = ["https://www.googleapis.com/auth/drive.file"];
 const CONFLICT_ACTION_SKIP = "skip";
+const SELF_EXTRACTING_ARCHIVE_MIME_TYPE = "text/html";
+const ARCHIVE_MIME_TYPE = "application/zip";
+const ARCHIVE_FAILURE_COUNT_MESSAGE = " tab(s) could not be saved in the archive: ";
+const ARCHIVE_FAILURE_SEPARATOR = ", ";
 const CONFLICT_ACTION_UNIQUIFY = "uniquify";
 const REGEXP_ESCAPE = /([{}()^$&.*?/+|[\\\\]|\]|-)/g;
+const HTTP_URL_REGEXP = /^https?:\/\//i;
 let GDRIVE_CLIENT_ID = "207618107333-h1220p1oasj3050kr5r416661adm091a.apps.googleusercontent.com";
 let GDRIVE_CLIENT_KEY = "VQJ8Gq8Vxx72QyxPyeLtWvUt";
 const DROPBOX_CLIENT_ID = "s50p6litdvuzrtb";
@@ -70,6 +75,8 @@ browser.tabs.onRemoved.addListener(tabId => {
 	}
 });
 
+business.setArchiveEndCallback(downloadArchive);
+
 export {
 	onMessage,
 	downloadPage,
@@ -81,6 +88,7 @@ export {
 	saveToRestFormApi,
 	saveToS3,
 	saveWithMCP,
+	saveArchive,
 	encodeSharpCharacter
 };
 
@@ -116,14 +124,22 @@ async function onMessage(message, sender) {
 	}
 	if (message.method.endsWith(".cancel")) {
 		if (message.taskId) {
-			business.cancelTask(message.taskId);
+			await business.cancelTask(message.taskId);
 		} else {
 			business.cancel(sender.tab.id);
 		}
 		return {};
 	}
 	if (message.method.endsWith(".cancelAll")) {
-		business.cancelAllTasks();
+		await business.cancelAllTasks();
+		return {};
+	}
+	if (message.method.endsWith(".pause")) {
+		await business.pauseTasks();
+		return {};
+	}
+	if (message.method.endsWith(".resume")) {
+		await business.resumeTasks();
 		return {};
 	}
 	if (message.method.endsWith(".saveUrls")) {
@@ -205,70 +221,66 @@ async function downloadContent(blob, message, tab) {
 	const tabId = tab.id;
 	try {
 		let skipped;
-		if (message.backgroundSave && !message.saveToGDrive && !message.saveToDropbox && !message.saveWithWebDAV && !message.saveToGitHub && !message.saveToRestFormApi && !message.saveToS3) {
-			const testSkip = await testSkipSave(message.filename, message);
-			message.filenameConflictAction = testSkip.filenameConflictAction;
-			skipped = testSkip.skipped;
-		}
-		if (skipped) {
-			ui.onEnd(tabId);
+		const prompt = filename => promptFilename(tabId, filename);
+		let response;
+		if (message.openEditor) {
+			ui.onEdit(tabId);
+			await editor.open({ tabIndex: tab.index + 1, filename: message.filename, content: await blob.text(), url: message.originalUrl });
+		} else if (message.saveToClipboard) {
+			await offscreen.saveToClipboard(await blob.text(), message.mimeType);
+		} else if (message.saveWithWebDAV) {
+			response = await saveWithWebDAV(message.taskId, encodeSharpCharacter(message.filename), blob, message.webDAVURL, message.webDAVUser, message.webDAVPassword, { filenameConflictAction: message.filenameConflictAction, prompt });
+		} else if (message.saveWithMCP) {
+			response = await saveWithMCP(message.taskId, encodeSharpCharacter(message.filename), blob, message.mcpServerUrl, message.mcpAuthToken, { filenameConflictAction: message.filenameConflictAction, prompt });
+		} else if (message.saveToGDrive) {
+			await saveToGDrive(message.taskId, encodeSharpCharacter(message.filename), blob, {
+				forceWebAuthFlow: message.forceWebAuthFlow
+			}, {
+				onProgress: (offset, size) => ui.onUploadProgress(tabId, offset, size),
+				filenameConflictAction: message.filenameConflictAction,
+				prompt
+			});
+		} else if (message.saveToDropbox) {
+			await saveToDropbox(message.taskId, encodeSharpCharacter(message.filename), blob, {
+				onProgress: (offset, size) => ui.onUploadProgress(tabId, offset, size),
+				filenameConflictAction: message.filenameConflictAction,
+				prompt
+			});
+		} else if (message.saveToGitHub) {
+			response = await saveToGitHub(message.taskId, encodeSharpCharacter(message.filename), blob, message.githubToken, message.githubUser, message.githubRepository, message.githubBranch, {
+				filenameConflictAction: message.filenameConflictAction,
+				prompt
+			});
+			await response.pushPromise;
+		} else if (message.saveWithCompanion) {
+			await companion.save({
+				filename: message.filename,
+				content: await blob.text(),
+				title: message.title,
+				url: message.originalUrl,
+				filenameConflictAction: message.filenameConflictAction
+			});
+		} else if (message.saveToRestFormApi) {
+			response = await saveToRestFormApi(
+				message.taskId,
+				message.filename,
+				blob,
+				message.originalUrl,
+				message.saveToRestFormApiToken,
+				message.saveToRestFormApiUrl,
+				message.saveToRestFormApiFileFieldName,
+				message.saveToRestFormApiUrlFieldName
+			);
+		} else if (message.saveToS3) {
+			response = await saveToS3(message.taskId, encodeSharpCharacter(message.filename), blob, message.S3Domain, message.S3Region, message.S3Bucket, message.S3AccessKey, message.S3SecretKey, {
+				filenameConflictAction: message.filenameConflictAction,
+				prompt
+			});
 		} else {
-			const prompt = filename => promptFilename(tabId, filename);
-			let response;
-			if (message.openEditor) {
-				ui.onEdit(tabId);
-				await editor.open({ tabIndex: tab.index + 1, filename: message.filename, content: await blob.text(), url: message.originalUrl });
-			} else if (message.saveToClipboard) {
-				await offscreen.saveToClipboard(await blob.text(), message.mimeType);
-			} else if (message.saveWithWebDAV) {
-				response = await saveWithWebDAV(message.taskId, encodeSharpCharacter(message.filename), blob, message.webDAVURL, message.webDAVUser, message.webDAVPassword, { filenameConflictAction: message.filenameConflictAction, prompt });
-			} else if (message.saveWithMCP) {
-				response = await saveWithMCP(message.taskId, encodeSharpCharacter(message.filename), blob, message.mcpServerUrl, message.mcpAuthToken, { filenameConflictAction: message.filenameConflictAction, prompt });
-			} else if (message.saveToGDrive) {
-				await saveToGDrive(message.taskId, encodeSharpCharacter(message.filename), blob, {
-					forceWebAuthFlow: message.forceWebAuthFlow
-				}, {
-					onProgress: (offset, size) => ui.onUploadProgress(tabId, offset, size),
-					filenameConflictAction: message.filenameConflictAction,
-					prompt
-				});
-			} else if (message.saveToDropbox) {
-				await saveToDropbox(message.taskId, encodeSharpCharacter(message.filename), blob, {
-					onProgress: (offset, size) => ui.onUploadProgress(tabId, offset, size),
-					filenameConflictAction: message.filenameConflictAction,
-					prompt
-				});
-			} else if (message.saveToGitHub) {
-				response = await saveToGitHub(message.taskId, encodeSharpCharacter(message.filename), blob, message.githubToken, message.githubUser, message.githubRepository, message.githubBranch, {
-					filenameConflictAction: message.filenameConflictAction,
-					prompt
-				});
-				await response.pushPromise;
-			} else if (message.saveWithCompanion) {
-				await companion.save({
-					filename: message.filename,
-					content: await blob.text(),
-					title: message.title,
-					url: message.originalUrl,
-					filenameConflictAction: message.filenameConflictAction
-				});
-			} else if (message.saveToRestFormApi) {
-				response = await saveToRestFormApi(
-					message.taskId,
-					message.filename,
-					blob,
-					message.originalUrl,
-					message.saveToRestFormApiToken,
-					message.saveToRestFormApiUrl,
-					message.saveToRestFormApiFileFieldName,
-					message.saveToRestFormApiUrlFieldName
-				);
-			} else if (message.saveToS3) {
-				response = await saveToS3(message.taskId, encodeSharpCharacter(message.filename), blob, message.S3Domain, message.S3Region, message.S3Bucket, message.S3AccessKey, message.S3SecretKey, {
-					filenameConflictAction: message.filenameConflictAction,
-					prompt
-				});
-			} else {
+			const testSkip = await testSkipSave(message.filename, message);
+			skipped = testSkip.skipped;
+			if (!skipped) {
+				message.filenameConflictAction = testSkip.filenameConflictAction;
 				response = await downloadPage(message, {
 					confirmFilename: message.confirmFilename,
 					incognito: tab.incognito,
@@ -291,11 +303,16 @@ async function downloadContent(blob, message, tab) {
 					throw new Error("upload_cancelled");
 				}
 			}
-			if (message.bookmarkId && message.replaceBookmarkURL && response && response.url) {
-				await bookmarks.update(message.bookmarkId, { url: response.url });
-			}
-			ui.onEnd(tabId);
-			if (message.openSavedPage && !message.openEditor) {
+		}
+		if (message.bookmarkId && message.replaceBookmarkURL && response && HTTP_URL_REGEXP.test(response.url)) {
+			await bookmarks.update(message.bookmarkId, { url: response.url });
+		}
+		ui.onEnd(tabId);
+		if (message.openSavedPage && !message.openEditor && !skipped) {
+			const uploadedPageURL = getUploadedPageURL(message, response);
+			if (uploadedPageURL) {
+				await openTab(tab, uploadedPageURL);
+			} else {
 				const viewerBlobURL = await offscreen.getBlobURL(Array.from(new Uint8Array(await blob.arrayBuffer())), message.mimeType);
 				await openViewerTab(tab, viewerBlobURL);
 			}
@@ -319,110 +336,196 @@ async function downloadContent(blob, message, tab) {
 
 async function downloadCompressedContent(message, tab) {
 	const tabId = tab.id;
+	const pageData = message.pageData;
+	const archivePage = { tab, message, url: pageData.url || tab.url, title: pageData.title };
+	if (business.addArchivePage(message.taskId, archivePage)) {
+		try {
+			const options = {
+				url: archivePage.url,
+				tabId,
+				disableCompression: message.disableCompression,
+				removeSavedDate: message.removeSavedDate
+			};
+			if (archivePage.persistent) {
+				options.archivePage = {
+					position: archivePage.position,
+					url: archivePage.url,
+					title: archivePage.title,
+					filename: message.filename,
+					date: Date.now()
+				};
+			}
+			({ url: archivePage.blobURL } = await offscreen.compressPage(pageData, options));
+			archivePage.saved = archivePage.persistent;
+			message.pageData = null;
+			ui.onEnd(tabId);
+		} catch (error) {
+			console.error(error); // eslint-disable-line no-console
+			ui.onError(tabId, error.message, error.link, error.stack);
+		}
+	} else if (!message.archiveTask) {
+		await saveCompressedContent(message, tab, pageData.mimeType, () => offscreen.compressPage(pageData, {
+			addProof: message.addProof && !message.openEditor,
+			insertTextBody: message.insertTextBody,
+			url: pageData.url || tab.url,
+			createRootDirectory: message.createRootDirectory,
+			tabId,
+			selfExtractingArchive: message.selfExtractingArchive,
+			disableCompression: message.disableCompression,
+			extractDataFromPage: message.extractDataFromPage,
+			preventAppendedData: message.preventAppendedData,
+			removeSavedDate: message.removeSavedDate,
+			maxAppendedDataLength: message.maxAppendedDataLength,
+			insertCanonicalLink: message.insertCanonicalLink,
+			insertMetaNoIndex: message.insertMetaNoIndex,
+			insertMetaCSP: message.insertMetaCSP,
+			password: message.password,
+			embeddedImage: message.embeddedImage
+		}));
+	}
+}
+
+async function downloadArchive(archive) {
+	const pages = archive.pages.filter(page => page && page.blobURL);
+	if (pages.length) {
+		const { tab, message, saveOptions } = pages[0];
+		await saveArchive(pages, Object.assign({}, message, saveOptions), tab);
+		if (archive.failedTabs.length) {
+			const displayedTab = await getArchiveErrorTab(pages.map(page => page.tab));
+			ui.onError(displayedTab.id, archive.failedTabs.length + ARCHIVE_FAILURE_COUNT_MESSAGE + archive.failedTabs.map(failedTab => failedTab.url).join(ARCHIVE_FAILURE_SEPARATOR));
+		}
+	}
+}
+
+async function getArchiveErrorTab(savedTabs) {
+	let displayedTab;
+	try {
+		const activeTab = (await browser.tabs.query({ active: true, windowId: savedTabs[0].windowId }))[0];
+		displayedTab = activeTab && savedTabs.find(tab => tab.id == activeTab.id);
+		if (!displayedTab) {
+			displayedTab = savedTabs[0];
+			await browser.tabs.update(displayedTab.id, { active: true });
+		}
+		// eslint-disable-next-line no-unused-vars
+	} catch (error) {
+		// ignored
+	}
+	return displayedTab || savedTabs[0];
+}
+
+async function saveArchive(pages, message, tab) {
+	const mimeType = message.selfExtractingArchive ? SELF_EXTRACTING_ARCHIVE_MIME_TYPE : ARCHIVE_MIME_TYPE;
+	const archiveMessage = Object.assign({}, message, { url: null, mimeType });
+	await saveCompressedContent(archiveMessage, tab, mimeType, () => offscreen.createPagesArchive(pages.map(page => ({
+		id: page.id,
+		url: page.url,
+		title: page.title,
+		blobURL: page.blobURL
+	})), {
+		addProof: archiveMessage.addProof,
+		selfExtractingArchive: message.selfExtractingArchive,
+		extractDataFromPage: message.extractDataFromPage,
+		preventAppendedData: message.preventAppendedData,
+		removeSavedDate: message.removeSavedDate,
+		maxAppendedDataLength: message.maxAppendedDataLength,
+		insertCanonicalLink: message.insertCanonicalLink,
+		insertMetaNoIndex: message.insertMetaNoIndex,
+		insertMetaCSP: message.insertMetaCSP,
+		insertSingleFileComment: true,
+		dedupPages: message.archiveDedupPages,
+		markUnarchivedLinks: message.archiveMarkUnarchivedLinks,
+		pageTransitions: message.archivePageTransitions,
+		createRootDirectory: message.createRootDirectory,
+		tocPage: message.archiveTableOfContents
+	}));
+}
+
+async function saveCompressedContent(message, tab, mimeType, compress) {
+	const tabId = tab.id;
 	let blobURI, viewerOpened;
 	try {
 		const prompt = filename => promptFilename(tabId, filename);
 		let skipped, response;
-		if (message.backgroundSave && !message.saveToGDrive && !message.saveToDropbox && !message.saveWithWebDAV && !message.saveWithMCP && !message.saveToGitHub && !message.saveToRestFormApi && !message.sharePage) {
-			const testSkip = await testSkipSave(message.filename, message);
-			message.filenameConflictAction = testSkip.filenameConflictAction;
-			skipped = testSkip.skipped;
-		}
-		if (skipped) {
-			ui.onEnd(tabId);
-		} else {
-			let hash;
-			({ url: blobURI, hash } = await offscreen.compressPage(message.pageData, {
-				addProof: message.addProof && !message.openEditor,
-				insertTextBody: message.insertTextBody,
-				url: message.pageData.url || tab.url,
-				createRootDirectory: message.createRootDirectory,
-				tabId,
+		let hash;
+		({ url: blobURI, hash } = await compress());
+		if (message.openEditor) {
+			ui.onEdit(tabId);
+			const content = Array.from(new Uint8Array(await (await fetch(blobURI)).arrayBuffer()));
+			await editor.open({
+				tabIndex: tab.index + 1,
+				filename: message.filename,
+				content,
+				compressContent: message.compressContent,
 				selfExtractingArchive: message.selfExtractingArchive,
 				disableCompression: message.disableCompression,
 				extractDataFromPage: message.extractDataFromPage,
-				preventAppendedData: message.preventAppendedData,
-				maxAppendedDataLength: message.maxAppendedDataLength,
-				insertCanonicalLink: message.insertCanonicalLink,
-				insertMetaNoIndex: message.insertMetaNoIndex,
+				insertTextBody: message.insertTextBody,
 				insertMetaCSP: message.insertMetaCSP,
-				password: message.password,
-				embeddedImage: message.embeddedImage
-			}));
-			if (message.openEditor) {
-				ui.onEdit(tabId);
-				const content = Array.from(new Uint8Array(await (await fetch(blobURI)).arrayBuffer()));
-				await editor.open({
-					tabIndex: tab.index + 1,
-					filename: message.filename,
-					content,
-					compressContent: message.compressContent,
-					selfExtractingArchive: message.selfExtractingArchive,
-					disableCompression: message.disableCompression,
-					extractDataFromPage: message.extractDataFromPage,
-					insertTextBody: message.insertTextBody,
-					insertMetaCSP: message.insertMetaCSP,
-					embeddedImage: message.embeddedImage,
-					url: message.originalUrl
-				});
-			} else if (message.foregroundSave || message.sharePage) {
-				const blob = await (await fetch(blobURI)).blob();
-				response = await downloadPageForeground(message.taskId, message.filename, blob, message.pageData.mimeType, tabId, {
-					foregroundSave: message.foregroundSave,
-					sharePage: message.sharePage
-				});
-				if (response && response.error) {
-					throw new Error(response.error);
-				}
-			} else if (message.saveWithWebDAV) {
-				const blob = await (await fetch(blobURI)).blob();
-				response = await saveWithWebDAV(message.taskId, encodeSharpCharacter(message.filename), blob, message.webDAVURL, message.webDAVUser, message.webDAVPassword, { filenameConflictAction: message.filenameConflictAction, prompt });
-			} else if (message.saveWithMCP) {
-				const blob = await (await fetch(blobURI)).blob();
-				response = await saveWithMCP(message.taskId, encodeSharpCharacter(message.filename), blob, message.mcpServerUrl, message.mcpAuthToken, { filenameConflictAction: message.filenameConflictAction, prompt });
-			} else if (message.saveToGDrive) {
-				const blob = await (await fetch(blobURI)).blob();
-				await saveToGDrive(message.taskId, encodeSharpCharacter(message.filename), blob, {
-					forceWebAuthFlow: message.forceWebAuthFlow
-				}, {
-					onProgress: (offset, size) => ui.onUploadProgress(tabId, offset, size),
-					filenameConflictAction: message.filenameConflictAction,
-					prompt
-				});
-			} else if (message.saveToDropbox) {
-				const blob = await (await fetch(blobURI)).blob();
-				await saveToDropbox(message.taskId, encodeSharpCharacter(message.filename), blob, {
-					onProgress: (offset, size) => ui.onUploadProgress(tabId, offset, size),
-					filenameConflictAction: message.filenameConflictAction,
-					prompt
-				});
-			} else if (message.saveToGitHub) {
-				const blob = await (await fetch(blobURI)).blob();
-				response = await saveToGitHub(message.taskId, encodeSharpCharacter(message.filename), blob, message.githubToken, message.githubUser, message.githubRepository, message.githubBranch, {
-					filenameConflictAction: message.filenameConflictAction,
-					prompt
-				});
-				await response.pushPromise;
-			} else if (message.saveToRestFormApi) {
-				const blob = await (await fetch(blobURI)).blob();
-				response = await saveToRestFormApi(
-					message.taskId,
-					message.filename,
-					blob,
-					message.originalUrl,
-					message.saveToRestFormApiToken,
-					message.saveToRestFormApiUrl,
-					message.saveToRestFormApiFileFieldName,
-					message.saveToRestFormApiUrlFieldName
-				);
-			} else if (message.saveToS3) {
-				const blob = await (await fetch(blobURI)).blob();
-				response = await saveToS3(message.taskId, encodeSharpCharacter(message.filename), blob, message.S3Domain, message.S3Region, message.S3Bucket, message.S3AccessKey, message.S3SecretKey, {
-					filenameConflictAction: message.filenameConflictAction,
-					prompt
-				});
-			} else {
-				if (message.backgroundSave) {
+				embeddedImage: message.embeddedImage,
+				url: message.originalUrl
+			});
+		} else if (message.foregroundSave || message.sharePage) {
+			const blob = await (await fetch(blobURI)).blob();
+			response = await downloadPageForeground(message.taskId, message.filename, blob, mimeType, tabId, {
+				foregroundSave: message.foregroundSave,
+				sharePage: message.sharePage
+			});
+			if (response && response.error) {
+				throw new Error(response.error);
+			}
+		} else if (message.saveWithWebDAV) {
+			const blob = await (await fetch(blobURI)).blob();
+			response = await saveWithWebDAV(message.taskId, encodeSharpCharacter(message.filename), blob, message.webDAVURL, message.webDAVUser, message.webDAVPassword, { filenameConflictAction: message.filenameConflictAction, prompt });
+		} else if (message.saveWithMCP) {
+			const blob = await (await fetch(blobURI)).blob();
+			response = await saveWithMCP(message.taskId, encodeSharpCharacter(message.filename), blob, message.mcpServerUrl, message.mcpAuthToken, { filenameConflictAction: message.filenameConflictAction, prompt });
+		} else if (message.saveToGDrive) {
+			const blob = await (await fetch(blobURI)).blob();
+			await saveToGDrive(message.taskId, encodeSharpCharacter(message.filename), blob, {
+				forceWebAuthFlow: message.forceWebAuthFlow
+			}, {
+				onProgress: (offset, size) => ui.onUploadProgress(tabId, offset, size),
+				filenameConflictAction: message.filenameConflictAction,
+				prompt
+			});
+		} else if (message.saveToDropbox) {
+			const blob = await (await fetch(blobURI)).blob();
+			await saveToDropbox(message.taskId, encodeSharpCharacter(message.filename), blob, {
+				onProgress: (offset, size) => ui.onUploadProgress(tabId, offset, size),
+				filenameConflictAction: message.filenameConflictAction,
+				prompt
+			});
+		} else if (message.saveToGitHub) {
+			const blob = await (await fetch(blobURI)).blob();
+			response = await saveToGitHub(message.taskId, encodeSharpCharacter(message.filename), blob, message.githubToken, message.githubUser, message.githubRepository, message.githubBranch, {
+				filenameConflictAction: message.filenameConflictAction,
+				prompt
+			});
+			await response.pushPromise;
+		} else if (message.saveToRestFormApi) {
+			const blob = await (await fetch(blobURI)).blob();
+			response = await saveToRestFormApi(
+				message.taskId,
+				message.filename,
+				blob,
+				message.originalUrl,
+				message.saveToRestFormApiToken,
+				message.saveToRestFormApiUrl,
+				message.saveToRestFormApiFileFieldName,
+				message.saveToRestFormApiUrlFieldName
+			);
+		} else if (message.saveToS3) {
+			const blob = await (await fetch(blobURI)).blob();
+			response = await saveToS3(message.taskId, encodeSharpCharacter(message.filename), blob, message.S3Domain, message.S3Region, message.S3Bucket, message.S3AccessKey, message.S3SecretKey, {
+				filenameConflictAction: message.filenameConflictAction,
+				prompt
+			});
+		} else {
+			if (message.backgroundSave) {
+				const testSkip = await testSkipSave(message.filename, message);
+				skipped = testSkip.skipped;
+				if (!skipped) {
+					message.filenameConflictAction = testSkip.filenameConflictAction;
 					message.url = blobURI;
 					response = await downloadPage(message, {
 						confirmFilename: message.confirmFilename,
@@ -442,22 +545,27 @@ async function downloadCompressedContent(message, tab) {
 						infobarPositionLeft: message.infobarPositionLeft,
 						infobarPositionRight: message.infobarPositionRight
 					});
-				} else {
-					const blob = await (await fetch(blobURI)).blob();
-					await downloadPageForeground(message.taskId, message.filename, blob, message.mimeType, tabId);
 				}
+			} else {
+				const blob = await (await fetch(blobURI)).blob();
+				await downloadPageForeground(message.taskId, message.filename, blob, message.mimeType, tabId);
 			}
-			if (message.bookmarkId && message.replaceBookmarkURL && response && response.url) {
-				await bookmarks.update(message.bookmarkId, { url: response.url });
-			}
-			ui.onEnd(tabId);
-			if (message.openSavedPage && !message.openEditor) {
+		}
+		if (message.bookmarkId && message.replaceBookmarkURL && response && HTTP_URL_REGEXP.test(response.url)) {
+			await bookmarks.update(message.bookmarkId, { url: response.url });
+		}
+		ui.onEnd(tabId);
+		if (message.openSavedPage && !message.openEditor && !skipped) {
+			const uploadedPageURL = getUploadedPageURL(message, response);
+			if (uploadedPageURL) {
+				await openTab(tab, uploadedPageURL);
+			} else {
 				await openViewerTab(tab, blobURI, { compressed: true });
 				viewerOpened = true;
 			}
-			if (hash) {
-				await woleet.anchor(hash, message.woleetKey);
-			}
+		}
+		if (hash && !skipped) {
+			await woleet.anchor(hash, message.woleetKey);
 		}
 	} catch (error) {
 		if (!error.message || error.message != "upload_cancelled") {
@@ -476,13 +584,23 @@ async function downloadCompressedContent(message, tab) {
 	}
 }
 
+function getUploadedPageURL(message, response) {
+	if (message.saveToRestFormApi && response && HTTP_URL_REGEXP.test(response.url)) {
+		return response.url;
+	}
+}
+
 async function openViewerTab(tab, blobURL, { compressed } = {}) {
-	const createTabProperties = { active: true, url: "/src/ui/pages/viewer.html?" + (compressed ? "compressed&" : "") + "blobURI=" + blobURL, windowId: tab.windowId };
+	const viewerTab = await openTab(tab, "/src/ui/pages/viewer.html?" + (compressed ? "compressed&" : "") + "blobURI=" + blobURL);
+	viewerBlobURLs.set(viewerTab.id, blobURL);
+}
+
+function openTab(tab, url) {
+	const createTabProperties = { active: true, url, windowId: tab.windowId };
 	if (tab.index != null) {
 		createTabProperties.index = tab.index + 1;
 	}
-	const viewerTab = await browser.tabs.create(createTabProperties);
-	viewerBlobURLs.set(viewerTab.id, blobURL);
+	return browser.tabs.create(createTabProperties);
 }
 
 function encodeSharpCharacter(path) {
@@ -664,7 +782,7 @@ async function testSkipSave(filename, options) {
 }
 
 function promptFilename(tabId, filename) {
-	return browser.tabs.sendMessage(tabId, { method: "content.prompt", message: "Filename conflict, please enter a new filename", value: filename });
+	return sendMessage(tabId, { method: "content.prompt", message: browser.i18n.getMessage("promptFilenameConflict"), value: filename });
 }
 
 async function downloadPage(pageData, options) {
@@ -713,10 +831,10 @@ async function downloadPageForeground(taskId, filename, content, mimeType, tabId
 		mimeType
 	});
 	for await (const data of serializer) {
-		await browser.tabs.sendMessage(tabId, {
+		await sendMessage(tabId, {
 			method: "content.download",
 			data: Array.from(data)
 		});
 	}
-	return browser.tabs.sendMessage(tabId, { method: "content.download" });
+	return sendMessage(tabId, { method: "content.download" });
 }

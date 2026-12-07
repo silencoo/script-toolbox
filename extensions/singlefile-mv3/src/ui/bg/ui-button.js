@@ -23,7 +23,7 @@
 
 /* global browser */
 
-import { queryTabs } from "./../../core/bg/tabs-util.js";
+import { queryTabs, isPageId } from "./../../core/bg/tabs-util.js";
 import * as tabsData from "./../../core/bg/tabs-data.js";
 import { autoSaveIsEnabled } from "../../core/bg/autosave-util.js";
 
@@ -120,14 +120,14 @@ browser.action.onClicked.addListener(async tab => {
 	if (sameWorkspaceTabs.length <= 1) {
 		toggleSaveTab(tab);
 	} else {
-		business.saveTabs(sameWorkspaceTabs);
+		business.saveTabs(sameWorkspaceTabs, { buttonClicked: true });
 	}
 
 	function toggleSaveTab(tab) {
 		if (business.isSavingTab(tab)) {
 			business.cancelTab(tab.id);
 		} else {
-			business.saveTabs([tab]);
+			business.saveTabs([tab], { buttonClicked: true });
 		}
 	}
 });
@@ -232,6 +232,9 @@ async function refreshTab(tab) {
 }
 
 async function refresh(tabId, state) {
+	if (isPageId(tabId)) {
+		return;
+	}
 	try {
 		const allTabsData = tabsData.getTemporary(tabId);
 		if (state) {

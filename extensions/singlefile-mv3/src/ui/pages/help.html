@@ -20,6 +20,7 @@
 			<a href="#getting-started">Getting started</a> -
 			<a href="#general-notes">Additional notes</a> -
 			<a href="#options">Options description</a> -
+			<a href="#multi-page-archives">Multi-page archives</a> -
 			<a href="#annotation-editor">Annotation editor</a> -
 			<a href="#notes">Technical notes</a> -
 			<a href="#template-variables">Template variables</a> -
@@ -53,9 +54,12 @@
 					<li>You can also process multiple tabs in one click and save: <ul>
 							<li id="selectableTabsMenu">the selected tabs,</li>
 							<li>or the unpinned tabs,</li>
-							<li>or all the tabs.</li>
+							<li>or all the tabs,</li>
+							<li>or the tabs of the tab group of the current tab.</li>
 						</ul>
 					</li>
+					<li>You can also save several tabs in one file, or build such a file in several steps, see <a
+							href="#multi-page-archives">Multi-page archives</a>.</li>
 					<li id="autoSaveMenu">The context menu also allows you to activate the auto-save of: <ul>
 							<li>the current tab,</li>
 							<li>or the unpinned tabs,</li>
@@ -67,7 +71,8 @@
 						in the context menu</li>
 					<li id="autoSaveHint">With auto-save active, pages are automatically saved every time after being
 						loaded (or before
-						being unloaded if not). </li>
+						being unloaded if not). The content that a page loads while you scroll is saved only if you
+						have scrolled to it.</li>
 					<li>Select "Save Selection" from the context menu without selecting any content first to display a
 						selector that will help you choose content by hovering over it with the mouse.</li>
 					<li>You can customize the entries of the menus and their order in the "Menus" section of the
@@ -78,6 +83,8 @@
 					<li id="shortcutsSection">You can use the customizable shortcut Ctrl+Shift+Y to save the current tab
 						or the highlighted tabs. Note that if text is selected in the page, this shortcut saves only
 						the selected content instead of the entire page.
+						To always save the entire page, assign a shortcut to the command "Save the selected tabs
+						(entire pages)", which has no default shortcut.
 						Go to about:addons and select "Manage extension shortcuts" in the cogwheel menu to change it in
 						Firefox. Go to chrome://extensions/shortcuts to change it in Chrome.</li>
 					<li>The default save folder is the download folder configured in your browser, cf. about:preferences
@@ -133,6 +140,12 @@
 							page is saved</span>
 						<p>Check this option to automatically close the tab after saving the page displayed inside. </p>
 					</li>
+					<li data-options-label="buttonSaveSelectionLabel"> <span class="option">Option: save the
+							selection, if there is one, when clicking on the SingleFile button</span>
+						<p>Check this option to save only the selected content when you click on the SingleFile button
+							while some content is selected in the page. When nothing is selected, the entire page is
+							saved. The entries of the context menu are not affected by this option.</p>
+					</li>
 					<li data-options-label="customShortcutLabel">
 						<span class="option">Option: keyboard shortcut command</span>
 						<p>Use this option to select which custom keyboard shortcut command (defined in the extension
@@ -155,13 +168,14 @@
 							<code>*</code> <code>:</code> <code>|</code> <code>"</code> <code>&lt;</code>
 							<code>&gt;</code> and control characters from 0 to 31 in the ASCII table. When you want
 							to customize the infobar, you can prefix the special characters <code>%</code>,
-							<code>&lt;</code>, <code>&gt;</code>, <code>{</code>, <code>}</code> and <code>|</code> with
-							<code>\</code> (e.g. <code>\&gt;</code>) to keep them in the infobar content.
+							<code>&lt;</code>, <code>&gt;</code>, <code>{</code>, <code>}</code>, <code>|</code>,
+							<code>[</code> and <code>]</code> with <code>\</code> (e.g. <code>\&gt;</code>) to keep them in
+							the infobar content.
 						</p>
 						<p>Template examples:</p>
 						<ul>
 							<li><code>{page-title} ({date-iso} {time-locale}).html</code> will produce filenames like
-								"Introduction to SingleFile (2018-09-15 11_06_03 PM).html" for a page having
+								"Introduction to SingleFile (2018-09-15 11：06：03 PM).html" for a page having
 								"Introduction to SingleFile" as title.</li>
 							<li><code>archives/{url-last-segment} - {date-iso}</code> will produce filenames like
 								"welcome - 2018-09-15" for a page hosted on https://example.com/welcome.html. The saved
@@ -259,6 +273,46 @@
 							a timestamp and the identifier of the tab where the saved page is displayed.
 						</p>
 					</li>
+					<li data-options-label="archiveDedupPagesLabel">
+						<span class="option">Option: store only once the files shared by the pages of a multi-page
+							archive</span>
+						<p>Check this option to store only once the files that several pages of a <a
+								href="#multi-page-archives">multi-page archive</a> have in common (e.g. images, fonts,
+							stylesheets). The archive is smaller when its pages come from the same site. In the ZIP
+							file, each duplicate file is replaced by a symbolic link to the stored file. Note that the
+							tools that do not support symbolic links in ZIP files (e.g. the file explorer of Windows)
+							extract a small text file instead of the duplicate file.
+						</p>
+					</li>
+					<li data-options-label="archiveTableOfContentsLabel">
+						<span class="option">Option: add a table of contents to multi-page archives</span>
+						<p>Uncheck this option to save a <a href="#multi-page-archives">multi-page archive</a> without
+							its table of contents. The archive then opens on its first page, and the other pages can
+							only be reached through the links of the saved pages.
+						</p>
+					</li>
+					<li data-options-label="archiveMarkUnarchivedLinksLabel">
+						<span class="option">Option: mark the links to pages that are not in the multi-page
+							archive</span>
+						<p>Check this option to display a small arrow after each link that leads to a page that was
+							not saved in the <a href="#multi-page-archives">multi-page archive</a>. Such a link opens
+							the original site. The arrow is added when the archive is displayed, the saved pages are
+							not modified.
+						</p>
+					</li>
+					<li data-options-label="archivePageTransitionsLabel">
+						<span class="option">Option: page transitions in multi-page archives</span>
+						<p>Select the transition displayed when going from a page of a <a
+								href="#multi-page-archives">multi-page archive</a> to another one:
+						</p>
+						<ul>
+							<li><code>"when the saved pages ask for it"</code>: a transition is displayed only when
+								the page being left asks for one in its stylesheets (default).</li>
+							<li><code>"fade"</code>: a fade is always displayed.</li>
+							<li><code>"none"</code>: no transition is displayed.</li>
+						</ul>
+						<p>No transition is displayed when the system is set to reduce motion.</p>
+					</li>
 					<li data-options-label="disableCompressionLabel">
 						<span class="option">Option: disable compression</span>
 						<p>Check this option to disable the compression of the ZIP file. This can help to reduce the
@@ -330,7 +384,7 @@
 					<li data-options-label="removeInfobarSavedDateLabel">
 						<span class="option">Option: do not include the saved date</span>
 						<p>Check this option to remove the saved date included in the saved page and displayed in the
-							infobar.</p>
+							infobar. When the page is saved as a ZIP file or a self-extracting ZIP file, the files inside are dated 1 January 1980 and the time of the save is not recorded in the file either: saving the same unchanged page twice gives the same file, unless it is protected by a password.</p>
 					</li>
 					<li data-options-label="saveRawPageLabel"> <span class="option">Option: save raw page</span>
 						<p>Check this option to save the raw HTML file that the browser received. When this option is
@@ -348,6 +402,10 @@
 							page. By clicking this button, you can get more information about the saved date and open
 							the original URL.</p>
 						<p class="notice">It is recommended to <u>check</u> this option</p>
+						<p class="notice">In Firefox 153 and later, the infobar is displayed only if the permission
+							"Access local files on your computer" is enabled in "Permissions and data" on the SingleFile
+							page in about:addons. In Chromium-based browsers, the option "Allow access to file URLs" must
+							be enabled in the extension page.</p>
 					</li>
 					<li data-options-label="infobarTemplateLabel"> <span class="option">Option: template of the infobar
 							content</span>
@@ -367,7 +425,9 @@
 					<li data-options-label="confirmInfobarLabel"> <span class="option">Option: open a prompt dialog to
 							edit the infobar content</span>
 						<p>Check this option to display a prompt dialog in order to confirm the infobar content before
-							saving the page. </p>
+							saving the page. The content can be written on several lines: press Enter to add a
+							line, and Ctrl+Enter or the "OK" button to confirm. On touch devices, the prompt dialog
+							of the browser is displayed instead and a line break is written <code>\n</code>.</p>
 					</li>
 					<li data-options-label="includeInfobarLabel"> <span class="option">Option: include infobar in
 							the saved page</span>
@@ -400,6 +460,17 @@
 						<p>Check this option to remove stylesheets that are not used for the screen display like
 							stylesheets for print preview and speech synthesizers. Checking this option can help to
 							reduce the size of the file.</p>
+					</li>
+					<li data-options-label="applyPrintStylesheetsLabel"> <span class="option">Option: apply the
+							print stylesheets (save the page as it would be printed)</span>
+						<p>Check this option to save the page with the layout its site provides for printing. On
+							sites that have one, this layout usually shows the article without the navigation and
+							the ads. The stylesheets written for printing are applied when the saved page is
+							displayed on a screen, and the stylesheets written for screens only are removed. When
+							this option is checked, the option "remove hidden elements" is ignored, because the
+							print layout may display elements that are hidden on the screen. The file can therefore
+							be larger. This option has no effect on a site that provides no print stylesheet.</p>
+						<p class="notice">It is recommended to <u>uncheck</u> this option</p>
 					</li>
 					<li data-options-label="groupDuplicateStylesheetsLabel"> <span class="option">Option: group
 							duplicate stylesheets together</span>
@@ -444,6 +515,9 @@
 							effort and is not guaranteed to work on all sites. It will also increase the time needed to
 							save a page.
 						</p>
+						<p>This option has no effect on the auto-save, which saves the page as it is displayed. To
+							auto-save a page with all its content, scroll through it before it is saved.
+						</p>
 						<p class="notice">It is recommended to <u>check</u> this option</p>
 					</li>
 					<li data-options-label="loadDeferredContentMaxIdleTimeLabel"> <span class="option">Option: maximum
@@ -466,6 +540,15 @@
 							the capture</span>
 						<p>Check this option to save the entire content of a page by zooming out the page. This can help
 							saving pages using infinite virtual lists for example. </p>
+						<p class="notice">It is recommended to <u>uncheck</u> this option</p>
+					</li>
+					<li data-options-label="loadDeferredContentKeepEmulatedScreenSizeLabel"> <span class="option">Option: keep the
+							emulated screen size during the capture</span>
+						<p>While loading deferred content, SingleFile makes the page believe the screen is as tall as the
+							whole document, then restores the real size before saving. Check this option to keep the
+							emulated size until the page has been saved. This helps saving pages which only keep on screen
+							the content you have scrolled to (e.g. social network timelines), but elements sized from the
+							screen height (e.g. full-screen images) will be saved at the emulated size.</p>
 						<p class="notice">It is recommended to <u>uncheck</u> this option</p>
 					</li>
 					<li data-options-label="loadDeferredContentBeforeFramesLabel"> <span class="option">Option: load in frames
@@ -666,6 +749,9 @@
 					<li data-options-label="saveToRestFormApiLabel"> <span class="option">Option: upload to a REST Form
 							API</span>
 						<p>Check this option to save the page on an API endpoint accepting form data.</p>
+						<p>If the API returns a JSON object with a <code>url</code> property containing an HTTP(S)
+							URL, this URL is displayed when the option "open saved pages in a new tab" is checked,
+							and used by the option "link the new bookmark to the saved page".</p>
 						<p class="notice">It is recommended to <u>uncheck</u> this option</p>
 					</li>
 					<li data-options-label="saveToRestFormApiUrlLabel"> <span class="option">Option: URL</span>
@@ -689,6 +775,17 @@
 					<li data-options-label="blockResourcesLabel"> <span class="option">Option: blocked resources</span>
 						<p>
 							Check the options below to block the download of the corresponding resource types.
+						</p>
+					</li>
+					<li data-options-label="linkBlockedImagesLabel"> <span class="option">Option: load the blocked images
+							from the original site</span>
+						<p>
+							This option requires the images to be blocked. Check it to keep the addresses of the
+							images in the saved page instead of removing them. The saved page is much smaller and it
+							displays its images from the original site. This means that the saved page is not
+							self-contained: when you open it, your browser contacts the original site, which can
+							see that the page is read, and the images are not displayed when you are offline, when
+							the site removes them or when it refuses to send them to saved pages.
 						</p>
 					</li>
 					<li data-options-label="blockMixedContentLabel"> <span class="option">Option: block mixed
@@ -880,10 +977,18 @@
 							<li> <strong>How does this protect my data?</strong><br> The anchoring mechanism only
 								handles data impressions. Your data remains where you calculate the fingerprints, i.e.
 								in the browser. Their confidentiality is totally preserved. </li>
-							<li> <strong> The day after your backup you can get freely the proof receipt here: <a
-										href="https://gildas-lormeau.github.io/singlefile-woleet/index.html"
-										target="_blank">gildas-lormeau.github.io/singlefile-woleet/index.html</a>.
-									A proof receipt will be used to verify the validity of the evidence </strong> </li>
+							<li> <strong>How do I get the proof?</strong><br> The proof is a file called the proof
+								receipt. SingleFile does not save it with the page. You have to download it yourself,
+								for free, at <a href="https://gildas-lormeau.github.io/singlefile-woleet/index.html"
+									target="_blank">gildas-lormeau.github.io/singlefile-woleet/index.html</a>. The
+								receipt is available a few hours after the page is saved. Wait until the day after to
+								be sure. </li>
+							<li> <strong>Why should I download the proof receipt?</strong><br> Until you download it,
+								the receipt is only stored on the servers of Woleet. If the service stops, a receipt
+								that was not downloaded is lost and the page can no longer be proved. Once downloaded,
+								the receipt can be verified without Woleet. Keep it in the same folder as the saved
+								page. Do not modify the saved page: the receipt is only valid for the exact file that
+								was saved. </li>
 						</ul>
 						<p> More information <a href="https://doc.woleet.io" target="_blank">doc.woleet.io</a> </p>
 					</li>
@@ -947,6 +1052,27 @@
 							deactivation, is associated with each rule.</p>
 					</li>
 				</ul>
+				<p id="auto-saved-tabs">Auto-saved tabs</p>
+				<ul>
+					<li>This section lets you auto-save the tabs of some tab groups and, in Firefox, of some
+						containers. The tabs of the checked groups and containers are auto-saved in addition to the
+						tabs selected in the auto-save menu. These settings are shared by all profiles. An
+						auto-settings rule that disables the auto-save for a URL still applies.</li>
+					<li data-options-label="autoSaveTabGroupsLabel"> <span class="option">Option: tab groups</span>
+						<p>Check the tab groups whose tabs must be auto-saved. Reading the names of the tab groups
+							requires a permission, click on the button "Allow SingleFile to read the tab groups" to
+							grant it. A group is identified by its name: a group without a name cannot be selected,
+							the groups with the same name are selected together, and a group that is renamed must be
+							checked again. The name of a checked group that is not open stays in the list, dimmed.</p>
+					</li>
+					<li data-options-label="autoSaveContainersLabel"> <span class="option">Option: containers</span>
+						<p>Check the containers whose tabs must be auto-saved (Firefox only). "Tabs without a
+							container" selects the tabs that are not in a container. A container is listed by its
+							identifier (for example "firefox-container-1") when one of its tabs is open, and the
+							list is updated each time this section is opened. The identifier of a checked container
+							that has no open tab stays in the list, dimmed.</p>
+					</li>
+				</ul>
 				<p id="menus">Menus</p>
 				<ul>
 					<li data-options-label="menusEditorLabel" id="menusOption"> <span class="option">Option: choose the
@@ -959,6 +1085,9 @@
 						<p>Select the menu to edit, then add entries with the "Add" list. Drag an entry to reorder it or
 							to nest it into a submenu, double-click a label to rename it, press Delete to remove it. The
 							details of the selected entry are displayed below the list.</p>
+						<p>Some entries are not part of the default menus and can be added with the "Add" list, for
+							example "Annotate and save the selection...", which opens the selected content in the
+							annotation editor.</p>
 						<p>An entry can be bound to a profile to save with it in one click, whatever the current profile
 							is. On Windows and Linux, an "&amp;" before a letter of a custom label makes it the keyboard
 							accelerator.</p>
@@ -980,6 +1109,63 @@
 					<li><span class="option">Reset</span>
 						<p>Reset all options to their default values.</p>
 					</li>
+				</ul>
+			</li>
+			<li><a id="multi-page-archives">Multi-page archives</a>
+				<p>A multi-page archive is one file that holds several saved pages. It opens on a table of contents
+					that lists the pages. In a page of the archive, a link to another page of the archive opens the
+					saved copy instead of the original site.</p>
+				<p>Saving tabs in one archive</p>
+				<ul>
+					<li>Open the context menu of the SingleFile button <img src="../resources/icon_16.png"
+							class="icon">, then "Save tabs", and select: <ul>
+							<li id="selectableTabsArchiveMenu">"Save selected tabs in one archive",</li>
+							<li>or "Save unpinned tabs in one archive",</li>
+							<li>or "Save all tabs in one archive",</li>
+							<li>or "Save tab group in one archive", which saves the tabs of the tab group of the
+								current tab.</li>
+						</ul>
+					</li>
+					<li>The pages are in the order of the tabs. The file gets the name and the destination of the
+						first tab.</li>
+					<li>A tab that cannot be saved is left out of the archive. When the archive is saved, an error
+						message lists the tabs that are missing.</li>
+				</ul>
+				<p>Building an archive in several steps</p>
+				<ul>
+					<li>In the "Save tabs" menu, select: <ul>
+							<li>"Add the tab to the archive in progress",</li>
+							<li id="selectableTabsAddMenu">or "Add the selected tabs to the archive in progress",</li>
+							<li>or "Add the tab group to the archive in progress", which adds the tabs of the tab
+								group of the current tab.</li>
+						</ul>
+						The page is saved and kept in SingleFile. No file is written at this point.
+					</li>
+					<li>To add links, select "Batch save URLs..." or "Save selected links" in the context menu, then
+						click on "Add to the archive in progress" in the page that lists the URLs.</li>
+					<li>Select "View the archive in progress..." in the "Save tabs" menu to display the pages that
+						were added. You can rename a page, change the order of the pages and remove pages. Choose the
+						file name and the profile, then click on "Save the archive".</li>
+					<li>A page that could not be saved is displayed in the list as "not saved". It is not written
+						in the archive, and it stays in the list until you remove it.</li>
+					<li>The pages stay in the list after the archive is saved, until you remove them. You can add
+						more pages and save the archive again.</li>
+					<li>On a link, "Add the tab to the archive in progress" adds the page of the link instead of the
+						current page, when this entry was added to the context menu of the pages in the "Menus"
+						section of the options page.</li>
+					<li>You can assign keyboard shortcuts to "Add the tab to the archive in progress" and to
+						"Archive in progress" in the extension shortcuts page of your browser. They have no default
+						shortcut.</li>
+					<li>The tabs of a private window cannot be added to the archive in progress.</li>
+				</ul>
+				<p>Format of the archive</p>
+				<ul>
+					<li>The format is the one of the option "File format &gt; format". With the "HTML" format, the
+						archive is saved as a "self-extracting ZIP (universal)" file, because an HTML file cannot
+						hold several pages.</li>
+					<li>An archive saved in the "ZIP" format cannot be opened in a browser but can be opened in the
+						annotation editor.</li>
+					<li>A multi-page archive cannot be protected with a password.</li>
 				</ul>
 			</li>
 			<li><a id="annotation-editor">Annotation editor</a>
@@ -1007,7 +1193,10 @@
 							src="../resources/button_note_format.png" class="icon button"> </li>
 					<li>remove contents by clicking the button <img src="../resources/button_cut_inner.png"
 							class="icon button"> (inner elements) or <img src="../resources/button_cut_outer.png"
-							class="icon button"> (outer elements)</li>
+							class="icon button"> (outer elements). The dotted outline that follows the mouse shows the
+						element under the cursor: red when this element will be removed, green when this element will be
+						kept and everything else removed. Press <code>Tab</code> to move the outline to the enclosing
+						element without moving the mouse, then click (or press <code>Space</code>) to confirm</li>
 					<li>undo removes by clicking the button <img src="../resources/button_undo_cut.png"
 							class="icon button"> or the button <img src="../resources/button_undo_all_cut.png"
 							class="icon button"> (undo all)</li>
@@ -1046,7 +1235,9 @@
 					<code>[<em>maxCharSize</em>ch]</code> just after the variable name. The <code>maxByteSize</code>
 					value is the maximum length of the value in bytes (e.g. `{page-title}[20]` to limit the title to 20
 					bytes). The <code>maxCharSize</code> value is the maximum length in characters (e.g.
-					`{page-title}[10ch]` to limit the title to 10 characters).
+					`{page-title}[10ch]` to limit the title to 10 characters). To write a number in brackets just after a
+					variable without limiting its length, prefix the bracket with <code>\</code> (e.g.
+					`{page-title}\[2024]`).
 				</p>
 				<ul>
 					<li><code>{navigator-language}</code>: the language of the browser</li>
@@ -1057,16 +1248,16 @@
 					<li><code>{page-author}</code>: the author of the page</li>
 					<li><code>{page-creator}</code>: the creator of the page</li>
 					<li><code>{page-publisher}</code>: the publisher of the page</li>
-					<li><code>{datetime-iso}</code>: the save date and time in the ISO format (e.g.
-						"2018-09-15T22_38_26_317Z")</li>
+					<li><code>{datetime-iso}</code>: the save date and time in the ISO format, in UTC (e.g.
+						"2018-09-15T22:38:26.317Z")</li>
 					<li><code>{datetime-utc}</code>: the save date and time in UTC format (e.g. "Sat, 15 Sep 2018
-						22_38_26 GMT")</li>
+						22:38:26 GMT")</li>
 					<li><code>{datetime-locale}</code>: the localized value of the date and time (e.g. "9_16_2018,
-						12_54_31 AM")</li>
-					<li><code>{date-iso}</code>: the save date in the ISO format (e.g. "2018-09-15")</li>
+						12:54:31 AM")</li>
+					<li><code>{date-iso}</code>: the save date in the ISO format, in UTC (e.g. "2018-09-15")</li>
 					<li><code>{date-locale}</code>: the localized value of the save date (e.g. "16_09_2018")</li>
-					<li><code>{time-iso}</code>: the save time in the ISO format (e.g. "22_38_26_317")</li>
-					<li><code>{time-locale}</code>: the localized value of the save time (e.g. "00_38_26")</li>
+					<li><code>{time-iso}</code>: the save time in the ISO format, in UTC (e.g. "22:38:26.317")</li>
+					<li><code>{time-locale}</code>: the localized value of the save time (e.g. "00:38:26")</li>
 					<li><code>{time-ms}</code>: the save time is ms since the Unix Epoch (e.g. 1563582018000)</li>
 					<li><code>{day-utc}</code>: the day of the save date in UTC format (e.g. "15")</li>
 					<li><code>{day-locale}</code>: the localized value of the day (e.g. "15")</li>
@@ -1088,16 +1279,16 @@
 						"Saturday")</li>
 					<li><code>{weekday-short-utc}</code>: the localized short name of the weekday of the save date in
 						UTC (e.g. "Sat")</li>
-					<li><code>{visit-datetime-iso}</code>: the visit date and time in the ISO format (e.g.
-						"2018-09-15T22_38_26_317Z")</li>
+					<li><code>{visit-datetime-iso}</code>: the visit date and time in the ISO format, in UTC (e.g.
+						"2018-09-15T22:38:26.317Z")</li>
 					<li><code>{visit-datetime-utc}</code>: the visit date and time in UTC format (e.g. "Sat, 15 Sep 2018
-						22_38_26 GMT")</li>
+						22:38:26 GMT")</li>
 					<li><code>{visit-datetime-locale}</code>: the localized value of the date and time (e.g. "9_16_2018,
-						12_54_31 AM")</li>
-					<li><code>{visit-date-iso}</code>: the visit date in the ISO format (e.g. "2018-09-15")</li>
+						12:54:31 AM")</li>
+					<li><code>{visit-date-iso}</code>: the visit date in the ISO format, in UTC (e.g. "2018-09-15")</li>
 					<li><code>{visit-date-locale}</code>: the localized value of the visit date (e.g. "16_09_2018")</li>
-					<li><code>{visit-time-iso}</code>: the visit time in the ISO format (e.g. "22_38_26_317")</li>
-					<li><code>{visit-time-locale}</code>: the localized value of the visit time (e.g. "00_38_26")</li>
+					<li><code>{visit-time-iso}</code>: the visit time in the ISO format, in UTC (e.g. "22:38:26.317")</li>
+					<li><code>{visit-time-locale}</code>: the localized value of the visit time (e.g. "00:38:26")</li>
 					<li><code>{visit-time-ms}</code>: the visit time is ms since the Unix Epoch (e.g. 1563582018000)
 					</li>
 					<li><code>{visit-day-utc}</code>: the day of the visit date in UTC format (e.g. "15")</li>
@@ -1133,7 +1324,7 @@
 					<li><code>{url-last-segment}</code>: the last part of the pathname (without the extension) or the
 						host if not found (e.g. "index")</li>
 					<li><code>{url-filename}</code>: the file name of the URL (e.g. "index.html")</li>
-					<li><code>{url-protocol}</code>: the protocol of the URL (e.g. "https")</li>
+					<li><code>{url-protocol}</code>: the protocol of the URL with its colon (e.g. "https:")</li>
 					<li><code>{url-host}</code>: the host name + the port of the URL (e.g. "example.com_8080")</li>
 					<li><code>{url-hostname}</code>: the host name of the URL (e.g. "example.com")</li>
 					<li><code>{url-hostname-suffix}</code>: the suffix of the host name of the URL (e.g. "com")</li>
@@ -1171,6 +1362,12 @@
 					<li><code>{filename-extension}</code>: the extension of the filename depending on the file format
 						(i.e. "html", "u.zip.html", "zip.html", "zip")</li>
 					<li><code>{save-action}</code>: the action used to save the page (i.e. "page", "selection")</li>
+					<li><code>{singlefile-name}</code>: the name of the application used to save the page (i.e.
+						"SingleFile")</li>
+					<li><code>{singlefile-version}</code>: the version of the application used to save the page (e.g.
+						"1.43.0")</li>
+					<li><code>{singlefile-url}</code>: the address of the website of SingleFile (i.e.
+						"https://www.getsinglefile.com")</li>
 					<li><code>{options-json}</code>: the JSON representation of the options used to save the page. Each
 						property name is written in camel case (e.g. "blockScripts")</li>
 					<li><code>{options-text}</code>: the text representation of the options used to save the page. The
@@ -1192,11 +1389,11 @@
 						<code>value</code> is empty (e.g. "%if-empty&lt;{page-title}|Untitled&gt;" to return "Untitled"
 						if the page title is empty).
 						You also can pass multiple values separated with a pipe character (e.g.
-						"%if-empty&lt;{page-title}|{page-heading}|Untitled&gt;" to return the page heading if not empty,
-						the page title if not empty or "Untitled" if both are empty).
+						"%if-empty&lt;{page-title}|{page-heading}|Untitled&gt;" to return the page title if not empty,
+						the page heading if the page title is empty, or "Untitled" if both are empty).
 					</li>
 					<li><code>%if-not-empty&lt;value|default&gt;</code>: returns the <code>default</code> value if
-						<code>value</code> is not empty (e.g. "%if-not-empty&lt;{page-title}({page-title})&gt; to return
+						<code>value</code> is not empty (e.g. "%if-not-empty&lt;{page-title}|({page-title})&gt;" to return
 						the page title surrounded by parentheses if the page title is not empty).
 						You also can pass multiple values separated like with the function <code>%if-empty</code>.
 					</li>
@@ -1211,6 +1408,13 @@
 						<code>falseValue</code> otherwise (e.g.
 						"%if-not-equals&lt;{page-title}|Untitled|{page-title}|{page-heading}&gt;"
 						to return the page title if the page title does not equal "Untitled" or the page heading
+						otherwise).
+					</li>
+					<li><code>%switch&lt;value|case1|result1|case2|result2|...|default&gt;</code>: compares
+						<code>value</code> with each <code>case</code> and returns the <code>result</code> of the first
+						one that is equal, or the <code>default</code> value if none is (e.g.
+						"%switch&lt;{url-hostname-domain}|bbc|BBC|imdb|IMDb|%capitalize&lt;{url-hostname-domain}&gt;&gt;"
+						to return "BBC" when the domain is "bbc", "IMDb" when it is "imdb", or the capitalized domain
 						otherwise).
 					</li>
 					<li><code>%if-contains&lt;value|expected|trueValue|falseValue&gt;</code>: returns the
@@ -1297,8 +1501,9 @@
 						specified name (e.g. "%url-search-named-value&lt;id&gt;" for the value of the search parameter
 						"id")
 					</li>
-					<li><code>%url-segment&lt;index&gt;</code>: the segment of the pathname at the specified index (e.g.
-						"%url-segment&lt;0&gt;" for the first segment of the pathname)
+					<li><code>%url-segment&lt;index&gt;</code>: the segment of the pathname at the specified index,
+						starting from 1; the last segment is given without its extension (e.g.
+						"%url-segment&lt;1&gt;" for the first segment of the pathname)
 					</li>
 					<li><code>%url-hostname-subdomain&lt;index&gt;</code>: the subdomain of the hostname at the
 						specified index (e.g. "%url-hostname-subdomain&lt;0&gt;" for the first subdomain of the
@@ -1337,8 +1542,8 @@
 						attribute of the first element matching the specified selector (e.g.
 						"%page-element-attribute&lt;h1|class&gt;" for the class attribute of the first H1 element)
 					</li>
-					<li><code>%date-locale&lt;locales&gt;</code>: the localized value of the date and time (e.g.
-						"%date-locale&lt;en-US&gt;" for the date and time in the US English format)
+					<li><code>%date-locale&lt;locales&gt;</code>: the localized value of the date (e.g.
+						"%date-locale&lt;en-US&gt;" for the date in the US English format)
 					</li>
 					<li><code>%time-locale&lt;locales&gt;</code>: the localized value of the time (e.g.
 						"%time-locale&lt;en-US&gt;" for the time in the US English format)
@@ -1346,11 +1551,11 @@
 					<li><code>%datetime-locale&lt;locales&gt;</code>: the localized value of the date and time (e.g.
 						"%datetime-locale&lt;en-US&gt;" for the date and time in the US English format)
 					</li>
-					<li><code>%datetime-custom&lt;locale|year|month|day|weekday|hour|minute|second|hour12|time-zone|fractional-seconds-digits|time-zone-name|era|locale-matcher&gt;</code>:
+					<li><code>%datetime-custom&lt;locale|year|month|day|weekday|hour|minute|second|hour12|time-zone|fractional-seconds-digits|time-zone-name|day-period|era|locale-matcher&gt;</code>:
 						the date and time formatted according to the specified locale and options. See below for the
 						list of options. You can pass <code> </code> (space character) as a value to use the default
 						value for an option. You can also omit options at the end of the list. For example, to format
-						the date and time in the US English format with the year, day, and weekday, you can use
+						the date and time in the US English format with the year, day, and hour, you can use
 						"%datetime-custom&lt;en-US|numeric| |numeric| |numeric&gt;".
 						<ul>
 							<li><code>locale</code>: the locale to use as a BCP 47 language tag (e.g. "en-US")</li>
@@ -1411,6 +1616,32 @@
 					</li>
 					<li>
 						<code>"save-all-tabs"</code>: save all the tabs
+					</li>
+					<li>
+						<code>"save-tab-group"</code>: save the tabs of the tab group of the current tab
+					</li>
+					<li>
+						<code>"save-selected-tabs-in-archive"</code>: save the selected tabs in one archive
+					</li>
+					<li>
+						<code>"save-unpinned-tabs-in-archive"</code>: save the unpinned tabs in one archive
+					</li>
+					<li>
+						<code>"save-all-tabs-in-archive"</code>: save all the tabs in one archive
+					</li>
+					<li>
+						<code>"save-tab-group-in-archive"</code>: save the tabs of the tab group of the current tab
+						in one archive
+					</li>
+					<li>
+						<code>"add-tab-to-archive"</code>: add the current tab to the archive in progress
+					</li>
+					<li>
+						<code>"add-selected-tabs-to-archive"</code>: add the selected tabs to the archive in progress
+					</li>
+					<li>
+						<code>"add-tab-group-to-archive"</code>: add the tabs of the tab group of the current tab to
+						the archive in progress
 					</li>
 				</ul>
 				<p>To capture the current page and receive the saved HTML, send an object message with
@@ -1479,6 +1710,9 @@
 					</li>
 					<li>Firefox
 						<ul>
+							<li>Since Firefox 153, you must enable the permission "Access local files on your computer"
+								in "Permissions and data" on the SingleFile page in about:addons to display the infobar
+								when viewing a saved page, to save or to annotate a page stored on the filesystem.</li>
 							<li>The "File name &gt; file name conflict resolution" option does not work if set to
 								"prompt for a name".
 							</li>
@@ -1549,6 +1783,8 @@
 							target="_blank">GitHub profile</a>)</li>
 					<li>Ukrainian translation done by perdolka (<a href="https://github.com/perdolka"
 							target="_blank">GitHub profile</a>), gildas-lormeau</li>
+					<li>Vietnamese translation done by dinhkarate (<a href="https://github.com/dinhkarate"
+							target="_blank">GitHub profile</a>)</li>
 				</ul>
 			</li>
 			<li><a id="icons">Icons</a>

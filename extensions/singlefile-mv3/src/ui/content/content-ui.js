@@ -21,11 +21,12 @@
  *   Source.
  */
 
-/* global browser, document, prompt, getComputedStyle, addEventListener, removeEventListener, requestAnimationFrame, setTimeout, getSelection, Node, URL */
+/* global browser, document, prompt, getComputedStyle, addEventListener, removeEventListener, requestAnimationFrame, setTimeout, getSelection, Node, NodeFilter, URL */
 
 const singlefile = globalThis.singlefile;
 
 const SELECTED_CONTENT_ATTRIBUTE_NAME = singlefile.helper.SELECTED_CONTENT_ATTRIBUTE_NAME;
+const SELECTED_TEXT_ATTRIBUTE_NAME = singlefile.helper.SELECTED_TEXT_ATTRIBUTE_NAME;
 
 const MASK_TAGNAME = "singlefile-mask";
 const MASK_CONTENT_CLASSNAME = "singlefile-mask-content";
@@ -34,6 +35,7 @@ const PROGRESSBAR_CLASSNAME = "singlefile-progress-bar";
 const PROGRESSBAR_CONTENT_CLASSNAME = "singlefile-progress-bar-content";
 const SELECTION_ZONE_TAGNAME = "single-file-selection-zone";
 const LOGS_WINDOW_TAGNAME = "singlefile-logs-window";
+const PROMPT_TAGNAME = "singlefile-prompt";
 const LOGS_CLASSNAME = "singlefile-logs";
 const LOGS_LINE_CLASSNAME = "singlefile-logs-line";
 const LOGS_LINE_TEXT_ELEMENT_CLASSNAME = "singlefile-logs-line-text";
@@ -41,6 +43,7 @@ const LOGS_LINE_STATUS_ELEMENT_CLASSNAME = "singlefile-logs-line-icon";
 const LOGS_LINE_STATUS_DONE_CLASSNAME = "singlefile-logs-line-icon-done";
 const SINGLE_FILE_UI_ELEMENT_CLASS = singlefile.helper.SINGLE_FILE_UI_ELEMENT_CLASS;
 const SELECT_PX_THRESHOLD = 8;
+const TEXT_FIELD_TAG_NAMES = ["INPUT", "TEXTAREA"];
 const CSS_PROPERTIES = new Set(Array.from(getComputedStyle(document.documentElement)));
 const UI_DIRECTION = getMessage("@@bidi_dir", "ltr");
 const LOG_PANEL_WIDTH = getMessage("logPanelWidth", "122");
@@ -49,6 +52,8 @@ const LOG_PANEL_FRAME_CONTENTS_MESSAGE = getMessage("logPanelFrameContents", "Fr
 const LOG_PANEL_EMBEDDED_IMAGE_MESSAGE = getMessage("logPanelEmbeddedImage", "Embedded image");
 const LOG_PANEL_STEP_MESSAGE = getMessage("logPanelStep", "Step");
 const MASK_CANCEL_BUTTON_MESSAGE = getMessage("maskCancelButton", "Cancel (Esc)");
+const PROMPT_OK_BUTTON_MESSAGE = getMessage("buttonOKBadge", "OK");
+const INFOBAR_PROMPT_MESSAGE = getMessage("editorEditInfobar", "Edit the infobar message");
 
 function getMessage(messageName, defaultMessage) {
 	try {
@@ -59,7 +64,10 @@ function getMessage(messageName, defaultMessage) {
 	}
 }
 
-let selectedAreaElement, logsWindowElement, backdropStyleElement;
+const markedElements = new Set();
+const selectedTextNodes = new Set();
+
+let selectedAreaElement, logsWindowElement, backdropStyleElement, progressBarWidthRatio = 1;
 createLogsWindowElement();
 
 export {
@@ -67,6 +75,7 @@ export {
 	markSelection,
 	unmarkSelection,
 	promptMessage as prompt,
+	promptInfobarContent,
 	setVisible,
 	onStartPage,
 	onEndPage,
@@ -85,6 +94,170 @@ export {
 
 function promptMessage(message, defaultValue) {
 	return prompt(message, defaultValue);
+}
+
+async function promptInfobarContent(defaultValue = "") {
+	const promptElements = openPromptDialog(INFOBAR_PROMPT_MESSAGE, defaultValue.replace(/\\n/g, "\n"));
+	if (promptElements) {
+		const bootstrap = globalThis.singlefileBootstrap;
+		const cancelSave = bootstrap && bootstrap.cancelSave;
+		setCancelSaveShortcut(null);
+		try {
+			return await getPromptResult(promptElements);
+		} finally {
+			promptElements.hostElement.remove();
+			setCancelSaveShortcut(cancelSave);
+		}
+	} else {
+		return prompt(INFOBAR_PROMPT_MESSAGE, defaultValue);
+	}
+}
+
+function getViewportInfo() {
+	const viewport = globalThis.visualViewport;
+	if (viewport && viewport.scale > 0) {
+		const probeElement = createElement("div", document.documentElement);
+		["position:fixed", "top:0", "left:0", "width:100%", "height:100%", "visibility:hidden", "pointer-events:none"].forEach(declaration => {
+			const [property, value] = declaration.split(":");
+			probeElement.style.setProperty(property, value, "important");
+		});
+		const { width, height } = probeElement.getBoundingClientRect();
+		probeElement.remove();
+		const zoom = viewport.scale < 1 ? 1 / viewport.scale : 1;
+		return {
+			zoom,
+			top: viewport.offsetTop / zoom,
+			left: viewport.offsetLeft / zoom,
+			bottom: Math.max(0, height - viewport.offsetTop - viewport.height) / zoom,
+			right: Math.max(0, width - viewport.offsetLeft - viewport.width) / zoom,
+			maxWidth: (viewport.width * .9 / zoom) + "px",
+			maxHeight: (viewport.height * .9 / zoom) + "px",
+			widthRatio: Math.min(1, viewport.width / width) || 1
+		};
+	} else {
+		return { zoom: 1, top: 0, left: 0, bottom: 0, right: 0, maxWidth: "90vw", maxHeight: "90vh", widthRatio: 1 };
+	}
+}
+
+function openPromptDialog(message, defaultValue) {
+	const dialogElement = document.createElement("dialog");
+	if (dialogElement.showModal) {
+		const hostElement = createElement(PROMPT_TAGNAME, document.documentElement);
+		try {
+			const shadowRoot = hostElement.attachShadow({ mode: "closed" });
+			const styleElement = document.createElement("style");
+			const viewportInfo = getViewportInfo();
+			styleElement.textContent = `
+				dialog {
+					zoom: ${viewportInfo.zoom};
+					box-sizing: border-box;
+					inset: ${viewportInfo.top}px ${viewportInfo.right}px ${viewportInfo.bottom}px ${viewportInfo.left}px;
+					width: 480px;
+					max-width: ${viewportInfo.maxWidth};
+					max-height: ${viewportInfo.maxHeight};
+					margin: auto;
+					padding: 16px;
+					border: 1px solid rgba(0, 0, 0, .3);
+					border-radius: 4px;
+					background-color: white;
+					color: black;
+					font-family: arial, sans-serif;
+					font-size: 13px;
+					line-height: normal;
+					text-align: start;
+				}
+				dialog::backdrop {
+					background-color: rgba(0, 0, 0, .15);
+				}
+				label {
+					display: block;
+				}
+				textarea {
+					display: block;
+					box-sizing: border-box;
+					width: 100%;
+					height: 160px;
+					margin: 8px 0 0;
+					padding: 6px;
+					border: 1px solid rgba(0, 0, 0, .3);
+					border-radius: 4px;
+					background-color: white;
+					color: black;
+					font: inherit;
+					resize: vertical;
+				}
+				@media (pointer: coarse) {
+					textarea {
+						font-size: 16px;
+					}
+				}
+				div {
+					display: flex;
+					justify-content: flex-end;
+					gap: 8px;
+					margin-top: 12px;
+				}
+				button {
+					margin: 0;
+					padding: 6px 12px;
+					border: 1px solid rgba(0, 0, 0, .3);
+					border-radius: 4px;
+					background-color: white;
+					color: black;
+					font: inherit;
+					cursor: pointer;
+				}
+				@media (prefers-color-scheme: dark) {
+					dialog, textarea, button {
+						border-color: rgba(238, 238, 238, .3);
+						background-color: #1c1b22;
+						color: #eeeeee;
+					}
+				}
+			`;
+			const labelElement = document.createElement("label");
+			const textareaElement = document.createElement("textarea");
+			const buttonsElement = document.createElement("div");
+			const cancelButtonElement = document.createElement("button");
+			const okButtonElement = document.createElement("button");
+			labelElement.textContent = message;
+			textareaElement.value = defaultValue;
+			cancelButtonElement.type = okButtonElement.type = "button";
+			cancelButtonElement.textContent = MASK_CANCEL_BUTTON_MESSAGE;
+			okButtonElement.textContent = PROMPT_OK_BUTTON_MESSAGE;
+			labelElement.appendChild(textareaElement);
+			buttonsElement.appendChild(cancelButtonElement);
+			buttonsElement.appendChild(okButtonElement);
+			dialogElement.appendChild(labelElement);
+			dialogElement.appendChild(buttonsElement);
+			shadowRoot.appendChild(styleElement);
+			shadowRoot.appendChild(dialogElement);
+			dialogElement.showModal();
+			textareaElement.focus();
+			textareaElement.setSelectionRange(defaultValue.length, defaultValue.length);
+			return { hostElement, dialogElement, textareaElement, cancelButtonElement, okButtonElement };
+			// eslint-disable-next-line no-unused-vars
+		} catch (error) {
+			hostElement.remove();
+		}
+	}
+}
+
+function getPromptResult({ dialogElement, textareaElement, cancelButtonElement, okButtonElement }) {
+	return new Promise(resolve => {
+		okButtonElement.onclick = () => resolve(textareaElement.value);
+		cancelButtonElement.onclick = () => resolve(null);
+		dialogElement.oncancel = () => resolve(null);
+		dialogElement.onfocus = () => textareaElement.focus();
+		dialogElement.onkeypress = dialogElement.onkeyup = event => event.stopPropagation();
+		dialogElement.onkeydown = event => {
+			event.stopPropagation();
+			if (event.key == "Enter" && (event.ctrlKey || event.metaKey)) {
+				event.preventDefault();
+				resolve(textareaElement.value);
+			}
+		};
+	});
 }
 
 function setVisible(visible) {
@@ -110,6 +283,7 @@ function onStartPage(options, cancelSave) {
 			}
 		}
 		if (options.logsEnabled) {
+			createLogsWindowElement();
 			document.documentElement.appendChild(logsWindowElement);
 			showInTopLayer(logsWindowElement);
 		}
@@ -186,10 +360,20 @@ function onLoadPage() { }
 function getSelectedLinks() {
 	let selectionFound;
 	const links = [];
-	const selection = getSelection();
-	for (let indexRange = 0; indexRange < selection.rangeCount; indexRange++) {
-		let range = selection.getRangeAt(indexRange);
+	const selectedRanges = getSelectedRanges();
+	for (let indexRange = 0; indexRange < selectedRanges.length; indexRange++) {
+		let range = selectedRanges[indexRange];
 		if (range && range.commonAncestorContainer) {
+			const startTextSelected = range.startContainer.nodeType != Node.TEXT_NODE || range.startOffset < range.startContainer.data.length;
+			if (!range.collapsed && startTextSelected) {
+				const startElement = range.startContainer.nodeType == Node.ELEMENT_NODE ? range.startContainer : range.startContainer.parentElement;
+				const startLinkElement = startElement && startElement.closest("a");
+				if (startLinkElement && startLinkElement.tagName == "A" && startLinkElement.href) {
+					const url = new URL(startLinkElement.href);
+					url.hash = "";
+					links.push(url.href);
+				}
+			}
 			const treeWalker = document.createTreeWalker(range.commonAncestorContainer);
 			let rangeSelectionFound = false;
 			let finished = false;
@@ -238,10 +422,10 @@ async function markSelection(optionallySelected) {
 }
 
 function markSelectedContent() {
-	const selection = getSelection();
+	const selectedRanges = getSelectedRanges();
 	let selectionFound;
-	for (let indexRange = 0; indexRange < selection.rangeCount; indexRange++) {
-		let range = selection.getRangeAt(indexRange);
+	for (let indexRange = 0; indexRange < selectedRanges.length; indexRange++) {
+		let range = selectedRanges[indexRange];
 		if (range && range.commonAncestorContainer) {
 			const treeWalker = document.createTreeWalker(range.commonAncestorContainer);
 			let rangeSelectionFound = false;
@@ -253,7 +437,7 @@ function markSelectedContent() {
 						selectionFound = true;
 						markSelectedNode(treeWalker.currentNode);
 					}
-					if (range.startContainer === range.endContainer && selection.rangeCount == 1 && range.startOffset == 0 && range.endOffset == 0) {
+					if (range.startContainer === range.endContainer && selectedRanges.length == 1 && range.startOffset == 0 && range.endOffset == 0) {
 						if (range.startContainer.tagName === "IMG" || range.startContainer.tagName === "VIDEO") {
 							selectionFound = true;
 							markSelectedNode(treeWalker.currentNode);
@@ -280,29 +464,164 @@ function markSelectedContent() {
 						markSelectedNode(node);
 						if (node.querySelectorAll) {
 							node.querySelectorAll("*").forEach(markSelectedNode);
+							const textWalker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+							while (textWalker.nextNode()) {
+								selectedTextNodes.add(textWalker.currentNode);
+							}
 						}
 					}
 				}
 			}
 		}
 	}
+	if (selectionFound) {
+		markSelectedText();
+	}
 	return selectionFound;
+}
+
+function markSelectedText() {
+	markedElements.forEach(element => {
+		const selectedTextIndexes = [];
+		let textIndex = 0, textFound = false, textSelected = false, unselectedTextFound = false;
+		Array.from(element.childNodes).concat([null]).forEach(node => {
+			if (node && node.nodeType == Node.TEXT_NODE) {
+				textFound = textFound || /\S/.test(node.data);
+				textSelected = textSelected || selectedTextNodes.has(node);
+			} else {
+				if (textFound) {
+					if (textSelected) {
+						selectedTextIndexes.push(textIndex);
+					} else {
+						unselectedTextFound = true;
+					}
+					textIndex++;
+				}
+				textFound = false;
+				textSelected = false;
+			}
+		});
+		if (unselectedTextFound) {
+			element.setAttribute(SELECTED_TEXT_ATTRIBUTE_NAME, selectedTextIndexes.join(" "));
+		} else {
+			element.removeAttribute(SELECTED_TEXT_ATTRIBUTE_NAME);
+		}
+	});
+}
+
+function getSelectedRanges() {
+	const selection = getSelection();
+	const selectedRanges = [];
+	for (let indexRange = 0; indexRange < selection.rangeCount; indexRange++) {
+		selectedRanges.push(selection.getRangeAt(indexRange));
+	}
+	if (selectedRanges.length == 1 && selection.getComposedRanges) {
+		const composedRange = getComposedRange(selection);
+		if (composedRange) {
+			selectedRanges[0] = composedRange;
+		}
+	}
+	return selectedRanges;
+}
+
+function getComposedRange(selection) {
+	const shadowRoots = [];
+	let staticRange, shadowRootFound;
+	do {
+		shadowRootFound = false;
+		staticRange = getComposedStaticRange(selection, shadowRoots);
+		if (staticRange) {
+			[
+				staticRange.startContainer.childNodes[staticRange.startOffset],
+				staticRange.endContainer.childNodes[staticRange.endOffset - 1]
+			].forEach(node => {
+				const shadowRoot = node && node.nodeType == Node.ELEMENT_NODE && singlefile.helper.getShadowRoot(node);
+				if (shadowRoot && !shadowRoots.includes(shadowRoot)) {
+					shadowRoots.push(shadowRoot);
+					shadowRootFound = true;
+				}
+			});
+		}
+	} while (shadowRootFound);
+	const boundaries = staticRange && !staticRange.collapsed && getSameTreeBoundaries(staticRange);
+	if (boundaries && !isTextFieldRange(boundaries)) {
+		const range = document.createRange();
+		range.setStart(boundaries.startContainer, boundaries.startOffset);
+		range.setEnd(boundaries.endContainer, boundaries.endOffset);
+		return range;
+	}
+}
+
+function getSameTreeBoundaries({ startContainer, startOffset, endContainer, endOffset }) {
+	const endRootNodes = getRootNodes(endContainer);
+	const rootNode = getRootNodes(startContainer).find(startRootNode => endRootNodes.includes(startRootNode));
+	if (rootNode) {
+		while (startContainer.getRootNode() != rootNode) {
+			const hostElement = startContainer.getRootNode().host;
+			startContainer = hostElement.parentNode;
+			startOffset = Array.from(startContainer.childNodes).indexOf(hostElement);
+		}
+		while (endContainer.getRootNode() != rootNode) {
+			const hostElement = endContainer.getRootNode().host;
+			endContainer = hostElement.parentNode;
+			endOffset = Array.from(endContainer.childNodes).indexOf(hostElement) + 1;
+		}
+		return { startContainer, startOffset, endContainer, endOffset };
+	}
+}
+
+function getRootNodes(node) {
+	const rootNodes = [];
+	let rootNode = node.getRootNode();
+	while (rootNode) {
+		rootNodes.push(rootNode);
+		rootNode = rootNode.host && rootNode.host.getRootNode();
+	}
+	return rootNodes;
+}
+
+function isTextFieldRange(range) {
+	const node = range.startContainer.childNodes[range.startOffset];
+	return range.startContainer == range.endContainer && range.endOffset == range.startOffset + 1 &&
+		node && node.nodeType == Node.ELEMENT_NODE && TEXT_FIELD_TAG_NAMES.includes(node.tagName);
+}
+
+function getComposedStaticRange(selection, shadowRoots) {
+	try {
+		return selection.getComposedRanges({ shadowRoots })[0];
+	} catch {
+		return selection.getComposedRanges(...shadowRoots)[0];
+	}
 }
 
 function markSelectedNode(node) {
 	const element = node.nodeType == Node.ELEMENT_NODE ? node : node.parentElement;
-	element.setAttribute(SELECTED_CONTENT_ATTRIBUTE_NAME, "");
+	if (node.nodeType == Node.TEXT_NODE) {
+		selectedTextNodes.add(node);
+	}
+	if (element) {
+		element.setAttribute(SELECTED_CONTENT_ATTRIBUTE_NAME, "");
+		markedElements.add(element);
+	}
 }
 
 function markSelectedParents(node) {
-	if (node.parentElement) {
+	const parentElement = node.parentElement || (node.parentNode && node.parentNode.host);
+	if (parentElement) {
 		markSelectedNode(node);
-		markSelectedParents(node.parentElement);
+		markSelectedParents(parentElement);
 	}
 }
 
 function unmarkSelection() {
+	markedElements.forEach(selectedContent => {
+		selectedContent.removeAttribute(SELECTED_CONTENT_ATTRIBUTE_NAME);
+		selectedContent.removeAttribute(SELECTED_TEXT_ATTRIBUTE_NAME);
+	});
+	markedElements.clear();
+	selectedTextNodes.clear();
 	document.querySelectorAll("[" + SELECTED_CONTENT_ATTRIBUTE_NAME + "]").forEach(selectedContent => selectedContent.removeAttribute(SELECTED_CONTENT_ATTRIBUTE_NAME));
+	document.querySelectorAll("[" + SELECTED_TEXT_ATTRIBUTE_NAME + "]").forEach(selectedContent => selectedContent.removeAttribute(SELECTED_TEXT_ATTRIBUTE_NAME));
 }
 
 function selectArea() {
@@ -482,6 +801,9 @@ function createMaskElement() {
 			showInTopLayer(maskElement);
 			const shadowRoot = maskElement.attachShadow({ mode: "open" });
 			const styleElement = document.createElement("style");
+			const viewportInfo = getViewportInfo();
+			const cancelButtonInlinePosition = UI_DIRECTION == "rtl" ? `left: ${viewportInfo.left + 8}px` : `right: ${viewportInfo.right + 8}px`;
+			progressBarWidthRatio = viewportInfo.widthRatio;
 			styleElement.textContent = `
 				@keyframes single-file-progress { 
 					0% { 
@@ -492,9 +814,10 @@ function createMaskElement() {
 					}
 				}
 				.${PROGRESSBAR_CLASSNAME} {
+					zoom: ${viewportInfo.zoom};
 					position: fixed;
-					top: 0;
-					left: 0;
+					top: ${viewportInfo.top}px;
+					left: ${viewportInfo.left}px;
 					width: 0;
 					height: 8px;
 					z-index: 2147483646;
@@ -530,9 +853,11 @@ function createMaskElement() {
 					transition: opacity 250ms;
 				}
 				.${CANCEL_BUTTON_CLASSNAME} {
+					zoom: ${viewportInfo.zoom};
 					position: fixed;
-					bottom: 24px;
-					inset-inline-end: 8px;
+					bottom: ${viewportInfo.bottom + 24}px;
+					${cancelButtonInlinePosition};
+					width: max-content;
 					z-index: 2147483647;
 					margin: 0;
 					padding: 6px 12px;
@@ -616,6 +941,7 @@ function createLogsWindowElement() {
 			logsWindowElement = createElement(LOGS_WINDOW_TAGNAME);
 			const shadowRoot = logsWindowElement.attachShadow({ mode: "open" });
 			const styleElement = document.createElement("style");
+			const viewportInfo = getViewportInfo();
 			styleElement.textContent = `
 				@keyframes single-file-pulse { 
 					0% { 
@@ -626,9 +952,10 @@ function createLogsWindowElement() {
 					} 
 				}
 				.${LOGS_CLASSNAME} {
+					zoom: ${viewportInfo.zoom};
 					position: fixed;
-					bottom: 24px;
-					left: 8px;
+					bottom: ${viewportInfo.bottom + 24}px;
+					left: ${viewportInfo.left + 8}px;
 					z-index: 2147483647;
 					opacity: 0.9;
 					padding: 4px;
@@ -736,7 +1063,7 @@ function updateProgressBar(index, maxIndex) {
 		if (maskElement) {
 			const progressBarElement = maskElement.shadowRoot.querySelector("." + PROGRESSBAR_CLASSNAME);
 			if (progressBarElement && maxIndex) {
-				const width = Math.floor((index / maxIndex) * 100) + "%";
+				const width = Math.floor((index / maxIndex) * 100 * progressBarWidthRatio) + "%";
 				if (progressBarElement.style.getPropertyValue("width") != width) {
 					progressBarElement.style.setProperty("width", width);
 					progressBarElement.offsetWidth;

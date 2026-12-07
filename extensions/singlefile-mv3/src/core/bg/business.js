@@ -26,6 +26,7 @@
 import * as config from "./config.js";
 import { autoSaveIsEnabled } from "./autosave-util.js";
 import * as editor from "./editor.js";
+import * as archiveStore from "./archive-store.js";
 import * as ui from "./../../ui/bg/index.js";
 
 const ERROR_CONNECTION_ERROR_CHROMIUM = "Could not establish connection. Receiving end does not exist.";
@@ -37,6 +38,59 @@ const INJECT_SCRIPTS_STEP = 1;
 const EXECUTE_SCRIPTS_STEP = 2;
 const TASK_PENDING_STATE = "pending";
 const TASK_PROCESSING_STATE = "processing";
+const AUTOSAVE_METHOD = "content.autosave";
+const ARCHIVE_PASSWORD_ERROR = "Saving tabs in one archive is not supported with a password yet.";
+const NO_TAB_GROUP_ERROR = "The tab is not in a tab group.";
+const NO_GROUP_ID = -1;
+const TAB_UNLOADED_STATUS = "unloaded";
+const PDF_CONTENT_TYPE = "application/pdf";
+const ARCHIVE_PRIVATE_TAB_ERROR = "The tabs of a private window cannot be added to the archive in progress.";
+const ARCHIVE_POSITION_FACTOR = 1000;
+const PAUSED_TASKS_STORAGE_KEY = "pausedTasks";
+const NEW_TAB_URL_REGEXP = /^(about:(blank|newtab|home)|(chrome|edge):\/\/(newtab|new-tab-page))/;
+const ARCHIVE_SAVE_OPTION_NAMES = [
+	"backgroundSave",
+	"confirmFilename",
+	"openSavedPage",
+	"saveToClipboard",
+	"saveToGDrive",
+	"saveToDropbox",
+	"saveWithWebDAV",
+	"saveWithMCP",
+	"saveToGitHub",
+	"saveWithCompanion",
+	"saveToRestFormApi",
+	"saveToS3",
+	"sharePage",
+	"addProof",
+	"archiveDedupPages",
+	"archiveTableOfContents",
+	"archiveMarkUnarchivedLinks",
+	"archivePageTransitions"
+];
+const ARCHIVE_PAGE_OPTIONS = {
+	compressContent: true,
+	backgroundSave: true,
+	confirmFilename: false,
+	openEditor: false,
+	autoOpenEditor: false,
+	openSavedPage: false,
+	saveToClipboard: false,
+	saveToGDrive: false,
+	saveToDropbox: false,
+	saveWithWebDAV: false,
+	saveWithMCP: false,
+	saveToGitHub: false,
+	saveWithCompanion: false,
+	saveToRestFormApi: false,
+	saveToS3: false,
+	sharePage: false,
+	addProof: false,
+	insertEmbeddedImage: false,
+	insertEmbeddedScreenshotImage: false,
+	autoClose: false,
+	archiveTask: true
+};
 const CONTENT_SCRIPTS = [
 	"lib/single-file.js",
 	"lib/single-file-extension.js"
@@ -57,21 +111,34 @@ const BOOTSTRAP_SCRIPTS = [
 ];
 
 const tasks = [];
-let currentTaskId = 0, maxParallelWorkers, processInForeground;
-ui.init({ isSavingTab, saveTabs, saveUrls, cancelTab, openEditor, saveSelectedLinks, batchSaveUrls });
+let currentTaskId = 1, maxParallelWorkers, processInForeground, onArchiveEnd, paused = false, endedTasksCount = 0, tasksStored = false, tasksStorePending = false;
+const tasksRestored = restoreTasks();
+ui.init({ isSavingTab, saveTabs, saveTabGroup, saveTabsInArchive, saveTabGroupInArchive, addTabsToArchive, addTabGroupToArchive, addUrlsToArchive, saveUrls, cancelTab, openEditor, saveSelectedLinks, batchSaveUrls });
 
 export {
 	saveTabs,
+	saveTabGroup,
+	saveTabsInArchive,
+	saveTabGroupInArchive,
+	addTabsToArchive,
+	addTabGroupToArchive,
+	addUrlsToArchive,
+	addArchivePage,
+	setArchiveEndCallback,
 	captureTab,
 	saveUrls,
 	saveSelectedLinks,
 	cancelTask,
 	cancelAllTasks,
+	pauseTasks,
+	resumeTasks,
 	getTasksInfo,
 	getTaskInfo,
 	setCancelCallback,
+	onSaveStart,
 	onSaveEnd,
 	onInit,
+	onTabRemoved,
 	onTabReplaced,
 	cancelTab as cancel
 };
@@ -105,7 +172,7 @@ async function batchSaveUrls() {
 	return browser.tabs.create({ active: true, url: "/src/ui/pages/batch-save-urls.html" });
 }
 
-async function saveUrls(urls, options = {}, profileName) {
+async function saveUrls(urls, options = {}, profileName, archive) {
 	await initMaxParallelWorkers();
 	const skippedUrls = [];
 	const pendingTasks = await Promise.all(urls.map(async url => {
@@ -114,28 +181,188 @@ async function saveUrls(urls, options = {}, profileName) {
 			skippedUrls.push(url);
 		} else {
 			Object.keys(options).forEach(key => tabOptions[key] = options[key]);
+			if (archive) {
+				if (!tabOptions.compressContent) {
+					tabOptions.selfExtractingArchive = true;
+					tabOptions.extractDataFromPage = true;
+				}
+				Object.assign(tabOptions, ARCHIVE_PAGE_OPTIONS);
+			}
 			tabOptions.autoClose = true;
 			tabOptions.originalUrl = url;
 			return {
 				tab: { url },
 				status: TASK_PENDING_STATE,
 				options: tabOptions,
-				method: "content.save"
+				method: "content.save",
+				archive
 			};
 		}
 	}));
-	pendingTasks.filter(Boolean).forEach(addTask);
+	const addedTasks = pendingTasks.filter(Boolean);
+	if (archive) {
+		archive.pendingCount = addedTasks.length;
+		pendingTasks.forEach((taskInfo, index) => {
+			if (taskInfo) {
+				taskInfo.archiveIndex = index;
+			}
+		});
+	}
+	addedTasks.forEach(addTask);
+	storeTasks();
 	runTasks();
 	return { skippedUrls };
 }
 
-async function saveTabs(tabs, options = {}) {
+async function saveTabsInArchive(tabs, options = {}) {
+	if (await testArchivePassword(tabs, options)) {
+		await displayArchiveError(tabs, ARCHIVE_PASSWORD_ERROR);
+	} else {
+		await saveTabs(tabs, options, { pages: [], pendingCount: 0, failedTabs: [] });
+	}
+}
+
+async function saveTabGroup(tab, options = {}) {
+	const tabs = await getTabGroupTabs(tab);
+	if (tabs) {
+		await saveTabs(tabs, options);
+	}
+}
+
+async function saveTabGroupInArchive(tab, options = {}) {
+	const tabs = await getTabGroupTabs(tab);
+	if (tabs) {
+		await saveTabsInArchive(tabs, options);
+	}
+}
+
+async function addTabGroupToArchive(tab, options = {}) {
+	const tabs = await getTabGroupTabs(tab);
+	if (tabs) {
+		await addTabsToArchive(tabs, options);
+	}
+}
+
+async function getTabGroupTabs(tab) {
+	if (tab.groupId === undefined || tab.groupId == NO_GROUP_ID) {
+		await displayArchiveError([tab], NO_TAB_GROUP_ERROR);
+	} else {
+		const tabs = await browser.tabs.query({ groupId: tab.groupId });
+		return tabs.sort((tab1, tab2) => tab1.index - tab2.index);
+	}
+}
+
+async function addTabsToArchive(tabs, options = {}) {
+	if (tabs.some(tab => tab.incognito)) {
+		await displayArchiveError(tabs, ARCHIVE_PRIVATE_TAB_ERROR);
+	} else if (await testArchivePassword(tabs, options)) {
+		await displayArchiveError(tabs, ARCHIVE_PASSWORD_ERROR);
+	} else {
+		await saveTabs(tabs, options, { pages: [], pendingCount: 0, persistent: true, date: Date.now() });
+	}
+}
+
+async function addUrlsToArchive(urls, profileName, tab) {
+	const urlsOptions = await Promise.all(urls.map(url => profileName ? config.getProfileOptions(profileName) : config.getOptions(url)));
+	let error;
+	if (tab && tab.incognito) {
+		error = ARCHIVE_PRIVATE_TAB_ERROR;
+	} else if (urlsOptions.some(urlOptions => urlOptions.password)) {
+		error = ARCHIVE_PASSWORD_ERROR;
+	}
+	if (error) {
+		if (tab) {
+			await displayArchiveError([tab], error);
+		}
+		return { error };
+	} else {
+		return saveUrls(urls, {}, profileName, { pages: [], pendingCount: 0, persistent: true, date: Date.now() });
+	}
+}
+
+async function testArchivePassword(tabs, options) {
+	const tabsOptions = await Promise.all(tabs.map(tab => config.getOptions(tab.url)));
+	return tabsOptions.some(tabOptions => Object.assign({}, tabOptions, options).password);
+}
+
+async function displayArchiveError(tabs, message) {
+	const tab = tabs.find(tab => tab.active) || tabs[0];
+	try {
+		await injectScript(tab.id);
+		// eslint-disable-next-line no-unused-vars
+	} catch (error) {
+		// ignored
+	}
+	ui.onError(tab.id, message);
+}
+
+function addArchivePage(taskId, page) {
+	const taskInfo = tasks.find(taskInfo => taskInfo.id == taskId);
+	if (taskInfo && taskInfo.archive) {
+		taskInfo.archivePage = page;
+		if (taskInfo.archive.persistent) {
+			page.persistent = true;
+			page.position = taskInfo.archive.date * ARCHIVE_POSITION_FACTOR + taskInfo.archiveIndex;
+		} else {
+			page.saveOptions = taskInfo.archiveSaveOptions;
+			taskInfo.archive.pages[taskInfo.archiveIndex] = page;
+		}
+		return true;
+	}
+}
+
+async function isPDFDocument(tabId) {
+	const resultData = (await browser.scripting.executeScript({
+		target: { tabId },
+		func: () => document.contentType
+	}))[0];
+	return Boolean(resultData) && resultData.result == PDF_CONTENT_TYPE;
+}
+
+function addArchiveFailure(archive, archiveIndex, { url, title }) {
+	if (archive) {
+		if (archive.persistent) {
+			archiveStore.addFailure({
+				position: archive.date * ARCHIVE_POSITION_FACTOR + archiveIndex,
+				url,
+				title,
+				date: Date.now(),
+				failed: true
+			}).catch(() => { });
+		} else if (url && !NEW_TAB_URL_REGEXP.test(url)) {
+			archive.failedTabs.push({ url, title });
+		}
+	}
+}
+
+function isArchivePageSaved({ archivePage }) {
+	return Boolean(archivePage && (archivePage.blobURL || archivePage.blob || archivePage.saved));
+}
+
+function setArchiveEndCallback(callback) {
+	onArchiveEnd = callback;
+}
+
+async function saveTabs(tabs, options = {}, archive) {
 	await initMaxParallelWorkers();
-	const pendingTasks = await Promise.all(tabs.map(async tab => {
-		const tabId = tab.id;
+	const pendingTasks = await Promise.all(tabs.map(async (tab, indexTab) => {
+		let tabId = tab.id;
 		const tabOptions = await config.getOptions(tab.url);
 		if (tabOptions.profileName != config.DISABLED_PROFILE_NAME) {
 			Object.keys(options).forEach(key => tabOptions[key] = options[key]);
+			if (tabOptions.buttonClicked && tabOptions.buttonSaveSelection) {
+				tabOptions.optionallySelected = true;
+			}
+			let archiveSaveOptions;
+			if (archive) {
+				archiveSaveOptions = {};
+				ARCHIVE_SAVE_OPTION_NAMES.forEach(name => archiveSaveOptions[name] = tabOptions[name]);
+				if (!tabOptions.compressContent) {
+					tabOptions.selfExtractingArchive = true;
+					tabOptions.extractDataFromPage = true;
+				}
+				Object.assign(tabOptions, ARCHIVE_PAGE_OPTIONS);
+			}
 			tabOptions.tabId = tabId;
 			tabOptions.tabIndex = tab.index;
 			const tabData = {
@@ -145,41 +372,69 @@ async function saveTabs(tabs, options = {}) {
 				title: tab.title
 			};
 			if (options.autoSave) {
-				if (autoSaveIsEnabled(tab)) {
+				if (await autoSaveIsEnabled(tab)) {
 					const taskInfo = addTask({
 						status: TASK_PROCESSING_STATE,
 						tab: tabData,
 						options: tabOptions,
-						method: "content.autosave"
+						method: AUTOSAVE_METHOD
 					});
 					runTask(taskInfo);
 				}
 			} else {
 				ui.onStart(tabId, INJECT_SCRIPTS_STEP);
-				let scriptsInjected;
-				try {
-					scriptsInjected = await injectScript(tabId, tabOptions);
-					// eslint-disable-next-line no-unused-vars
-				} catch (error) {
-					// ignored
+				if (tab.status == TAB_UNLOADED_STATUS) {
+					await loadTabAndWaitUntilComplete(async () => {
+						await browser.tabs.reload(tabId);
+						return tab;
+					});
 				}
-				if (scriptsInjected || editor.isEditor(tab)) {
+				let scriptsInjected = await injectTabScripts(tabId, tabOptions, archive);
+				if (!scriptsInjected && tab.discarded) {
+					const duplicatedTab = await loadTabAndWaitUntilComplete(() => browser.tabs.duplicate(tabId, { active: false }));
+					if (duplicatedTab) {
+						ui.onCancelled(tab);
+						tabId = tabData.id = tabOptions.tabId = duplicatedTab.id;
+						tabOptions.autoClose = true;
+						ui.onStart(tabId, INJECT_SCRIPTS_STEP);
+						scriptsInjected = await injectTabScripts(tabId, tabOptions, archive);
+						if (!scriptsInjected) {
+							browser.tabs.remove(tabId).catch(() => {
+								// ignored
+							});
+						}
+					}
+				}
+				if (editor.isEditor(tab) ? !archive : scriptsInjected) {
 					ui.onStart(tabId, EXECUTE_SCRIPTS_STEP);
 					return {
 						status: TASK_PENDING_STATE,
 						tab: tabData,
 						options: tabOptions,
-						method: "content.save"
+						method: "content.save",
+						archive,
+						archiveSaveOptions
 					};
 				} else {
 					ui.onForbiddenDomain(tab);
+					addArchiveFailure(archive, indexTab, tab);
 				}
 			}
 		} else {
 			ui.onForbiddenDomain(tab);
+			addArchiveFailure(archive, indexTab, tab);
 		}
 	}));
-	pendingTasks.filter(Boolean).forEach(addTask);
+	const addedTasks = pendingTasks.filter(Boolean);
+	if (archive) {
+		archive.pendingCount = addedTasks.length;
+		pendingTasks.forEach((taskInfo, index) => {
+			if (taskInfo) {
+				taskInfo.archiveIndex = index;
+			}
+		});
+	}
+	addedTasks.forEach(addTask);
 	runTasks();
 }
 
@@ -244,6 +499,9 @@ async function captureTab(tab, options = {}) {
 }
 
 function addTask(info) {
+	if (!tasks.length) {
+		endedTasksCount = 0;
+	}
 	const taskInfo = {
 		id: currentTaskId,
 		status: info.status,
@@ -252,10 +510,29 @@ function addTask(info) {
 		method: info.method,
 		resolve: info.resolve,
 		reject: info.reject,
+		archive: info.archive,
+		archiveIndex: info.archiveIndex,
+		archiveSaveOptions: info.archiveSaveOptions,
 		done: function (runNextTasks = true) {
 			const index = tasks.findIndex(taskInfo => taskInfo.id == this.id);
 			if (index > -1) {
 				tasks.splice(index, 1);
+				if (!this.cancelled) {
+					endedTasksCount++;
+				}
+				if (!tasks.length) {
+					paused = false;
+				}
+				storeTasks();
+				if (this.archive) {
+					this.archive.pendingCount--;
+					if (!this.cancelled && !isArchivePageSaved(this)) {
+						addArchiveFailure(this.archive, this.archiveIndex, this.tab);
+					}
+					if (!this.archive.pendingCount && !this.archive.persistent && onArchiveEnd) {
+						onArchiveEnd(this.archive);
+					}
+				}
 				if (runNextTasks) {
 					runTasks();
 				}
@@ -272,17 +549,113 @@ function openEditor(tab) {
 }
 
 async function initMaxParallelWorkers() {
+	await tasksRestored;
 	const configData = await config.get();
 	processInForeground = configData.processInForeground;
 	maxParallelWorkers = processInForeground ? 1 : configData.maxParallelWorkers;
 }
 
 function runTasks() {
-	const processingCount = tasks.filter(taskInfo => taskInfo.status == TASK_PROCESSING_STATE).length;
-	for (let index = 0; index < Math.min(tasks.length - processingCount, (maxParallelWorkers - processingCount)); index++) {
-		const taskInfo = tasks.find(taskInfo => taskInfo.status == TASK_PENDING_STATE);
-		if (taskInfo) {
-			runTask(taskInfo);
+	if (!paused) {
+		const processingCount = tasks.filter(taskInfo => taskInfo.status == TASK_PROCESSING_STATE).length;
+		for (let index = 0; index < Math.min(tasks.length - processingCount, (maxParallelWorkers - processingCount)); index++) {
+			const taskInfo = tasks.find(taskInfo => taskInfo.status == TASK_PENDING_STATE);
+			if (taskInfo) {
+				runTask(taskInfo);
+			}
+		}
+	}
+}
+
+async function pauseTasks() {
+	await tasksRestored;
+	if (tasks.length) {
+		paused = true;
+		storeTasks();
+	}
+}
+
+async function resumeTasks() {
+	await initMaxParallelWorkers();
+	paused = false;
+	storeTasks();
+	runTasks();
+}
+
+function storeTasks() {
+	if ((paused || tasksStored) && !tasksStorePending) {
+		tasksStorePending = true;
+		Promise.resolve().then(async () => {
+			tasksStorePending = false;
+			try {
+				await writeTasks();
+				// eslint-disable-next-line no-unused-vars
+			} catch (error) {
+				// ignored
+			}
+		});
+	}
+}
+
+async function writeTasks() {
+	if (browser.storage.session) {
+		if (paused) {
+			const options = [];
+			const optionsIndexes = new Map();
+			const storedTasks = tasks.filter(isStorableTask).map(taskInfo => {
+				const taskOptions = JSON.stringify(Object.assign({}, taskInfo.options, { originalUrl: undefined }));
+				let optionsIndex = optionsIndexes.get(taskOptions);
+				if (optionsIndex === undefined) {
+					optionsIndex = options.push(taskOptions) - 1;
+					optionsIndexes.set(taskOptions, optionsIndex);
+				}
+				return {
+					url: taskInfo.tab.url,
+					optionsIndex,
+					archiveDate: taskInfo.archive && taskInfo.archive.date,
+					archiveIndex: taskInfo.archiveIndex
+				};
+			});
+			tasksStored = true;
+			await browser.storage.session.set({ [PAUSED_TASKS_STORAGE_KEY]: { tasks: storedTasks, options, endedTasksCount } });
+		} else {
+			tasksStored = false;
+			await browser.storage.session.remove(PAUSED_TASKS_STORAGE_KEY);
+		}
+	}
+}
+
+function isStorableTask(taskInfo) {
+	return taskInfo.status == TASK_PENDING_STATE && !taskInfo.tab.id && !taskInfo.resolve && (!taskInfo.archive || taskInfo.archive.persistent);
+}
+
+async function restoreTasks() {
+	if (browser.storage.session) {
+		try {
+			const storedData = (await browser.storage.session.get(PAUSED_TASKS_STORAGE_KEY))[PAUSED_TASKS_STORAGE_KEY];
+			if (storedData) {
+				const archives = new Map();
+				storedData.tasks.forEach(({ url, optionsIndex, archiveDate, archiveIndex }) => {
+					const options = JSON.parse(storedData.options[optionsIndex]);
+					let archive;
+					options.originalUrl = url;
+					if (archiveDate) {
+						archive = archives.get(archiveDate);
+						if (!archive) {
+							archive = { pages: [], pendingCount: 0, persistent: true, date: archiveDate };
+							archives.set(archiveDate, archive);
+						}
+						archive.pendingCount++;
+					}
+					addTask({ status: TASK_PENDING_STATE, tab: { url }, options, method: "content.save", archive, archiveIndex });
+				});
+				paused = Boolean(tasks.length);
+				endedTasksCount = storedData.endedTasksCount;
+				tasksStored = true;
+			}
+			// eslint-disable-next-line no-unused-vars
+		} catch (error) {
+			// ignored
 		}
 	}
 }
@@ -324,6 +697,10 @@ async function runTask(taskInfo) {
 		if (taskInfo.resolve && !taskInfo.cancelled) {
 			taskInfo.resolve(response);
 			taskInfo.done();
+		} else if (taskInfo.method == AUTOSAVE_METHOD && (!response || response.pageAutoSaved)) {
+			endAutoSaveTask(taskInfo);
+		} else if (taskInfo.archive || (response && response.taskEnded)) {
+			taskInfo.done();
 		}
 	} catch (error) {
 		// the caller is waiting for a result, it must always be settled
@@ -335,6 +712,10 @@ async function runTask(taskInfo) {
 		} else if (error && (!error.message || !isIgnoredError(error))) {
 			console.log(error.message ? error.message : error); // eslint-disable-line no-console
 			ui.onError(taskInfo.tab.id, error.message, error.link, error.stack);
+			taskInfo.done();
+		} else if (taskInfo.method == AUTOSAVE_METHOD) {
+			endAutoSaveTask(taskInfo);
+		} else if (taskInfo.archive) {
 			taskInfo.done();
 		}
 	}
@@ -354,6 +735,29 @@ function isSavingTab(tab) {
 
 function onInit(tab) {
 	cancelTab(tab.id, false);
+	endAutoSaveTasks(tab.id);
+}
+
+function onTabRemoved(tabId) {
+	cancelTab(tabId);
+	endAutoSaveTasks(tabId);
+}
+
+function endAutoSaveTasks(tabId) {
+	Array.from(tasks).filter(taskInfo => taskInfo.tab.id == tabId && taskInfo.method == AUTOSAVE_METHOD).forEach(endAutoSaveTask);
+}
+
+function endAutoSaveTask(taskInfo) {
+	if (!taskInfo.saving) {
+		taskInfo.done();
+	}
+}
+
+function onSaveStart(taskId) {
+	const taskInfo = tasks.find(taskInfo => taskInfo.id == taskId);
+	if (taskInfo) {
+		taskInfo.saving = true;
+	}
 }
 
 function onTabReplaced(addedTabId, removedTabId) {
@@ -426,6 +830,53 @@ async function injectScript(tabId, options = {}, retry = true) {
 	return scriptsInjected;
 }
 
+async function injectTabScripts(tabId, tabOptions, archive) {
+	try {
+		if (!archive || !(await isPDFDocument(tabId))) {
+			return await injectScript(tabId, tabOptions);
+		}
+		// eslint-disable-next-line no-unused-vars
+	} catch (error) {
+		// ignored
+	}
+}
+
+async function loadTabAndWaitUntilComplete(loadTab) {
+	const completeTabIds = new Set();
+	let loadedTabId, resolveTabLoad;
+	const tabLoad = new Promise(resolve => resolveTabLoad = resolve);
+	browser.tabs.onUpdated.addListener(onTabUpdated);
+	browser.tabs.onRemoved.addListener(onTabRemoved);
+	try {
+		const tab = await loadTab();
+		loadedTabId = tab.id;
+		if (completeTabIds.has(tab.id) || await tabLoad) {
+			return tab;
+		}
+		// eslint-disable-next-line no-unused-vars
+	} catch (error) {
+		// ignored
+	} finally {
+		browser.tabs.onUpdated.removeListener(onTabUpdated);
+		browser.tabs.onRemoved.removeListener(onTabRemoved);
+	}
+
+	function onTabUpdated(updatedTabId, changeInfo) {
+		if (changeInfo.status == "complete") {
+			completeTabIds.add(updatedTabId);
+			if (updatedTabId == loadedTabId) {
+				resolveTabLoad(true);
+			}
+		}
+	}
+
+	function onTabRemoved(removedTabId) {
+		if (removedTabId == loadedTabId) {
+			resolveTabLoad(false);
+		}
+	}
+}
+
 async function createTabAndWaitUntilComplete(createProperties) {
 	const tab = await browser.tabs.create(createProperties);
 	return new Promise((resolve, reject) => {
@@ -462,19 +913,22 @@ function cancelTab(tabId, stopProcessing = true) {
 	).forEach(cancel);
 }
 
-function cancelTask(taskId) {
+async function cancelTask(taskId) {
+	await tasksRestored;
 	const taskInfo = tasks.find(taskInfo => taskInfo.id == taskId);
 	if (taskInfo) {
 		cancel(taskInfo);
 	}
 }
 
-function cancelAllTasks() {
+async function cancelAllTasks() {
+	await tasksRestored;
 	Array.from(tasks).forEach(taskInfo => cancel(taskInfo, false));
 }
 
-function getTasksInfo() {
-	return tasks.map(mapTaskInfo);
+async function getTasksInfo() {
+	await tasksRestored;
+	return { tasks: tasks.map(mapTaskInfo), paused, endedTasksCount };
 }
 
 function getTaskInfo(taskId) {
@@ -494,7 +948,7 @@ function cancel(taskInfo, runNextTasks) {
 		}).catch(() => {
 			// ignored
 		});
-		if (taskInfo.method == "content.autosave") {
+		if (taskInfo.method == AUTOSAVE_METHOD) {
 			ui.onEnd(tabId, true);
 		}
 		if (!taskInfo.options.silent) {

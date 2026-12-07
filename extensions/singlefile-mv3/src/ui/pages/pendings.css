@@ -147,6 +147,7 @@ html.side-panel,
     display: flex;
 }
 
+html.side-panel #viewArchiveButton,
 html.side-panel #addUrlsButton {
     display: none;
 }
@@ -264,4 +265,8 @@ html.side-panel #addUrlsButton {
     .side-panel .result-cancel button {
         color: #fdfdfd;
     }
+}
+
+#progressLabel {
+    margin-left: 8px;
 }
