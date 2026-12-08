@@ -53,6 +53,17 @@ const addBlueNoteButton = document.querySelector(".add-note-blue-button");
 const addGreenNoteButton = document.querySelector(".add-note-green-button");
 const editPageButton = document.querySelector(".edit-page-button");
 const formatPageButton = document.querySelector(".format-page-button");
+const editInfobarButton = document.querySelector(".edit-infobar-button");
+const infobarDialog = document.querySelector(".infobar-dialog");
+const infobarDialogLabel = document.querySelector(".infobar-dialog-label");
+const infobarDialogInput = document.querySelector(".infobar-dialog-input");
+const infobarDialogCancelButton = document.querySelector(".infobar-dialog-cancel-button");
+const infobarDialogOKButton = document.querySelector(".infobar-dialog-ok-button");
+const passwordDialog = document.querySelector(".password-dialog");
+const passwordDialogLabel = document.querySelector(".password-dialog-label");
+const passwordDialogInput = document.querySelector(".password-dialog-input");
+const passwordDialogCancelButton = document.querySelector(".password-dialog-cancel-button");
+const passwordDialogOKButton = document.querySelector(".password-dialog-ok-button");
 const cutInnerPageButton = document.querySelector(".cut-inner-page-button");
 const cutOuterPageButton = document.querySelector(".cut-outer-page-button");
 const undoCutPageButton = document.querySelector(".undo-cut-page-button");
@@ -61,7 +72,6 @@ const redoCutPageButton = document.querySelector(".redo-cut-page-button");
 const savePageButton = document.querySelector(".save-page-button");
 const printPageButton = document.querySelector(".print-page-button");
 const importMhtButton = document.querySelector(".import-mht-button");
-const lastButton = toolbarElement.querySelector(".buttons:last-of-type [type=button]:last-of-type");
 const archiveButtonsElement = document.querySelector(".archive-buttons");
 const editButtonsElements = document.querySelectorAll(".edit-buttons");
 const archiveTocButton = document.querySelector(".archive-toc-button");
@@ -71,7 +81,7 @@ const ARCHIVE_TOC_MESSAGE = browser.i18n.getMessage("editorArchiveToc") || "Tabl
 const ARCHIVE_ROUTE_PREFIX = "#sfz/";
 const ARCHIVE_TOC_ROUTE = "?toc";
 
-let tabData, tabDataContents = [], downloadParser, scrollY, transform, overflow, archivePages;
+let tabData, tabDataContents = [], downloadParser, scrollY, transform, overflow, archivePages, archivePassword;
 
 addYellowNoteButton.title = browser.i18n.getMessage("editorAddYellowNote");
 addPinkNoteButton.title = browser.i18n.getMessage("editorAddPinkNote");
@@ -86,6 +96,13 @@ toggleHighlightsButton.title = browser.i18n.getMessage("editorToggleHighlights")
 removeHighlightButton.title = browser.i18n.getMessage("editorRemoveHighlight");
 editPageButton.title = browser.i18n.getMessage("editorEditPage");
 formatPageButton.title = browser.i18n.getMessage("editorFormatPage");
+editInfobarButton.title = browser.i18n.getMessage("editorEditInfobar");
+infobarDialogLabel.textContent = browser.i18n.getMessage("editorEditInfobar");
+infobarDialogCancelButton.textContent = browser.i18n.getMessage("maskCancelButton");
+infobarDialogOKButton.textContent = browser.i18n.getMessage("buttonOKBadge");
+passwordDialogLabel.textContent = browser.i18n.getMessage("editorPasswordPrompt");
+passwordDialogCancelButton.textContent = browser.i18n.getMessage("maskCancelButton");
+passwordDialogOKButton.textContent = browser.i18n.getMessage("buttonOKBadge");
 cutInnerPageButton.title = browser.i18n.getMessage("editorCutInnerPage");
 cutOuterPageButton.title = browser.i18n.getMessage("editorCutOuterPage");
 undoCutPageButton.title = browser.i18n.getMessage("editorUndoCutPage");
@@ -213,6 +230,17 @@ cutOuterPageButton.onmouseup = () => {
 		disableCutOuterPage();
 	}
 };
+editInfobarButton.onmouseup = () => {
+	editorElement.contentWindow.postMessage(JSON.stringify({ method: "getInfobarContent" }), "*");
+};
+infobarDialogCancelButton.onclick = () => infobarDialog.close();
+infobarDialogOKButton.onclick = () => confirmInfobarDialog();
+infobarDialogInput.onkeydown = event => {
+	if (event.key == "Enter" && (event.ctrlKey || event.metaKey)) {
+		event.preventDefault();
+		confirmInfobarDialog();
+	}
+};
 undoCutPageButton.onmouseup = () => {
 	editorElement.contentWindow.postMessage(JSON.stringify({ method: "undoCutPage" }), "*");
 };
@@ -272,7 +300,9 @@ function viewportSizeChange() {
 function toolbarOnTouchStart(event) {
 	const position = getPosition(event);
 	toolbarPositionPointer = (orientationPortrait ? position.pageY : position.pageX) - toolbarTranslate;
-	toolbarTranslateMax = (orientationPortrait ? -lastButton.getBoundingClientRect().top : -lastButton.getBoundingClientRect().left) + toolbarTranslate;
+	const visibleButtons = Array.from(toolbarElement.querySelectorAll("[type=button]")).filter(button => button.getClientRects().length);
+	const lastButtonRect = visibleButtons[visibleButtons.length - 1].getBoundingClientRect();
+	toolbarTranslateMax = (orientationPortrait ? -lastButtonRect.top : -lastButtonRect.left) + toolbarTranslate;
 }
 
 function toolbarOnTouchMove(event) {
@@ -361,7 +391,7 @@ addEventListener("message", async event => {
 				if (tabData.insertMetaCSP !== undefined) {
 					tabData.options.insertMetaCSP = tabData.insertMetaCSP;
 				}
-				const pageData = await getContentPageData(message.archiveContent || tabData.content, message.content, { password: tabData.options.password });
+				const pageData = await getContentPageData(message.archiveContent || tabData.content, message.content, { password: tabData.options.password || archivePassword });
 				pageData.content = message.content;
 				pageData.title = message.title;
 				pageData.doctype = message.doctype;
@@ -400,6 +430,12 @@ addEventListener("message", async event => {
 	if (message.method == "onUpdate") {
 		tabData.docSaved = message.saved;
 	}
+	if (message.method == "onInfobarContent") {
+		editInfobarContent(message.content);
+	}
+	if (message.method == "onPassword") {
+		archivePassword = message.password;
+	}
 	if (message.method == "onInitArchive") {
 		archivePages = message.pages;
 		archiveButtonsElement.hidden = false;
@@ -428,6 +464,7 @@ addEventListener("message", async event => {
 		document.title = "[SingleFile] " + archivePageTitleElement.textContent;
 		tabData.options.disableFormatPage = !message.formatPageEnabled;
 		formatPageButton.hidden = !message.formatPageEnabled;
+		editInfobarButton.hidden = !message.infobarEditable;
 		editButtonsElements.forEach(element => element.hidden = false);
 		tabData.docSaved = !message.modified;
 	}
@@ -449,6 +486,7 @@ addEventListener("message", async event => {
 		importMhtButton.hidden = false;
 		tabData.options.disableFormatPage = !message.formatPageEnabled;
 		formatPageButton.hidden = !message.formatPageEnabled;
+		editInfobarButton.hidden = !message.infobarEditable;
 		document.title = "[SingleFile] " + message.title;
 		if (message.filename) {
 			tabData.filename = message.filename;
@@ -552,6 +590,7 @@ async function saveArchive(message) {
 		selfExtractingArchive,
 		extractDataFromPage: tabData.extractDataFromPageTags !== undefined ? tabData.extractDataFromPageTags : options.extractDataFromPage,
 		preventAppendedData: options.preventAppendedData,
+		removeSavedDate: options.removeSavedDate,
 		includeBOM: options.includeBOM,
 		insertMetaCSP: tabData.insertMetaCSP !== undefined ? tabData.insertMetaCSP : options.insertMetaCSP,
 		insertCanonicalLink: options.insertCanonicalLink,
@@ -873,6 +912,8 @@ function savePage() {
 		infobarPositionLeft: tabData.options.infobarPositionLeft,
 		infobarPositionRight: tabData.options.infobarPositionRight,
 		backgroundSave: tabData.options.backgroundSave,
+		applicationName: browser.runtime.getManifest().name,
+		applicationVersion: browser.runtime.getManifest().version,
 		updatedResources,
 		filename: tabData.filename,
 		sharePage: tabData.options.sharePage,
@@ -898,6 +939,63 @@ function displayInfobar() {
 	}), "*");
 }
 
+function editInfobarContent(content) {
+	if (infobarDialog.showModal) {
+		infobarDialogInput.value = content;
+		infobarDialog.showModal();
+		infobarDialogInput.focus();
+		infobarDialogInput.setSelectionRange(content.length, content.length);
+	} else {
+		const infobarContent = prompt(browser.i18n.getMessage("editorEditInfobar"), content.replace(/\n/g, "\\n"));
+		if (infobarContent != null) {
+			setInfobarContent(infobarContent.replace(/\\n/g, "\n"));
+		}
+	}
+}
+
+function confirmInfobarDialog() {
+	infobarDialog.close();
+	setInfobarContent(infobarDialogInput.value);
+}
+
+function setInfobarContent(content) {
+	editorElement.contentWindow.postMessage(JSON.stringify({ method: "setInfobarContent", content }), "*");
+	const infobarElement = document.querySelector(".editor-container " + INFOBAR_TAGNAME);
+	if (infobarElement) {
+		infobarElement.remove();
+		displayInfobar();
+	}
+}
+
+function promptPassword() {
+	if (passwordDialog.showModal) {
+		return new Promise(resolve => {
+			let password = null;
+			const confirmDialog = () => {
+				password = passwordDialogInput.value;
+				passwordDialog.close();
+			};
+			passwordDialogInput.value = "";
+			passwordDialogOKButton.onclick = confirmDialog;
+			passwordDialogCancelButton.onclick = () => passwordDialog.close();
+			passwordDialogInput.onkeydown = event => {
+				if (event.key == "Enter") {
+					event.preventDefault();
+					confirmDialog();
+				}
+			};
+			passwordDialog.onclose = () => {
+				passwordDialogInput.value = "";
+				resolve(password);
+			};
+			passwordDialog.showModal();
+			passwordDialogInput.focus();
+		});
+	} else {
+		return Promise.resolve(prompt(browser.i18n.getMessage("editorPasswordPrompt")));
+	}
+}
+
 function getPosition(event) {
 	if (event.touches && event.touches.length) {
 		const touch = event.touches[0];
@@ -912,10 +1010,14 @@ async function getContentPageData(zipContent, page, options) {
 	const zipReader = new zip.ZipReader(new zip.Uint8ArrayReader(new Uint8Array(zipContent)));
 	const entries = await zipReader.getEntries();
 	const resources = [];
+	let passwordPromise;
 	await Promise.all(entries.map(async entry => {
 		let data;
-		if (!options.password && entry.bitFlag.encrypted) {
-			options.password = prompt("Please enter the password to view the page");
+		if (!options.password && entry.encrypted) {
+			if (!passwordPromise) {
+				passwordPromise = promptPassword();
+			}
+			options.password = await passwordPromise;
 		}
 		if (entry.filename.match(/^([0-9_]+\/)?index.html$/)) {
 			data = page;
@@ -945,17 +1047,13 @@ function getPageData(resources) {
 		resource.name = filename;
 		if (filename.startsWith("images/")) {
 			resourcePageData.resources.images.push(resource);
-		}
-		if (filename.startsWith("fonts/")) {
+		} else if (filename.startsWith("fonts/")) {
 			resourcePageData.resources.fonts.push(resource);
-		}
-		if (filename.startsWith("scripts/")) {
+		} else if (filename.startsWith("scripts/")) {
 			resourcePageData.resources.scripts.push(resource);
-		}
-		if (filename.endsWith(".css")) {
+		} else if (filename.endsWith(".css")) {
 			resourcePageData.resources.stylesheets.push(resource);
-		}
-		if (filename.endsWith(".html")) {
+		} else if (filename.endsWith(".html")) {
 			resourcePageData.content = resource.content;
 		}
 	}

@@ -40,6 +40,8 @@ const ERROR_TITLE_MESSAGE = browser.i18n.getMessage("topPanelError");
 const COPY_DETAILS_BUTTON_MESSAGE = browser.i18n.getMessage("topPanelCopyDetailsButton");
 
 const SINGLE_FILE_PREFIX = "single-file-";
+const FILE_PROTOCOL = "file:";
+const SAVED_PAGE_URL_REGEXP = /^ url: (.*?) *$/;
 const WAIT_FOR_USERSCRIPT_PROPERTY_NAME = "_singleFile_waitForUserScript";
 const ON_INIT_CAPTURE_EVENT_NAME = SINGLE_FILE_PREFIX + "on-init-capture";
 
@@ -81,8 +83,7 @@ if (!bootstrap || !bootstrap.initializedSingleFile) {
 async function onMessage(message) {
 	if (!location.href.startsWith(MOZ_EXTENSION_PROTOCOL)) {
 		if (message.method == "content.save") {
-			await savePage(message);
-			return {};
+			return { taskEnded: await savePage(message) };
 		}
 		if (message.method == "content.capture") {
 			return capturePage(message);
@@ -166,7 +167,7 @@ async function savePage(message) {
 		browser.runtime.sendMessage({ method: "ping" }).then(() => { });
 	}, 15000);
 	const options = message.options;
-	let selectionFound;
+	let selectionFound, taskEnded = true;
 	if (options.selected || options.optionallySelected) {
 		selectionFound = await ui.markSelection(options.optionallySelected);
 	}
@@ -185,10 +186,15 @@ async function savePage(message) {
 			try {
 				const pageData = await processPage(options);
 				if (pageData) {
+					const savedPageURL = getSavedPageURL();
+					if (savedPageURL) {
+						pageData.url = savedPageURL;
+					}
 					await download.downloadPage(pageData, options);
+					taskEnded = false;
 				}
 			} catch (error) {
-				if (!processor.cancelled) {
+				if (!processor || !processor.cancelled) {
 					console.error(error); // eslint-disable-line no-console
 					const errorMessage = error && (error.message || error.toString());
 					const errorDetails = getErrorDetails(error);
@@ -207,6 +213,20 @@ async function savePage(message) {
 		}
 	}
 	clearInterval(pingInterval);
+	return taskEnded;
+}
+
+function getSavedPageURL() {
+	if (location.protocol == FILE_PROTOCOL) {
+		const helper = singlefile.helper;
+		const firstChild = document.documentElement.firstChild;
+		if (firstChild && firstChild.nodeType == firstChild.COMMENT_NODE &&
+			(firstChild.textContent.includes(helper.COMMENT_HEADER) || firstChild.textContent.includes(helper.COMMENT_HEADER_LEGACY))) {
+			const urlData = firstChild.textContent.split("\n")[2];
+			const urlMatch = urlData && urlData.match(SAVED_PAGE_URL_REGEXP);
+			return urlMatch && urlMatch[1];
+		}
+	}
 }
 
 function cancelSave() {
@@ -304,6 +324,9 @@ async function processPage(options) {
 	singlefile.helper.initDoc(document);
 	ui.onStartPage(options, cancelSave);
 	lastStep = undefined;
+	const manifest = browser.runtime.getManifest();
+	options.applicationName = manifest.name;
+	options.applicationVersion = manifest.version;
 	processor = new singlefile.SingleFile(options);
 	const preInitializationPromises = [];
 	let index = 0, maxIndex = 0, initializing;
@@ -459,7 +482,7 @@ async function processPage(options) {
 	let page;
 	if (!processor.cancelled) {
 		if (options.confirmInfobarContent) {
-			options.infobarContent = ui.prompt("Infobar content", options.infobarContent) || "";
+			options.infobarContent = await ui.promptInfobarContent(options.infobarContent) || "";
 		}
 		page = await processor.getPageData();
 		if (options.selected || options.optionallySelected) {

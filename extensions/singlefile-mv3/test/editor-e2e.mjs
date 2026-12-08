@@ -96,6 +96,9 @@ writeFileSync(join(userDataDir, "Default", "Preferences"), JSON.stringify({
 }));
 const chromeArguments = [
 	"--headless=new",
+	// headless Chrome still draws its "download started" animation in real windows on macOS,
+	// one per save of the editor: they follow the position of the browser window
+	"--window-position=-10000,-10000",
 	"--remote-debugging-port=" + DEBUG_PORT,
 	"--user-data-dir=" + userDataDir,
 	"--load-extension=" + EXTENSION_PATH,
@@ -194,6 +197,18 @@ async function run() {
 	const { sessionId } = await cdp.Target.attachToTarget({ targetId, flatten: true });
 	await cdp.Runtime.enable(null, sessionId);
 	await cdp.Page.enable(null, sessionId);
+	// real input gives the page a user activation, and the editor then asks before it is left with
+	// unsaved changes: the question is answered here, otherwise it is displayed on the screen of
+	// the developer and holds the suite
+	// a native prompt of the editor is dismissed for the same reason
+	cdp.Page.addEventListener("javascriptDialogOpening", event => {
+		if (event.params.type == "beforeunload") {
+			cdp.Page.handleJavaScriptDialog({ accept: true }, sessionId).catch(() => { });
+		}
+		if (event.params.type == "prompt") {
+			cdp.Page.handleJavaScriptDialog({ accept: false }, sessionId).catch(() => { });
+		}
+	});
 	await waitFor(async () => {
 		const { result } = await cdp.Runtime.evaluate({ expression: "typeof chrome != 'undefined' && chrome.runtime && document.readyState == 'complete' && location.href.startsWith('chrome-extension:') || undefined" }, sessionId);
 		if (!result.value) {
@@ -395,12 +410,90 @@ async function run() {
 	await waitFor(() => evalInFrame("document.querySelector('h1') && document.querySelector('h1').textContent == 'Beta' || undefined"), "deep-linked page displayed");
 
 	const singlePageBase64 = readFileSync(SINGLE_PAGE_FIXTURE_PATH).toString("base64");
+	// the options are read when the editor opens: the infobar is displayed in the editor for the
+	// single page, to see it follow the edit of its message
+	await updateDefaultProfile({ displayInfobarInEditor: true });
 	await openEditorArchive(singlePageBase64, "single.zip.html");
 	await waitFor(() => evalInFrame("document.querySelector('h1') && document.querySelector('h1').textContent == 'Alpha' || undefined"), "single-page archive displayed");
 	await assertEquals("single-page: no archive route", () => evalInPage("location.hash"), "");
 	await assertEquals("single-page: cluster hidden", () => evalInPage("document.querySelector('.archive-buttons').hidden"), true);
 	await assertEquals("single-page: save button visible", () => evalInPage("document.querySelector('.save-page-button').hidden"), false);
 	await assertEquals("single-page: edit tools visible", () => evalInPage("[...document.querySelectorAll('.edit-buttons')].every(element => !element.hidden)"), true);
+
+	// the toolbar is longer than a small screen and is dragged to reach its last buttons; the drag
+	// is done with the mouse, which goes through the same handlers as the touch events, and it
+	// starts on a button, which must not be triggered by the release
+	const SAVE_BUTTON_TOP = "Math.round(document.querySelector('.save-page-button').getBoundingClientRect().top)";
+	const TOOLBAR_TRANSFORM = "document.querySelector('.toolbar').style.transform";
+	const smallScreen = { width: 320, height: 400 };
+	await cdp.Emulation.setDeviceMetricsOverride({ ...smallScreen, deviceScaleFactor: 1, mobile: false }, sessionId);
+	await waitFor(() => evalInPage("matchMedia('(orientation: portrait)').matches && innerHeight == " + smallScreen.height + " || undefined"), "toolbar drag: small portrait screen");
+	// the editor reads the orientation in its "resize" listener, which runs with the next frame
+	await evalInPage("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))", true);
+	const saveButtonTop = await evalInPage(SAVE_BUTTON_TOP);
+	await assertEquals("toolbar drag: the save button is beyond the screen", () => Promise.resolve(saveButtonTop > smallScreen.height), true);
+	await dragToolbar(300, 20);
+	await assertEquals("toolbar drag: the toolbar follows the pointer", () => evalInPage(SAVE_BUTTON_TOP), saveButtonTop - 280);
+	await dragToolbar(300, -2000);
+	await assertEquals("toolbar drag: the toolbar stops when the last button reaches the top", () => evalInPage(SAVE_BUTTON_TOP), 0);
+	await dragToolbar(20, 2000);
+	await assertEquals("toolbar drag: the toolbar goes back to its place", () => evalInPage(TOOLBAR_TRANSFORM), "translate(0px, 0px)");
+	await assertEquals("toolbar drag: no button was triggered", () => evalInFrame("document.querySelectorAll('single-file-note').length"), 0);
+	await cdp.Emulation.clearDeviceMetricsOverride(null, sessionId);
+	await waitFor(() => evalInPage("innerHeight != " + smallScreen.height + " || undefined"), "toolbar drag: screen restored");
+
+	// the message of the infobar is asked when the page is saved, and the editor lets the user
+	// change it afterwards: the button asks for it in a dialog holding the current message in a
+	// field of several lines (the native prompt it replaced had one line, and Enter validated it)
+	const INFOBAR_MESSAGE = "(singlefile.helper.extractInfobarData(document) || {}).infobarContent || ''";
+	const DISPLAYED_INFOBAR_MESSAGE = "(() => { const infobar = document.querySelector('.editor-container single-file-infobar'); return infobar && infobar.shadowRoot.querySelector('.infobar-content span').textContent; })()";
+	const savedMessage = await evalInFrame(INFOBAR_MESSAGE);
+	await assertEquals("infobar message: the button is displayed", () => evalInPage("document.querySelector('.edit-infobar-button').hidden"), false);
+	await waitFor(() => evalInPage(DISPLAYED_INFOBAR_MESSAGE + " != null || undefined"), "infobar message: the infobar is displayed in the editor");
+	await assertEquals("infobar message: the dialog holds the saved message", () => editInfobarMessage("edited message\nsecond line"), savedMessage);
+	await waitFor(() => evalInFrame(INFOBAR_MESSAGE + " == 'edited message\\nsecond line' || undefined"), "infobar message: the message is written in the page, on two lines");
+	await waitFor(() => evalInPage(DISPLAYED_INFOBAR_MESSAGE + " == 'edited message\\nsecond line' || undefined"), "infobar message: the infobar displays the new message");
+	await assertEquals("infobar message: the dialog holds the edited message, on two lines", () => editInfobarMessage(undefined), "edited message\nsecond line");
+	await assertEquals("infobar message: a dismissed dialog changes nothing", () => evalInFrame(INFOBAR_MESSAGE), "edited message\nsecond line");
+	await editInfobarMessage(savedMessage);
+	await waitFor(() => evalInFrame(INFOBAR_MESSAGE + " == " + JSON.stringify(savedMessage) + " || undefined"), "infobar message: the saved message is put back");
+	await updateDefaultProfile({ displayInfobarInEditor: false });
+
+	async function editInfobarMessage(answer) {
+		await evalInPage("document.querySelector('.edit-infobar-button').dispatchEvent(new MouseEvent('mouseup'))");
+		if (!await poll(() => evalInPage("document.querySelector('.infobar-dialog').open"), 10000)) {
+			return "no dialog was displayed";
+		}
+		const message = await evalInPage("document.querySelector('.infobar-dialog-input').value");
+		if (answer === undefined) {
+			await evalInPage("document.querySelector('.infobar-dialog-cancel-button').click()");
+		} else {
+			await evalInPage("(() => { document.querySelector('.infobar-dialog-input').value = " + JSON.stringify(answer) + "; document.querySelector('.infobar-dialog-ok-button').click(); })()");
+		}
+		await assertEquals("infobar message: the dialog is closed", () => evalInPage("document.querySelector('.infobar-dialog').open"), false);
+		return message;
+	}
+
+	async function dragToolbar(fromY, toY) {
+		const x = 17;
+		await cdp.Input.dispatchMouseEvent({ type: "mousePressed", x, y: fromY, button: "left", buttons: 1, clickCount: 1 }, sessionId);
+		for (let step = 1; step <= 4; step++) {
+			await cdp.Input.dispatchMouseEvent({ type: "mouseMoved", x, y: Math.round(fromY + (toY - fromY) * step / 4), button: "left", buttons: 1 }, sessionId);
+		}
+		await cdp.Input.dispatchMouseEvent({ type: "mouseReleased", x, y: toY, button: "left", buttons: 0, clickCount: 1 }, sessionId);
+	}
+	await evalInFrame("(() => { const link = document.createElement('a'); link.href = '#fragment-target'; link.className = 'fragment-link'; link.textContent = 'fragment link'; const target = document.createElement('p'); target.id = 'fragment-target'; target.textContent = 'fragment target'; const spacers = [0, 1].map(() => { const spacer = document.createElement('div'); spacer.style.height = '5000px'; return spacer; }); document.body.append(link, spacers[0], target, spacers[1]); })()");
+	await evalInFrame("document.querySelector('.fragment-link').click()");
+	await waitFor(() => evalInFrame("scrollY > 4000 && Math.abs(document.getElementById('fragment-target').getBoundingClientRect().top) < 100 || undefined"), "single-page: fragment link scrolls to its target");
+	await assertEquals("single-page: fragment link does not navigate", () => evalInFrame("location.hash"), "");
+	await evalInFrame("scrollTo(0, 0)");
+	await evalInPage("document.querySelector('.edit-page-button').dispatchEvent(new MouseEvent('mouseup'))");
+	await waitFor(() => evalInFrame("document.body.isContentEditable || undefined"), "single-page: edit mode enabled");
+	await evalInFrame("document.querySelector('.fragment-link').click()");
+	await new Promise(resolve => setTimeout(resolve, 500));
+	await assertEquals("single-page: fragment link does not scroll in edit mode", () => evalInFrame("scrollY"), 0);
+	await evalInPage("document.querySelector('.edit-page-button').dispatchEvent(new MouseEvent('mouseup'))");
+	await waitFor(() => evalInFrame("!document.body.isContentEditable || undefined"), "single-page: edit mode disabled");
 
 	const dedupBase64 = readFileSync(DEDUP_FIXTURE_PATH).toString("base64");
 	await openEditorArchive(dedupBase64, "multi-page-dedup.zip.html");
@@ -466,7 +559,33 @@ async function run() {
 	await assertEquals("plain drop on disk under the dropped filename", () => basename(savedPlainPath), "dropped-plain.html");
 	const savedPlainContent = readFileSync(savedPlainPath).toString();
 	await assertEquals("plain drop save is a plain page with the dropped content", async () => savedPlainContent.includes("Gamma") && !savedPlainContent.includes("data-sfz") && !savedPlainContent.includes("sfz-pages.json"), true);
+
+	// A page saved with "save the filename template data" carries its template, and the editor
+	// evaluates it again when the page is saved from it. {singlefile-name} and {singlefile-version}
+	// are not known by the library that evaluates it: the editor page reads them in the manifest and
+	// hands them to the frame with the save request, so a template naming the version must not come
+	// out with a hole (#1504).
+	const TEMPLATE_PAGE_OPTIONS = {
+		saveUrl: "https://example.com/", saveDate: 0, visitDate: 0, title: "Delta", info: {},
+		filenameTemplate: "saved by {singlefile-name} {singlefile-version}.html",
+		filenameReplacedCharacters: [], filenameReplacementCharacter: "_", filenameReplacementCharacters: [],
+		filenameMaxLengthUnit: "bytes", filenameMaxLength: 192, replaceEmojisInFilename: false
+	};
+	const TEMPLATE_PAGE_CONTENT = "<!DOCTYPE html><html><!--\n Page saved with SingleFile \n url: https://example.com/template\n saved date: Thu Aug 27 2026 00:00:00 GMT+0000\n--><head><meta charset=\"utf-8\"><title>Delta</title></head><body><h1>Delta</h1>" +
+		"<script type=\"application/json\" data-single-file-options>" + JSON.stringify(TEMPLATE_PAGE_OPTIONS) + "</script></body></html>";
+	await evalInFrame("(() => {" +
+		"const file = new File([" + JSON.stringify(TEMPLATE_PAGE_CONTENT) + "], \"dropped-template.html\", { type: \"text/html\" });" +
+		"document.ondrop({ dataTransfer: { files: [file] }, preventDefault: () => { } });" +
+		"})()");
+	await waitFor(() => evalInFrame("(() => { const heading = document.querySelector('h1'); return heading && heading.textContent == 'Delta' || undefined; })()"), "page with a filename template displayed");
+	await evalInPage(FILENAME_CAPTURE_SCRIPT);
+	clearDownloadDir();
+	await evalInPage("document.querySelector('.save-page-button').dispatchEvent(new MouseEvent('mouseup'))");
+	await waitForDownload("page with a filename template downloaded");
+	const extensionVersion = await evalInPage("chrome.runtime.getManifest().version");
+	await assertEquals("filename template: the editor names the extension and its version", () => evalInPage("window.__savedFilename"), "saved by SingleFile " + extensionVersion + ".html");
 	await assertEquals("plain drop save keeps the note added in the editor", async () => savedPlainContent.includes("single-file-note"), true);
+	await assertEquals("plain drop save embeds the notes runtime once", async () => savedPlainContent.split("<script data-template-shadow-root>").length, 2);
 
 	const digestBase64 = readFileSync(DIGEST_FIXTURE_PATH).toString("base64");
 	await openEditorArchive(digestBase64, "classic-digest.html", false);
@@ -506,6 +625,78 @@ async function run() {
 	await nestingReader.close();
 	await assertEquals("the saved archive keeps the edit made in the shadow root", () => savedNestingArchiveContent.includes("bold</b> edited"), true);
 	await assertEquals("and carries markers for both forms and nothing else", () => JSON.stringify(Array.from(savedNestingArchiveContent.matchAll(/data-sf-nesting-track-id-start \S+ (\S+?)-->/g), match => JSON.parse(decodeURIComponent(match[1])).attributes.find(([name]) => name == "id")[1])), JSON.stringify(["binner", "sinner"]));
+
+	// An archive protected by a password is opened while the profile has no password. The page asks
+	// for it when it is displayed, with a native prompt of the sandboxed frame. Headless Chrome
+	// draws that prompt in a real window on the screen of the developer, so the frame gets a
+	// prompt() of the test in its place, which counts its calls and answers with the password; the
+	// sandbox of the frame is then checked for the permission the native one needs. The frame sends
+	// the password it was given to the editor, which needs it to read the archive when the page is
+	// saved: the user is not asked a second time.
+	const ARCHIVE_PASSWORD = "secret";
+	const protectedZip = await import(ZIP_MODULE_URL);
+	const plainReader = new protectedZip.ZipReader(new protectedZip.Uint8ArrayReader(new Uint8Array(readFileSync(SINGLE_PAGE_FIXTURE_PATH))));
+	const protectedWriter = new protectedZip.ZipWriter(new protectedZip.Uint8ArrayWriter(), { password: ARCHIVE_PASSWORD });
+	let protectedEntries = 0;
+	for (const entry of await plainReader.getEntries()) {
+		if (!entry.directory) {
+			await protectedWriter.add(entry.filename, new protectedZip.Uint8ArrayReader(await entry.getData(new protectedZip.Uint8ArrayWriter())));
+			protectedEntries++;
+		}
+	}
+	await plainReader.close();
+	const protectedBase64 = Buffer.from(await protectedWriter.close()).toString("base64");
+	await assertEquals("protected archive: more than one encrypted entry", () => protectedEntries > 1, true);
+	// the frame is a target of its own, replaced each time an archive is opened: the new one is held
+	// at its creation, given the script, then released
+	const promptSource = "globalThis.promptCount = 0; globalThis.prompt = () => { globalThis.promptCount++; return " + JSON.stringify(ARCHIVE_PASSWORD) + "; };";
+	const onPromptTargetAttached = event => {
+		const targetSessionId = event.params.sessionId;
+		cdp.Page.addScriptToEvaluateOnNewDocument({ source: promptSource, runImmediately: true }, targetSessionId)
+			.catch(() => { })
+			.then(() => cdp.Runtime.runIfWaitingForDebugger(null, targetSessionId))
+			.catch(() => { });
+	};
+	cdp.Target.addEventListener("attachedToTarget", onPromptTargetAttached);
+	await cdp.Target.setAutoAttach({ autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, sessionId);
+	await openEditorArchive(protectedBase64, "protected.zip.html");
+	await waitFor(() => evalInFrame("document.querySelector('h1') && document.querySelector('h1').textContent == 'Alpha' || undefined"), "protected archive displayed");
+	cdp.Target.removeEventListener("attachedToTarget", onPromptTargetAttached);
+	await cdp.Target.setAutoAttach({ autoAttach: true, waitForDebuggerOnStart: false, flatten: true }, sessionId);
+	await assertEquals("protected archive: the page asked for the password once", () => evalInFrame("globalThis.promptCount"), 1);
+	await assertEquals("protected archive: the frame of the editor allows a native prompt", () => evalInPage("document.querySelector('iframe').sandbox.contains('allow-modals')"), true);
+	clearDownloadDir();
+	await evalInPage("document.querySelector('.save-page-button').dispatchEvent(new MouseEvent('mouseup'))");
+	const savedProtectedPath = await waitForDownload("protected archive saved with the password typed in the page");
+	await assertEquals("protected archive: the editor did not ask for the password again", () => evalInPage("document.querySelector('.password-dialog').open"), false);
+	await assertEquals("protected archive: the saved page has the content read with the password", () => getProtectedContent(savedProtectedPath), true);
+
+	// Without the password of the frame, the editor asks for it in its own dialog, where the field
+	// is masked, and it asks once although every entry is encrypted. The message below is the one
+	// the frame sends when another archive replaces the protected one: it makes the editor forget.
+	await evalInPage("window.postMessage(JSON.stringify({ method: \"onPassword\" }), \"*\")");
+	clearDownloadDir();
+	await evalInPage("document.querySelector('.save-page-button').dispatchEvent(new MouseEvent('mouseup'))");
+	await waitFor(() => evalInPage("document.querySelector('.password-dialog').open || undefined"), "the editor asks for the password in its dialog");
+	await assertEquals("password dialog: the field is masked", () => evalInPage("document.querySelector('.password-dialog-input').type"), "password");
+	await assertEquals("password dialog: it has its label", () => evalInPage("document.querySelector('.password-dialog-label').textContent.length > 0"), true);
+	await evalInPage("(() => {" +
+		"const input = document.querySelector('.password-dialog-input');" +
+		"input.value = " + JSON.stringify(ARCHIVE_PASSWORD) + ";" +
+		"input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));" +
+		"})()");
+	const savedWithDialogPath = await waitForDownload("protected archive saved with the password typed in the dialog");
+	await assertEquals("password dialog: Enter closes it", () => evalInPage("document.querySelector('.password-dialog').open"), false);
+	await assertEquals("password dialog: the field is emptied", () => evalInPage("document.querySelector('.password-dialog-input').value"), "");
+	await assertEquals("password dialog: the saved page has the content read with the password", () => getProtectedContent(savedWithDialogPath), true);
+
+	async function getProtectedContent(savedFilePath) {
+		const savedReader = new protectedZip.ZipReader(new protectedZip.Uint8ArrayReader(new Uint8Array(readFileSync(savedFilePath))));
+		const indexEntry = (await savedReader.getEntries()).find(entry => entry.filename == "index.html");
+		const content = await indexEntry.getData(new protectedZip.TextWriter(), { password: ARCHIVE_PASSWORD });
+		await savedReader.close();
+		return content.includes("Alpha");
+	}
 
 
 
@@ -571,6 +762,7 @@ async function run() {
 		};
 		const alphaContent = await getText(savedEntries, "pages/2/index.html");
 		await assertEquals("edited page contains the note", async () => alphaContent.includes("single-file-note") && alphaContent.includes("Alpha"), true);
+		await assertEquals("edited page embeds the notes runtime", async () => alphaContent.includes("<script data-template-shadow-root>") && alphaContent.includes("data-sf-nesting-track-id"), true);
 		const betaSaved = await getText(savedEntries, "pages/3/index.html");
 		const betaOriginal = await getText(originalEntries, "pages/3/index.html");
 		await assertEquals("untouched page preserved byte for byte", async () => betaSaved == betaOriginal, true);
