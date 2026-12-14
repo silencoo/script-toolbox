@@ -476,6 +476,9 @@ test("emits the documented Mihomo fake-IP DNS fields", async () => {
   assert.equal(profile.dns["fake-ip-range6"], "fdfe:dcba:9876::1/64");
   assert.equal(profile.dns["fake-ip"], undefined);
   assert.equal(profile.dns.listen, "127.0.0.1:1053");
+  assert.equal(profile.rules[0], "DOMAIN-SUFFIX,local,DIRECT");
+  assert.equal(profile.dns["nameserver-policy"]["+.local"], "system");
+  assert.ok(profile.dns["fake-ip-filter"].includes("+.local"));
   assert.ok(profile.dns["fake-ip-filter"].includes("+.lan"));
   assert.ok(!profile.dns["fake-ip-filter"].includes("*.lan"));
 
@@ -949,7 +952,7 @@ test("uses the self-hosted z-icon collection for every Quantumult X policy", asy
   const homarrPolicies = policyLines.filter((line) =>
     line.includes("/icon/homarr/108/"),
   );
-  assert.equal(homarrPolicies.length, 16);
+  assert.equal(homarrPolicies.length, 18);
   assert.match(
     policyLines.join("\n"),
     /static=X,.*\/icon\/selfhst\/108\/x\.png/,
@@ -964,7 +967,7 @@ test("uses the self-hosted z-icon collection for every Quantumult X policy", asy
   );
   assert.match(
     policyLines.join("\n"),
-    /static=APNs,.*\/icon\/apps-cn\/apple-v2\.png/,
+    /static=APNs,.*\/icon\/homarr\/108\/ntfy\.png/,
   );
   assert.match(
     policyLines.join("\n"),
@@ -972,7 +975,7 @@ test("uses the self-hosted z-icon collection for every Quantumult X policy", asy
   );
   assert.match(
     policyLines.join("\n"),
-    /static=GitHub,.*\/icon\/selfhst\/108\/git\.png/,
+    /static=GitHub,.*\/icon\/homarr\/108\/github\.png/,
   );
   assert.match(
     policyLines.join("\n"),
