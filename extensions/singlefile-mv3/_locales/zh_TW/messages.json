@@ -11,6 +11,10 @@
 		"message": "儲存所有分頁",
 		"description": "Command (Ctrl+Shift+U): 'Save all tabs'"
 	},
+	"commandSaveEntireTabs": {
+		"message": "儲存所選分頁 (整個網頁)",
+		"description": "Command (no default shortcut): 'Save the selected tabs (entire pages)'"
+	},
 	"commandCustomShortcut": {
 		"message": "自訂快速鍵",
 		"description": "Command label: 'Custom shortcut'"
@@ -95,6 +99,10 @@
 		"message": "儲存選取範圍",
 		"description": "Menu entry: 'Save selection'"
 	},
+	"menuEditAndSaveSelection": {
+		"message": "為選取範圍加上註解並儲存...",
+		"description": "Menu entry: 'Annotate and save the selection...'"
+	},
 	"menuSaveFrame": {
 		"message": "儲存頁框",
 		"description": "Menu entry: 'Save frame'"
@@ -114,6 +122,42 @@
 	"menuSaveAllTabs": {
 		"message": "儲存所有分頁",
 		"description": "Menu entry: 'Save all tabs'"
+	},
+	"menuSaveTabGroup": {
+		"message": "儲存分頁群組",
+		"description": "Menu entry: 'Save tab group'"
+	},
+	"menuSaveSelectedTabsInArchive": {
+		"message": "將所選分頁儲存到同一個封存檔",
+		"description": "Menu entry: 'Save selected tabs in one archive'"
+	},
+	"menuSaveUnpinnedTabsInArchive": {
+		"message": "將未固定的分頁儲存到同一個封存檔",
+		"description": "Menu entry: 'Save unpinned tabs in one archive'"
+	},
+	"menuSaveAllTabsInArchive": {
+		"message": "將所有分頁儲存到同一個封存檔",
+		"description": "Menu entry: 'Save all tabs in one archive'"
+	},
+	"menuSaveTabGroupInArchive": {
+		"message": "將分頁群組儲存到同一個封存檔",
+		"description": "Menu entry: 'Save tab group in one archive'"
+	},
+	"menuAddTabToArchive": {
+		"message": "將分頁加入建立中的封存檔",
+		"description": "Menu entry: 'Add the tab to the archive in progress'"
+	},
+	"menuAddSelectedTabsToArchive": {
+		"message": "將所選分頁加入建立中的封存檔",
+		"description": "Menu entry: 'Add the selected tabs to the archive in progress'"
+	},
+	"menuAddTabGroupToArchive": {
+		"message": "將分頁群組加入建立中的封存檔",
+		"description": "Menu entry: 'Add the tab group to the archive in progress'"
+	},
+	"menuViewArchive": {
+		"message": "查看建立中的封存檔...",
+		"description": "Menu entry: 'View the archive in progress...'"
 	},
 	"menuBatchSaveUrls": {
 		"message": "批次儲存網址...",
@@ -211,6 +255,14 @@
 		"message": "查看已儲存的網頁時顯示資訊列",
 		"description": "Options page label: 'display an infobar when viewing a saved page'"
 	},
+	"optionDisplayInfobarFileAccessFirefox": {
+		"message": "由於 SingleFile 未獲准存取本機檔案，因此無法顯示資訊列，也無法儲存從檔案系統開啟的網頁。如要解決此問題，請在 about:addons 的 SingleFile 頁面中，於「權限與資料」下啟用「存取你電腦上的本機檔案」。",
+		"description": "Options page warning displayed in Firefox when the extension cannot access local files: 'SingleFile cannot display the infobar or save pages opened from the filesystem because it is not allowed to access local files. To fix this, enable \"Access local files on your computer\" in \"Permissions and data\" on the SingleFile page in about:addons.'"
+	},
+	"optionDisplayInfobarFileAccessChromium": {
+		"message": "由於 SingleFile 未獲准存取檔案網址，因此無法顯示資訊列，也無法儲存從檔案系統開啟的網頁。如要解決此問題，請在瀏覽器擴充功能頁面的 SingleFile 頁面中啟用「允許存取檔案網址」。",
+		"description": "Options page warning displayed in Chromium-based browsers when the extension cannot access file URLs: 'SingleFile cannot display the infobar or save pages opened from the filesystem because it is not allowed to access file URLs. To fix this, enable \"Allow access to file URLs\" on the SingleFile page in the extensions page of the browser.'"
+	},
 	"optionInfobarTemplate": {
 		"message": "資訊列內容範本",
 		"description": "Options page label: 'template of the infobar content'"
@@ -246,6 +298,10 @@
 	"optionAutoClose": {
 		"message": "網頁儲存後自動關閉分頁",
 		"description": "Options page label: 'auto-close the tab after the page is saved'"
+	},
+	"optionButtonSaveSelection": {
+		"message": "點擊 SingleFile 按鈕時，若有選取範圍則儲存選取範圍",
+		"description": "Options page label: 'save the selection, if there is one, when clicking on the SingleFile button'"
 	},
 	"optionCustomShortcut": {
 		"message": "鍵盤快速鍵指令",
@@ -403,6 +459,34 @@
 		"message": "建立根目錄",
 		"description": "Options page label: 'create a root directory'"
 	},
+	"optionArchiveDedupPages": {
+		"message": "多頁封存檔中各網頁共用的檔案只儲存一次",
+		"description": "Options page label: 'store only once the files shared by the pages of a multi-page archive'"
+	},
+	"optionArchiveTableOfContents": {
+		"message": "為多頁封存檔加入目錄",
+		"description": "Options page label: 'add a table of contents to multi-page archives'"
+	},
+	"optionArchiveMarkUnarchivedLinks": {
+		"message": "標示連往多頁封存檔以外網頁的連結",
+		"description": "Options page label: 'mark the links to pages that are not in the multi-page archive'"
+	},
+	"optionArchivePageTransitions": {
+		"message": "多頁封存檔中的網頁轉場效果",
+		"description": "Options page label: 'page transitions in multi-page archives'"
+	},
+	"optionArchivePageTransitionsAuto": {
+		"message": "儲存的網頁要求時",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': a transition is displayed only when the saved page asks for one in its stylesheets"
+	},
+	"optionArchivePageTransitionsFade": {
+		"message": "淡入淡出",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': 'fade'"
+	},
+	"optionArchivePageTransitionsNone": {
+		"message": "無",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': 'none'"
+	},
 	"optionDisableCompression": {
 		"message": "停用壓縮",
 		"description": "Options page label: 'disable compression'"
@@ -463,6 +547,10 @@
 		"message": "儲存期間縮小網頁",
 		"description": "Options page label: 'zoom out the page during the capture'"
 	},
+	"optionLoadDeferredContentKeepEmulatedScreenSize": {
+		"message": "儲存期間保持模擬的螢幕尺寸",
+		"description": "Options page label: 'keep the emulated screen size during the capture'"
+	},
 	"optionLoadDeferredContentDispatchScrollEvent": {
 		"message": "模擬捲動",
 		"description": "Options page label: 'simulate scrolling'"
@@ -515,6 +603,10 @@
 		"message": "移除螢幕以外裝置適用的樣式表",
 		"description": "Options page label: 'remove stylesheets for alternative devices to screens'"
 	},
+	"optionApplyPrintStylesheets": {
+		"message": "套用列印樣式表（依列印時的樣子儲存網頁）",
+		"description": "Options page label: 'apply the print stylesheets (save the page as it would be printed)'"
+	},
 	"optionsNetworkSubTitle": {
 		"message": "網路",
 		"description": "Options sub-title: 'Network'"
@@ -555,6 +647,10 @@
 		"message": "圖片",
 		"description": "Options page label: 'images'"
 	},
+	"optionLinkBlockedImages": {
+		"message": "從原始網站載入已封鎖的圖片（儲存的網頁無法獨立顯示）",
+		"description": "Options page label: 'load the blocked images from the original site (the saved page is not self-contained)'"
+	},
 	"optionsDestinationSubTitle": {
 		"message": "儲存位置",
 		"description": "Options sub-title: 'Destination'"
@@ -570,6 +666,42 @@
 	"optionsAutoSettingsSubTitle": {
 		"message": "自動設定規則",
 		"description": "Options sub-title: the table of rules that pick a profile automatically from the URL of the page being saved"
+	},
+	"optionsGlobalSettingsSubTitle": {
+		"message": "所有設定檔共用的設定",
+		"description": "Options title displayed above the sections that do not depend on the selected profile"
+	},
+	"optionsAutoSaveTabsSubTitle": {
+		"message": "自動儲存的分頁",
+		"description": "Options sub-title: the tab groups and the containers whose tabs are auto-saved"
+	},
+	"optionAutoSaveTabsDescription": {
+		"message": "除了在自動儲存選單中選擇的分頁之外，所選群組與容器中的分頁也會自動儲存",
+		"description": "Options page: description displayed under the sub-title 'Auto-saved tabs'"
+	},
+	"optionAutoSaveTabGroups": {
+		"message": "分頁群組",
+		"description": "Options page label: title of the list of tab groups whose tabs are auto-saved"
+	},
+	"optionAutoSaveTabGroupsPermission": {
+		"message": "允許 SingleFile 讀取分頁群組",
+		"description": "Options page button: asks the browser for the permission to read the names of the tab groups"
+	},
+	"optionAutoSaveTabGroupsEmpty": {
+		"message": "沒有已開啟的已命名分頁群組",
+		"description": "Options page: text displayed in place of the list of tab groups when there is none"
+	},
+	"optionAutoSaveTabGroupNotOpen": {
+		"message": "（未開啟）",
+		"description": "Options page: suffix displayed after the name of a checked tab group that is not open in the browser"
+	},
+	"optionAutoSaveContainers": {
+		"message": "容器",
+		"description": "Options page label: title of the list of containers (Firefox) whose tabs are auto-saved"
+	},
+	"optionAutoSaveNoContainer": {
+		"message": "不屬於任何容器的分頁",
+		"description": "Options page option: auto-save the tabs that are not in a container (Firefox)"
 	},
 	"optionsDeleteDisplayedRulesConfirm": {
 		"message": "確認刪除所有顯示的規則",
@@ -993,6 +1125,14 @@
 		"message": "取消 (Esc)",
 		"description": "Button 'Cancel (Esc)' in the mask displayed while a page is being saved"
 	},
+	"promptFilename": {
+		"message": "另存新檔",
+		"description": "Text of the prompt asking to confirm the file name before a page is saved"
+	},
+	"promptFilenameConflict": {
+		"message": "檔案名稱衝突，請輸入新的檔案名稱",
+		"description": "Text of the prompt asking for a new file name when a file with the same name exists"
+	},
 	"topPanelError": {
 		"message": "SingleFile 錯誤：",
 		"description": "Label 'SingleFile error: ' in the top panel when displaying an error message"
@@ -1097,13 +1237,21 @@
 		"message": "設定網頁格式以提高可讀性",
 		"description": "Title of the button 'Format the page for better readability' in the editor"
 	},
+	"editorEditInfobar": {
+		"message": "編輯資訊列訊息",
+		"description": "Title of the button 'Edit the infobar message' in the editor, also the text of the prompt asking for the message"
+	},
+	"editorPasswordPrompt": {
+		"message": "請輸入密碼以檢視頁面",
+		"description": "Text of the prompt asking for the password of a protected page opened in the editor"
+	},
 	"editorCutInnerPage": {
-		"message": "啟用／停用內部元素移除功能",
-		"description": "Title of the button 'Enable/disable removing of internal elements' in the editor"
+		"message": "移除滑鼠下方的元素（紅色外框）",
+		"description": "Title of the button 'Remove the element under the mouse' in the editor"
 	},
 	"editorCutOuterPage": {
-		"message": "啟用／停用外部元素移除功能",
-		"description": "Title of the button 'Enable/disable removing of external elements' in the editor"
+		"message": "保留滑鼠下方的元素並移除其餘所有內容（綠色外框）",
+		"description": "Title of the button 'Keep the element under the mouse and remove everything else' in the editor"
 	},
 	"editorUndoCutPage": {
 		"message": "還原上次移除的元素",
@@ -1140,6 +1288,14 @@
 	"pendingsCancelAllButton": {
 		"message": "全部取消",
 		"description": "Pending saves button 'Cancel all'"
+	},
+	"pendingsPauseButton": {
+		"message": "暫停",
+		"description": "Pending saves button 'Pause'"
+	},
+	"pendingsResumeButton": {
+		"message": "繼續",
+		"description": "Pending saves button 'Resume'"
 	},
 	"pendingsURLTitle": {
 		"message": "網址",
@@ -1208,6 +1364,10 @@
 	"batchSaveUrlsSavePagesButton": {
 		"message": "儲存網頁",
 		"description": "label of the button 'Save pages'"
+	},
+	"batchSaveUrlsAddToArchiveButton": {
+		"message": "加入建立中的封存檔",
+		"description": "Button label in the 'batch save URLs' page: 'Add to the archive in progress'"
 	},
 	"batchSaveUrlsURLTitle": {
 		"message": "網址",
@@ -1319,7 +1479,7 @@
 	},
 	"menusUseForAllStatus": {
 		"message": "所有選單現在都使用這些項目。",
-		"description": "Menu editor status after using a layout for all menus"
+		"description": "Menu editor status after applying the entries of a menu to all the menus"
 	},
 	"menusContextPage": {
 		"message": "網頁",
@@ -1471,7 +1631,7 @@
 	},
 	"menusJsonLabel": {
 		"message": "JSON 格式的選單",
-		"description": "Menu editor section: 'Layout as JSON'"
+		"description": "Menu editor section: 'Menus as JSON'"
 	},
 	"menusJsonApplyButton": {
 		"message": "套用",
@@ -1528,5 +1688,49 @@
 	"menusContextHelp": {
 		"message": "這個項目不會在所選的情境（$1）中顯示。",
 		"description": "Menu editor note for an entry whose contexts exclude the context selected above the list"
+	},
+	"archiveTitle": {
+		"message": "建立中的封存檔",
+		"description": "Title of the 'Archive in progress' page, which lists the pages added to a multi-page archive before it is saved"
+	},
+	"archiveNoPages": {
+		"message": "沒有網頁",
+		"description": "Text displayed in the 'Archive in progress' page when no page has been added"
+	},
+	"archiveRemoveAllButton": {
+		"message": "全部移除",
+		"description": "Button label in the 'Archive in progress' page: 'Remove all'"
+	},
+	"archiveSaveButton": {
+		"message": "儲存封存檔",
+		"description": "Button label in the 'Archive in progress' page: 'Save the archive'"
+	},
+	"archiveFilenameLabel": {
+		"message": "檔案名稱",
+		"description": "Label of the file name field in the 'Archive in progress' page"
+	},
+	"archiveProfileLabel": {
+		"message": "設定檔",
+		"description": "Label of the profile dropdown in the 'Archive in progress' page"
+	},
+	"archiveMoveUpButton": {
+		"message": "上移",
+		"description": "Tooltip of the button moving a page up in the 'Archive in progress' page"
+	},
+	"archiveMoveDownButton": {
+		"message": "下移",
+		"description": "Tooltip of the button moving a page down in the 'Archive in progress' page"
+	},
+	"archiveRemoveButton": {
+		"message": "移除",
+		"description": "Tooltip of the button removing a page in the 'Archive in progress' page"
+	},
+	"archiveNotSaved": {
+		"message": "未儲存",
+		"description": "Status displayed in the 'Archive in progress' page for a page that could not be saved"
+	},
+	"archiveFailedPages": {
+		"message": "未儲存的網頁：$1",
+		"description": "Text displayed in the 'Archive in progress' page with the number of pages that could not be saved"
 	}
 }
