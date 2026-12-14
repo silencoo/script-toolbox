@@ -476,6 +476,9 @@ test("emits the documented Mihomo fake-IP DNS fields", async () => {
   assert.equal(profile.dns["fake-ip-range6"], "fdfe:dcba:9876::1/64");
   assert.equal(profile.dns["fake-ip"], undefined);
   assert.equal(profile.dns.listen, "127.0.0.1:1053");
+  assert.equal(profile.rules[0], "DOMAIN-SUFFIX,local,DIRECT");
+  assert.equal(profile.dns["nameserver-policy"]["+.local"], "system");
+  assert.ok(profile.dns["fake-ip-filter"].includes("+.local"));
   assert.ok(profile.dns["fake-ip-filter"].includes("+.lan"));
   assert.ok(!profile.dns["fake-ip-filter"].includes("*.lan"));
 

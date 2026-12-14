@@ -766,7 +766,9 @@ function buildRules({ quicEnabled: e, countries: o }) {
   const t = [...baseRules];
   const r = t.findIndex((e) => e.startsWith("RULE-SET,TikTok"));
   t.splice(r >= 0 ? r : t.length, 0, ...buildAppRules({ countries: o }));
-  return (e || t.unshift("AND,((DST-PORT,443),(NETWORK,UDP)),REJECT"), t);
+  if (!e) t.unshift("AND,((DST-PORT,443),(NETWORK,UDP)),REJECT");
+  t.unshift("DOMAIN-SUFFIX,local,DIRECT");
+  return t;
 }
 
 // 精简版国家列表。香港节点的服务解锁能力较弱，因此在通用国家组中垫底。
@@ -1507,6 +1509,7 @@ function main(e) {
   // DNS 配置
   const nameserverPolicy = Object.assign(
     {
+      "+.local": "system",
       "geosite:private": "system",
       "geosite:cn": DIRECT_DNS_SERVERS,
       "geosite:gfw": PROXY_DNS_SERVERS,
@@ -1522,6 +1525,7 @@ function main(e) {
     "fake-ip-range6": "fdfe:dcba:9876::1/64",
     "fake-ip-filter": [
       "+.lan",
+      "+.local",
       "+.srv.nintendo.net",
       "+.stun.playstation.net",
       "xbox.*.microsoft.com",
