@@ -952,7 +952,7 @@ test("uses the self-hosted z-icon collection for every Quantumult X policy", asy
   const homarrPolicies = policyLines.filter((line) =>
     line.includes("/icon/homarr/108/"),
   );
-  assert.equal(homarrPolicies.length, 16);
+  assert.equal(homarrPolicies.length, 18);
   assert.match(
     policyLines.join("\n"),
     /static=X,.*\/icon\/selfhst\/108\/x\.png/,
@@ -967,7 +967,7 @@ test("uses the self-hosted z-icon collection for every Quantumult X policy", asy
   );
   assert.match(
     policyLines.join("\n"),
-    /static=APNs,.*\/icon\/apps-cn\/apple-v2\.png/,
+    /static=APNs,.*\/icon\/homarr\/108\/ntfy\.png/,
   );
   assert.match(
     policyLines.join("\n"),
@@ -975,7 +975,7 @@ test("uses the self-hosted z-icon collection for every Quantumult X policy", asy
   );
   assert.match(
     policyLines.join("\n"),
-    /static=GitHub,.*\/icon\/selfhst\/108\/git\.png/,
+    /static=GitHub,.*\/icon\/homarr\/108\/github\.png/,
   );
   assert.match(
     policyLines.join("\n"),
