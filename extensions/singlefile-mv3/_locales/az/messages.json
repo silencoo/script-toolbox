@@ -11,6 +11,10 @@
 		"message": "Bütün tabları yaddaşa qeyd et",
 		"description": "Command (Ctrl+Shift+U): 'Save all tabs'"
 	},
+	"commandSaveEntireTabs": {
+		"message": "Seçilmiş tabları yaddaşa qeyd et (bütöv səhifələr)",
+		"description": "Command (no default shortcut): 'Save the selected tabs (entire pages)'"
+	},
 	"commandCustomShortcut": {
 		"message": "Xüsusi qısa yol",
 		"description": "Command label: 'Custom shortcut'"
@@ -95,6 +99,10 @@
 		"message": "Seçimi yaddaşa qeyd et",
 		"description": "Menu entry: 'Save selection'"
 	},
+	"menuEditAndSaveSelection": {
+		"message": "Seçimi redaktə et və yaddaşa qeyd et...",
+		"description": "Menu entry: 'Annotate and save the selection...'"
+	},
 	"menuSaveFrame": {
 		"message": "Frame-i yaddaşa qeyd et",
 		"description": "Menu entry: 'Save frame'"
@@ -114,6 +122,42 @@
 	"menuSaveAllTabs": {
 		"message": "Bütün tabları yaddaşa qeyd et",
 		"description": "Menu entry: 'Save all tabs'"
+	},
+	"menuSaveTabGroup": {
+		"message": "Tab qrupunu yaddaşa qeyd et",
+		"description": "Menu entry: 'Save tab group'"
+	},
+	"menuSaveSelectedTabsInArchive": {
+		"message": "Seçilmiş tabları bir arxivdə yaddaşa qeyd et",
+		"description": "Menu entry: 'Save selected tabs in one archive'"
+	},
+	"menuSaveUnpinnedTabsInArchive": {
+		"message": "Sabit olmayan tabları bir arxivdə yaddaşa qeyd et",
+		"description": "Menu entry: 'Save unpinned tabs in one archive'"
+	},
+	"menuSaveAllTabsInArchive": {
+		"message": "Bütün tabları bir arxivdə yaddaşa qeyd et",
+		"description": "Menu entry: 'Save all tabs in one archive'"
+	},
+	"menuSaveTabGroupInArchive": {
+		"message": "Tab qrupunu bir arxivdə yaddaşa qeyd et",
+		"description": "Menu entry: 'Save tab group in one archive'"
+	},
+	"menuAddTabToArchive": {
+		"message": "Tabı hazırlanan arxivə əlavə et",
+		"description": "Menu entry: 'Add the tab to the archive in progress'"
+	},
+	"menuAddSelectedTabsToArchive": {
+		"message": "Seçilmiş tabları hazırlanan arxivə əlavə et",
+		"description": "Menu entry: 'Add the selected tabs to the archive in progress'"
+	},
+	"menuAddTabGroupToArchive": {
+		"message": "Tab qrupunu hazırlanan arxivə əlavə et",
+		"description": "Menu entry: 'Add the tab group to the archive in progress'"
+	},
+	"menuViewArchive": {
+		"message": "Hazırlanan arxivi göstər...",
+		"description": "Menu entry: 'View the archive in progress...'"
 	},
 	"menuBatchSaveUrls": {
 		"message": "URL-ləri toplu yaddaşa qeyd et...",
@@ -211,6 +255,14 @@
 		"message": "yaddaşa qeyd edilmiş səhifəni baxarkən infobar göstərin",
 		"description": "Options page label: 'display an infobar when viewing a saved page'"
 	},
+	"optionDisplayInfobarFileAccessFirefox": {
+		"message": "SingleFile-a yerli fayllara giriş icazəsi verilmədiyi üçün o, infobarı göstərə və fayl sistemindən açılmış səhifələri yaddaşa qeyd edə bilmir. Bunu düzəltmək üçün about:addons-dakı SingleFile səhifəsində \"İcazələr və məlumatlar\" bölməsindəki \"Kompüterinizdəki yerli fayllara giriş\" seçimini aktivləşdirin.",
+		"description": "Options page warning displayed in Firefox when the extension cannot access local files: 'SingleFile cannot display the infobar or save pages opened from the filesystem because it is not allowed to access local files. To fix this, enable \"Access local files on your computer\" in \"Permissions and data\" on the SingleFile page in about:addons.'"
+	},
+	"optionDisplayInfobarFileAccessChromium": {
+		"message": "SingleFile-a fayl URL-lərinə giriş icazəsi verilmədiyi üçün o, infobarı göstərə və fayl sistemindən açılmış səhifələri yaddaşa qeyd edə bilmir. Bunu düzəltmək üçün brauzerin genişləndirmələr səhifəsindəki SingleFile səhifəsində \"Fayl URL-lərinə girişə icazə ver\" seçimini aktivləşdirin.",
+		"description": "Options page warning displayed in Chromium-based browsers when the extension cannot access file URLs: 'SingleFile cannot display the infobar or save pages opened from the filesystem because it is not allowed to access file URLs. To fix this, enable \"Allow access to file URLs\" on the SingleFile page in the extensions page of the browser.'"
+	},
 	"optionInfobarTemplate": {
 		"message": "infobar məzmununun şablonu",
 		"description": "Options page label: 'template of the infobar content'"
@@ -246,6 +298,10 @@
 	"optionAutoClose": {
 		"message": "səhifə yaddaşa qeyd edildikdən sonra tabı avtomatik olaraq bağlayın",
 		"description": "Options page label: 'auto-close the tab after the page is saved'"
+	},
+	"optionButtonSaveSelection": {
+		"message": "SingleFile düyməsinə kliklədikdə, seçim varsa, seçimi yaddaşa qeyd edin",
+		"description": "Options page label: 'save the selection, if there is one, when clicking on the SingleFile button'"
 	},
 	"optionCustomShortcut": {
 		"message": "klaviatura qısa yolu əmri",
@@ -403,6 +459,34 @@
 		"message": "kök qovluğu yarat",
 		"description": "Options page label: 'create a root directory'"
 	},
+	"optionArchiveDedupPages": {
+		"message": "çoxsəhifəli arxivin səhifələri üçün ortaq olan faylları yalnız bir dəfə saxlayın",
+		"description": "Options page label: 'store only once the files shared by the pages of a multi-page archive'"
+	},
+	"optionArchiveTableOfContents": {
+		"message": "çoxsəhifəli arxivlərə mündəricat əlavə edin",
+		"description": "Options page label: 'add a table of contents to multi-page archives'"
+	},
+	"optionArchiveMarkUnarchivedLinks": {
+		"message": "çoxsəhifəli arxivdə olmayan səhifələrə aparan linkləri işarələyin",
+		"description": "Options page label: 'mark the links to pages that are not in the multi-page archive'"
+	},
+	"optionArchivePageTransitions": {
+		"message": "çoxsəhifəli arxivlərdə səhifələr arasında keçidlər",
+		"description": "Options page label: 'page transitions in multi-page archives'"
+	},
+	"optionArchivePageTransitionsAuto": {
+		"message": "yaddaşa qeyd edilmiş səhifələr tələb etdikdə",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': a transition is displayed only when the saved page asks for one in its stylesheets"
+	},
+	"optionArchivePageTransitionsFade": {
+		"message": "yumşaq keçid",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': 'fade'"
+	},
+	"optionArchivePageTransitionsNone": {
+		"message": "yoxdur",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': 'none'"
+	},
 	"optionDisableCompression": {
 		"message": "sıxışdırmanı deaktiv edin",
 		"description": "Options page label: 'disable compression'"
@@ -463,6 +547,10 @@
 		"message": "saxlama zamanı səhifəni kiçildin",
 		"description": "Options page label: 'zoom out the page during the capture'"
 	},
+	"optionLoadDeferredContentKeepEmulatedScreenSize": {
+		"message": "saxlama zamanı emulyasiya edilmiş ekran ölçüsünü saxlayın",
+		"description": "Options page label: 'keep the emulated screen size during the capture'"
+	},
 	"optionLoadDeferredContentDispatchScrollEvent": {
 		"message": "sürüşdürməni simulyasiya edin",
 		"description": "Options page label: 'simulate scrolling'"
@@ -515,6 +603,10 @@
 		"message": "alternativ cihazlar üçün stil-ləri çıxarın",
 		"description": "Options page label: 'remove stylesheets for alternative devices to screens'"
 	},
+	"optionApplyPrintStylesheets": {
+		"message": "çap stil-lərini tətbiq edin (səhifəni çap ediləcəyi kimi yaddaşa qeyd edin)",
+		"description": "Options page label: 'apply the print stylesheets (save the page as it would be printed)'"
+	},
 	"optionsNetworkSubTitle": {
 		"message": "Şəbəkə",
 		"description": "Options sub-title: 'Network'"
@@ -555,6 +647,10 @@
 		"message": "şəkillər",
 		"description": "Options page label: 'images'"
 	},
+	"optionLinkBlockedImages": {
+		"message": "bloklanmış şəkilləri orijinal saytdan yükləyin (yaddaşa qeyd edilmiş səhifə avtonom olmur)",
+		"description": "Options page label: 'load the blocked images from the original site (the saved page is not self-contained)'"
+	},
 	"optionsDestinationSubTitle": {
 		"message": "Təyinat",
 		"description": "Options sub-title: 'Destination'"
@@ -570,6 +666,42 @@
 	"optionsAutoSettingsSubTitle": {
 		"message": "Avtomatik ayarlar qaydaları",
 		"description": "Options sub-title: the table of rules that pick a profile automatically from the URL of the page being saved"
+	},
+	"optionsGlobalSettingsSubTitle": {
+		"message": "Bütün profillər üçün ortaq ayarlar",
+		"description": "Options title displayed above the sections that do not depend on the selected profile"
+	},
+	"optionsAutoSaveTabsSubTitle": {
+		"message": "Avtomatik yaddaşa qeyd edilən tablar",
+		"description": "Options sub-title: the tab groups and the containers whose tabs are auto-saved"
+	},
+	"optionAutoSaveTabsDescription": {
+		"message": "seçilmiş qrupların və konteynerlərin tabları, avtomatik yaddaşa qeyd menyusunda seçilmiş tablara əlavə olaraq, avtomatik yaddaşa qeyd edilir",
+		"description": "Options page: description displayed under the sub-title 'Auto-saved tabs'"
+	},
+	"optionAutoSaveTabGroups": {
+		"message": "tab qrupları",
+		"description": "Options page label: title of the list of tab groups whose tabs are auto-saved"
+	},
+	"optionAutoSaveTabGroupsPermission": {
+		"message": "SingleFile-a tab qruplarını oxumağa icazə ver",
+		"description": "Options page button: asks the browser for the permission to read the names of the tab groups"
+	},
+	"optionAutoSaveTabGroupsEmpty": {
+		"message": "Adlandırılmış açıq tab qrupu yoxdur",
+		"description": "Options page: text displayed in place of the list of tab groups when there is none"
+	},
+	"optionAutoSaveTabGroupNotOpen": {
+		"message": "(açıq deyil)",
+		"description": "Options page: suffix displayed after the name of a checked tab group that is not open in the browser"
+	},
+	"optionAutoSaveContainers": {
+		"message": "konteynerlər",
+		"description": "Options page label: title of the list of containers (Firefox) whose tabs are auto-saved"
+	},
+	"optionAutoSaveNoContainer": {
+		"message": "konteynersiz tablar",
+		"description": "Options page option: auto-save the tabs that are not in a container (Firefox)"
 	},
 	"optionsDeleteDisplayedRulesConfirm": {
 		"message": "Göstərilən bütün qaydaların silinməsini təsdiqləyin",
@@ -993,6 +1125,14 @@
 		"message": "İmtina (Esc)",
 		"description": "Button 'Cancel (Esc)' in the mask displayed while a page is being saved"
 	},
+	"promptFilename": {
+		"message": "Fərqli qeyd et",
+		"description": "Text of the prompt asking to confirm the file name before a page is saved"
+	},
+	"promptFilenameConflict": {
+		"message": "Fayl adı çatışması, yeni fayl adı daxil edin",
+		"description": "Text of the prompt asking for a new file name when a file with the same name exists"
+	},
 	"topPanelError": {
 		"message": "SingleFile xətası: ",
 		"description": "Label 'SingleFile error: ' in the top panel when displaying an error message"
@@ -1097,13 +1237,21 @@
 		"message": "Səhifəni daha yaxşı oxunacaq şəkildə formatlayın",
 		"description": "Title of the button 'Format the page for better readability' in the editor"
 	},
+	"editorEditInfobar": {
+		"message": "Infobar mesajını redaktə et",
+		"description": "Title of the button 'Edit the infobar message' in the editor, also the text of the prompt asking for the message"
+	},
+	"editorPasswordPrompt": {
+		"message": "Səhifəyə baxmaq üçün şifrəni daxil edin",
+		"description": "Text of the prompt asking for the password of a protected page opened in the editor"
+	},
 	"editorCutInnerPage": {
-		"message": "İç elementlərin çıxarılmasını aktivləşdirin/deaktivləşdirin",
-		"description": "Title of the button 'Enable/disable removing of internal elements' in the editor"
+		"message": "Siçanın altındakı elementi silin (qırmızı çərçivə)",
+		"description": "Title of the button 'Remove the element under the mouse' in the editor"
 	},
 	"editorCutOuterPage": {
-		"message": "Xarici elementlərin çıxarılmasını aktivləşdirin/deaktivləşdirin",
-		"description": "Title of the button 'Enable/disable removing of external elements' in the editor"
+		"message": "Siçanın altındakı elementi saxlayın və qalan hər şeyi silin (yaşıl çərçivə)",
+		"description": "Title of the button 'Keep the element under the mouse and remove everything else' in the editor"
 	},
 	"editorUndoCutPage": {
 		"message": "Son silinmiş elementi geri qaytarın",
@@ -1140,6 +1288,14 @@
 	"pendingsCancelAllButton": {
 		"message": "Bütününü ləğv edin",
 		"description": "Pending saves button 'Cancel all'"
+	},
+	"pendingsPauseButton": {
+		"message": "Fasilə ver",
+		"description": "Pending saves button 'Pause'"
+	},
+	"pendingsResumeButton": {
+		"message": "Davam et",
+		"description": "Pending saves button 'Resume'"
 	},
 	"pendingsURLTitle": {
 		"message": "URL",
@@ -1208,6 +1364,10 @@
 	"batchSaveUrlsSavePagesButton": {
 		"message": "Səhifələri yaddaşa qeyd edin",
 		"description": "label of the button 'Save pages'"
+	},
+	"batchSaveUrlsAddToArchiveButton": {
+		"message": "Hazırlanan arxivə əlavə edin",
+		"description": "Button label in the 'batch save URLs' page: 'Add to the archive in progress'"
 	},
 	"batchSaveUrlsURLTitle": {
 		"message": "URL",
@@ -1319,7 +1479,7 @@
 	},
 	"menusUseForAllStatus": {
 		"message": "Bütün menyular artıq bu elementlərdən istifadə edir.",
-		"description": "Menu editor status after using a layout for all menus"
+		"description": "Menu editor status after applying the entries of a menu to all the menus"
 	},
 	"menusContextPage": {
 		"message": "Səhifə",
@@ -1471,7 +1631,7 @@
 	},
 	"menusJsonLabel": {
 		"message": "JSON formatında menyular",
-		"description": "Menu editor section: 'Layout as JSON'"
+		"description": "Menu editor section: 'Menus as JSON'"
 	},
 	"menusJsonApplyButton": {
 		"message": "Tətbiq et",
@@ -1528,5 +1688,49 @@
 	"menusContextHelp": {
 		"message": "Bu element seçilmiş kontekstdə ($1) göstərilmir.",
 		"description": "Menu editor note for an entry whose contexts exclude the context selected above the list"
+	},
+	"archiveTitle": {
+		"message": "Hazırlanan arxiv",
+		"description": "Title of the 'Archive in progress' page, which lists the pages added to a multi-page archive before it is saved"
+	},
+	"archiveNoPages": {
+		"message": "Səhifə yoxdur",
+		"description": "Text displayed in the 'Archive in progress' page when no page has been added"
+	},
+	"archiveRemoveAllButton": {
+		"message": "Bütününü silin",
+		"description": "Button label in the 'Archive in progress' page: 'Remove all'"
+	},
+	"archiveSaveButton": {
+		"message": "Arxivi yaddaşa qeyd edin",
+		"description": "Button label in the 'Archive in progress' page: 'Save the archive'"
+	},
+	"archiveFilenameLabel": {
+		"message": "Fayl adı",
+		"description": "Label of the file name field in the 'Archive in progress' page"
+	},
+	"archiveProfileLabel": {
+		"message": "Profil",
+		"description": "Label of the profile dropdown in the 'Archive in progress' page"
+	},
+	"archiveMoveUpButton": {
+		"message": "Yuxarı köçürün",
+		"description": "Tooltip of the button moving a page up in the 'Archive in progress' page"
+	},
+	"archiveMoveDownButton": {
+		"message": "Aşağı köçürün",
+		"description": "Tooltip of the button moving a page down in the 'Archive in progress' page"
+	},
+	"archiveRemoveButton": {
+		"message": "Silin",
+		"description": "Tooltip of the button removing a page in the 'Archive in progress' page"
+	},
+	"archiveNotSaved": {
+		"message": "yaddaşa qeyd edilməyib",
+		"description": "Status displayed in the 'Archive in progress' page for a page that could not be saved"
+	},
+	"archiveFailedPages": {
+		"message": "Yaddaşa qeyd edilməyən səhifələr: $1",
+		"description": "Text displayed in the 'Archive in progress' page with the number of pages that could not be saved"
 	}
 }
