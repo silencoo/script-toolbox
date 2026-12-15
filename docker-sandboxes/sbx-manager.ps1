@@ -2,12 +2,8 @@
 # Install, configure, inspect, and launch Docker Sandboxes (sbx) on Windows.
 # Compatible with Windows PowerShell 5.1 and PowerShell 7+.
 
-[CmdletBinding(PositionalBinding = $false)]
-param(
-  [Parameter(ValueFromRemainingArguments = $true)]
-  [string[]] $Arguments
-)
-
+# Keep native CLI flags intact. Advanced parameter binding consumes -d as
+# PowerShell's -Debug switch before the run helper can handle it.
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 if (Get-Variable -Name PSNativeCommandUseErrorActionPreference `
@@ -17,8 +13,8 @@ if (Get-Variable -Name PSNativeCommandUseErrorActionPreference `
 
 $script:ScriptName = Split-Path -Leaf $PSCommandPath
 $script:ScriptDir = Split-Path -Parent $PSCommandPath
-$script:ScriptVersion = '1.3.0'
-$script:CatalogDate = '2026-08-04'
+$script:ScriptVersion = '1.5.0'
+$script:CatalogDate = '2026-12-16'
 $script:AssumeYes = $false
 $script:SkipLogin = $false
 $script:RestartRequired = $false
@@ -149,6 +145,9 @@ $($script:ColorBold)Main commands$($script:ColorReset)
   login                      Sign in to Docker using sbx OAuth.
   info                       Show host, daemon, policy, sandbox, and cache info.
   doctor                     Run Windows checks plus 'sbx diagnose'.
+  tui                        Open Docker's interactive sandbox dashboard.
+  mcp|skills [args...]       Forward to the native sbx command.
+  --cloud [args...]          Forward to sbx --cloud without local setup.
   templates [--remote]       Print supported templates and launch commands.
                              --remote also queries every published Hub tag.
 
@@ -168,8 +167,8 @@ $($script:ColorBold)Daemon commands$($script:ColorReset)
 $($script:ColorBold)Run helper$($script:ColorReset)
   run <agent> [workspace] [options] [-- agent arguments]
 
-  Agents: claude, codex, copilot, cursor, docker-agent, droid,
-          gemini, kiro, opencode, shell
+  Agents: agy (Google Antigravity), claude, codex, copilot, cursor,
+          docker-agent, droid, devin, kiro, opencode, shell
 
   Options:
     --name NAME              Set a persistent sandbox name.
@@ -177,7 +176,11 @@ $($script:ColorBold)Run helper$($script:ColorReset)
     --no-docker              Use the lighter template without nested dockerd.
     --minimal                Use Claude's minimal template (Claude only).
     -t, --template IMAGE     Use an explicit template image.
-    -d, --detached           Create/start without attaching.
+    -d, --detach             Start without attaching (--detached also accepted).
+    --cpus COUNT             Set CPU count at creation (0 for auto).
+    -m, --memory SIZE        Set memory at creation, e.g. 4g.
+    --skills MODE            Set shared skills mode at creation.
+    --static-mcp NAMES       Set fixed MCP servers at creation.
     --root-size SIZE         Set sandbox root filesystem size, e.g. 40g.
     --docker-size SIZE       Set internal Docker volume size, e.g. 10g.
     --no-shell-kit           Do not install or refresh the default zsh shell kit.
@@ -748,7 +751,7 @@ function Protect-ConfigFile {
 }
 
 function Test-IsAuthenticated {
-  $result = Invoke-SbxCapture @('diagnose', '--output', 'json')
+  $result = Invoke-SbxCapture @('diagnose', '--format', 'json')
   if ($result.ExitCode -ne 0) {
     return $false
   }
@@ -906,6 +909,7 @@ function Set-NetworkMode {
       Restart-Daemon | Out-Null
     }
     Write-Line (Get-PolicyCheck 'github.com').Text
+    Write-Line (Get-PolicyCheck 'api.minimaxi.com').Text
     Write-Line (Get-PolicyCheck 'api.minimax.io').Text
   }
 
@@ -970,6 +974,7 @@ function Show-NetworkStatus {
     'https://github.com',
     'https://registry-1.docker.io',
     'https://auth.docker.io',
+    'https://api.minimaxi.com',
     'https://api.minimax.io'
   )) {
     Invoke-SbxBestEffort @('policy', 'check', 'network', $target)
@@ -1082,9 +1087,10 @@ function Get-BaseVariant {
     cursor = 'cursor-agent'
     'docker-agent' = 'docker-agent'
     droid = 'droid'
-    gemini = 'gemini'
+    devin = 'devin'
     kiro = 'kiro'
     opencode = 'opencode'
+    agy = 'shell'
     shell = 'shell'
   }
   if (-not $variants.ContainsKey($Agent)) {
@@ -1119,7 +1125,7 @@ function Show-TemplateCatalog {
     @('cursor', 'cursor-agent', 'cursor-agent-docker'),
     @('docker-agent', 'docker-agent', 'docker-agent-docker'),
     @('droid', 'droid', 'droid-docker'),
-    @('gemini', 'gemini', 'gemini-docker'),
+    @('devin', 'devin', 'devin-docker'),
     @('kiro', 'kiro', 'kiro-docker'),
     @('opencode', 'opencode', 'opencode-docker'),
     @('shell', 'shell', 'shell-docker')
@@ -1143,6 +1149,9 @@ function Show-TemplateCatalog {
     "  sbx run --template $($script:TemplateRepo):claude-code-minimal-docker " +
     'claude C:\src\project'
   )
+
+  Write-Section 'Bundled sandbox kits'
+  Write-Line '  Google Antigravity CLI    .\sbx-manager.ps1 run agy C:\src\project'
 
   Write-Section 'Common launch patterns'
   Write-Line @"
@@ -1328,6 +1337,7 @@ function Show-Info {
     'github.com',
     'auth.docker.io',
     'registry-1.docker.io',
+    'api.minimaxi.com',
     'api.minimax.io'
   )) {
     Invoke-SbxBestEffort @('policy', 'check', 'network', $target)
@@ -1615,6 +1625,7 @@ function Invoke-RunCommand {
   $noDocker = $false
   $minimal = $false
   $detached = $false
+  $creationOptions = [Collections.Generic.List[string]]::new()
   $template = ''
   $rootSize = ''
   $dockerSize = ''
@@ -1645,7 +1656,16 @@ function Invoke-RunCommand {
         $template = $CommandArguments[$index]
         $index++
       }
-      { $_ -in @('-d', '--detached') } { $detached = $true }
+      { $_ -in @('-d', '--detach', '--detached') } { $detached = $true }
+      { $_ -in @('--cpus', '-m', '--memory', '--skills', '--static-mcp') } {
+        if ($index -ge $CommandArguments.Count -or
+            -not $CommandArguments[$index] -or $CommandArguments[$index].StartsWith('-')) {
+          Stop-Manager "$argument requires a value"
+        }
+        $creationOptions.Add($argument)
+        $creationOptions.Add($CommandArguments[$index])
+        $index++
+      }
       '--root-size' {
         if ($index -ge $CommandArguments.Count) {
           Stop-Manager '--root-size requires a value such as 40g'
@@ -1714,7 +1734,7 @@ function Invoke-RunCommand {
       "Reattaching to existing sandbox '$name'; its original agent and " +
       'workspace are preserved.'
     )
-    if ($clone -or $noDocker -or $minimal -or $detached -or $template -or
+    if ($clone -or $noDocker -or $minimal -or $creationOptions.Count -gt 0 -or $template -or
         $rootSize -or $dockerSize -or $shellKitExplicitlyDisabled) {
       Write-WarnLine "Ignoring creation-only options while reattaching to '$name'."
     }
@@ -1723,6 +1743,9 @@ function Invoke-RunCommand {
     }
     $sbxArguments.Add('--name')
     $sbxArguments.Add($name)
+    if ($detached) {
+      $sbxArguments.Add('--detach')
+    }
   } else {
     if (-not $workspace) {
       $workspace = (Get-Location).ProviderPath
@@ -1777,8 +1800,9 @@ function Invoke-RunCommand {
       $sbxArguments.Add('--clone')
     }
     if ($detached) {
-      $sbxArguments.Add('--detached')
+      $sbxArguments.Add('--detach')
     }
+    $sbxArguments.AddRange($creationOptions)
     if ($template) {
       $sbxArguments.Add('--template')
       $sbxArguments.Add($template)
@@ -1788,7 +1812,15 @@ function Invoke-RunCommand {
       $sbxArguments.Add('--kit')
       $sbxArguments.Add($shellKitPath)
     }
-    $sbxArguments.Add($agent)
+    if ($agent -eq 'agy') {
+      $agyKit = Join-Path $script:ScriptDir 'kits\agy'
+      if (-not (Test-Path -LiteralPath (Join-Path $agyKit 'spec.yaml') -PathType Leaf)) {
+        Stop-Manager "Missing Antigravity kit at $agyKit"
+      }
+      $sbxArguments.Add($agyKit)
+    } else {
+      $sbxArguments.Add($agent)
+    }
     $sbxArguments.Add($workspace)
   }
 
@@ -1925,6 +1957,10 @@ function Invoke-Main {
     'install' { Install-Sbx }
     'setup' { Invoke-Setup $commandArguments }
     'login' { Login-Sbx }
+    { $_ -in @('tui', 'mcp', 'skills', '--cloud') } {
+      Load-DaemonEnvironment
+      Invoke-Sbx $remaining
+    }
     'info' { Show-Info }
     { $_ -in @('doctor', 'diagnose') } { Invoke-Doctor }
     { $_ -in @('templates', 'template') } {
@@ -1944,7 +1980,7 @@ function Invoke-Main {
 }
 
 try {
-  Invoke-Main $Arguments
+  Invoke-Main $args
   $managerExitCode = 0
 } catch {
   [Console]::Error.WriteLine(

@@ -121,6 +121,7 @@ switch ($command) {
       }
     }
   }
+  { $_ -in @('tui', 'mcp', 'skills', '--cloud') } { exit 0 }
   'diagnose' {
     if (Test-Path -LiteralPath $env:SBX_TEST_AUTH_STATE) {
       $authMessage = 'authenticated'
@@ -194,7 +195,7 @@ switch ($command) {
         -not (Test-Path -LiteralPath $env:SBX_TEST_KIT_ADD_TRANSIENT_STATE)) {
       New-Item -ItemType File `
         -Path $env:SBX_TEST_KIT_ADD_TRANSIENT_STATE -Force | Out-Null
-      Write-Output 'commands.install[0] (set -eu; hidden-test-command)'
+      Write-Output 'setup.install[0] (set -eu; hidden-test-command)'
       Write-Error -ErrorAction Continue (
         'curl: (35) TLS connect error: unexpected eof while reading'
       )

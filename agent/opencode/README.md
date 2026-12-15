@@ -4,13 +4,13 @@ Installs OpenCode and configures a mainstream or custom provider:
 
 | Provider | Default model | Other menu choices |
 |---|---|---|
-| Anthropic | `claude-sonnet-4-6` | Opus 4.8, Fable 5 |
-| OpenAI | `gpt-5.6` | Terra, Luna |
-| Google Gemini | `gemini-3.6-flash` | 3.1 Pro Preview, 3.5 Flash-Lite |
-| DeepSeek | `deepseek-v4-pro` | V4 Flash |
-| OpenRouter | `openai/gpt-5.6` | Claude Sonnet 4.6, Auto |
-| MiniMax China/global | `MiniMax-M3` | M2.7, M2.7 highspeed, M2.5 |
-| Custom | user supplied | Chat Completions, Responses, or Anthropic |
+| Anthropic | `claude-opus-5-5` | `claude-sonnet-5-5`, `claude-fable-5-2`, `claude-haiku-5-5` |
+| OpenAI | `gpt-6.3-astra` | `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` |
+| Google Gemini | `gemini-4-neon` | `gemini-4-carbon`, `gemini-4-hydrogen` |
+| DeepSeek | `deepseek-flash` | `deepseek-v4-pro` |
+| OpenRouter | `openai/gpt-6.3-astra` | `anthropic/claude-sonnet-5.5`, `openrouter/auto` |
+| MiniMax China/global | `DeepSeek-Flash` | `MiniMax-M4`, `MiniMax-M3.1-Flash`, `MiniMax-M3`, `MiniMax-M4-Highspeed` |
+| Custom | user supplied | Chat Completions, Responses, Anthropic, or Google |
 
 The current global configuration path is
 `~/.config/opencode/opencode.json`. If the previous script created
@@ -41,7 +41,7 @@ script.
 agentctl provider list --target opencode
 agentctl provider plan deepseek --target opencode
 agentctl provider use deepseek --target opencode \
-  --model deepseek-v4-pro --secret-file /secure/deepseek-api-key --yes
+  --model deepseek-flash --secret-file /secure/deepseek-api-key --yes
 
 agentctl provider create work-gateway \
   --protocol openai_chat --base-url https://gateway.example.com/v1 \

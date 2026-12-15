@@ -82,7 +82,7 @@ ${C_BOLD}Important:${C_RESET}
 
 ${C_BOLD}Examples:${C_RESET}
   ${SETUP_COMMAND}
-  OPENAI_API_KEY=sk-... ${SETUP_COMMAND} --provider openai --model gpt-5.6
+  OPENAI_API_KEY=sk-... ${SETUP_COMMAND} --provider openai --model gpt-6.3-astra
   OPENROUTER_API_KEY=sk-or-... ${SETUP_COMMAND} --provider openrouter
   ${SETUP_COMMAND} --provider custom --base-url https://gateway.example.com/v1 \\
     --model my-model --key-env MY_API_KEY
@@ -91,8 +91,8 @@ EOF
 
 list_providers() {
   cat <<'EOF'
-openai      gpt-5.6 (default), gpt-5.6-terra, gpt-5.6-luna
-openrouter  openai/gpt-5.6 (default), openrouter/auto, custom OpenRouter model ID
+openai      gpt-6.3-astra (default), gpt-6.2-sol, gpt-6.1-terra, gpt-6-luna
+openrouter  openai/gpt-6.3-astra (default), openrouter/auto, custom OpenRouter model ID
 custom      any OpenAI Responses-compatible base URL and model ID
 
 Not listed: providers exposing only /chat/completions. Current Codex accepts
@@ -238,7 +238,7 @@ case "$PROVIDER" in
     MODELS_URL="https://api.openai.com/v1/models"
     KEY_ENV="OPENAI_API_KEY"
     KEY_DOC_URL="https://platform.openai.com/api-keys"
-    DEFAULT_MODEL="gpt-5.6"
+    DEFAULT_MODEL="gpt-6.3-astra"
     MODEL_CHOICES="openai"
     ;;
   openrouter)
@@ -247,7 +247,7 @@ case "$PROVIDER" in
     MODELS_URL="https://openrouter.ai/api/v1/models"
     KEY_ENV="OPENROUTER_API_KEY"
     KEY_DOC_URL="https://openrouter.ai/settings/keys"
-    DEFAULT_MODEL="openai/gpt-5.6"
+    DEFAULT_MODEL="openai/gpt-6.3-astra"
     MODEL_CHOICES="openrouter"
     ;;
   custom)
@@ -277,14 +277,15 @@ if [ -z "$MODEL" ]; then
     case "$MODEL_CHOICES" in
       openai)
         choose_menu "Choose a model:" 1 \
-          "gpt-5.6|GPT-5.6 (flagship alias)" \
-          "gpt-5.6-terra|GPT-5.6 Terra (balanced)" \
-          "gpt-5.6-luna|GPT-5.6 Luna (efficient)" \
+          "gpt-6.3-astra|GPT-6.3 Astra" \
+          "gpt-6.2-sol|GPT-6.2 Sol" \
+          "gpt-6.1-terra|GPT-6.1 Terra" \
+          "gpt-6-luna|GPT-6 Luna" \
           "__custom__|Enter another OpenAI model ID"
         ;;
       openrouter)
         choose_menu "Choose a model:" 1 \
-          "openai/gpt-5.6|OpenAI GPT-5.6 through OpenRouter" \
+          "openai/gpt-6.3-astra|OpenAI GPT-6.3 Astra" \
           "openrouter/auto|OpenRouter Auto" \
           "__custom__|Enter another OpenRouter model ID"
         ;;

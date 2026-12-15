@@ -264,6 +264,16 @@ function mergedProviderEntry(name, group) {
   };
 }
 
+// Include the saved choice in the cycle even when it is a custom or legacy ID.
+// An empty override leaves the saved model and its context settings untouched.
+export function nextProviderModel(entry, override = "") {
+  if (!entry?.enabled || !entry.compatible || entry.source === "cloud") return "";
+  const choices = [...new Set([entry.requestedModel, ...entry.modelsAvailable])];
+  const current = choices.indexOf(override || entry.requestedModel);
+  const next = choices[(current + 1) % choices.length];
+  return next === entry.requestedModel ? "" : next;
+}
+
 export function providerEntries(localEntries, remoteEntries, { includeIncompatible = false } = {}) {
   const groups = new Map();
   const add = (value, fallbackSource) => {

@@ -247,6 +247,28 @@ test("Codex enables its native remote compactor only for declared official OpenA
   assert.equal(azure.compaction.mode, "remote_native");
 });
 
+test("Gemini via provider use writes the OpenCode Google adapter and model", async () => {
+  const root = await mkdtemp(join(tmpdir(), "provider-gemini-"));
+  const home = join(root, "home");
+  try {
+    await mkdir(home);
+    const path = await fakeAgentBins(root);
+    const key = join(root, "test.key");
+    await writeFile(key, "TEST-GEMINI-KEY\n", { mode: 0o600 });
+    await chmod(key, 0o600);
+    run(root, ["use", "google-gemini", "--target", "opencode",
+      "--secret-file", key, "--skip-validate", "--yes"], { home, path });
+    const config = JSON.parse(await readFile(join(home, ".config", "opencode", "opencode.json"), "utf8"));
+    assert.equal(config.model, "script-toolbox-custom/gemini-4-neon");
+    const provider = config.provider["script-toolbox-custom"];
+    assert.equal(provider.npm, "@ai-sdk/google");
+    assert.equal(provider.options.baseURL, "https://generativelanguage.googleapis.com/v1beta");
+    assert.match(provider.options.apiKey, /^\{file:/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("one portable profile applies native configs to Claude, Codex, OpenCode, and Pi", async () => {
   const root = await mkdtemp(join(tmpdir(), "provider-render-apply-"));
   const home = join(root, "home");

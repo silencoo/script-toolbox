@@ -215,6 +215,72 @@ try {
     )
   }
 
+  foreach ($verb in @('tui', 'skills', 'mcp', '--cloud')) {
+    $native = Initialize-Case "native-$verb"
+    Set-CaseEnvironment $native
+    if ((Invoke-ManagerCase $native @($verb, '--help')) -ne 0) {
+      Stop-Test "native command failed for $verb"
+    }
+    Assert-LogContains (Join-Path $native 'log') "$verb --help"
+  }
+
+  $agyKit = Join-Path $rootDir 'kits\agy'
+  $agy = Initialize-Case 'agy'
+  Set-CaseEnvironment $agy
+  if ((Invoke-ManagerCase $agy @(
+        'run', 'agy', $agy, '--name', 'agy-demo', '--', '--mode', 'plan'
+      )) -ne 0) {
+    Stop-Test 'Antigravity launch failed'
+  }
+  Assert-LogContains (Join-Path $agy 'log') (
+    "run --name agy-demo --kit $shellKit $agyKit " +
+    (Resolve-Path -LiteralPath $agy).ProviderPath + ' -- --mode plan'
+  )
+  $agyPlain = Initialize-Case 'agy-plain'
+  Set-CaseEnvironment $agyPlain
+  if ((Invoke-ManagerCase $agyPlain @(
+        'run', 'agy', $agyPlain, '--name', 'agy-demo', '--no-shell-kit'
+      )) -ne 0) {
+    Stop-Test 'Antigravity launch without Zsh failed'
+  }
+  Assert-LogContains (Join-Path $agyPlain 'log') (
+    "run --name agy-demo $agyKit " + (Resolve-Path -LiteralPath $agyPlain).ProviderPath
+  )
+  $agyExisting = Initialize-Case 'agy-existing'
+  Set-CaseEnvironment $agyExisting
+  $env:SBX_TEST_SANDBOX_NAMES = 'agy-demo'
+  if ((Invoke-ManagerCase $agyExisting @(
+        'run', 'agy', '--name', 'agy-demo', '--no-shell-kit', '--', '--continue'
+      )) -ne 0) {
+    Stop-Test 'Antigravity reattach failed'
+  }
+  Assert-LogContains (Join-Path $agyExisting 'log') 'run --name agy-demo -- --continue'
+
+  foreach ($flag in @('-d', '--detached', '--detach')) {
+    $devin = Initialize-Case "launch-$flag"
+    Set-CaseEnvironment $devin
+    if ((Invoke-ManagerCase $devin @(
+          'run', 'devin', $devin, '--name', 'dev-test', '--no-shell-kit',
+          $flag, '--cpus', '2', '-m', '4g', '--skills', 'readonly', '--static-mcp', 'none'
+        )) -ne 0) {
+      Stop-Test "detached launch failed for $flag"
+    }
+    Assert-LogContains (Join-Path $devin 'log') (
+      'run --name dev-test --detach --cpus 2 -m 4g --skills readonly --static-mcp none devin ' +
+      (Resolve-Path -LiteralPath $devin).ProviderPath
+    )
+  }
+
+  $existing = Initialize-Case 'detached-existing'
+  Set-CaseEnvironment $existing
+  $env:SBX_TEST_SANDBOX_NAMES = 'dev-test'
+  if ((Invoke-ManagerCase $existing @(
+        'run', 'devin', '--name', 'dev-test', '--detach', '--no-shell-kit', '--memory', '4g'
+      )) -ne 0) {
+    Stop-Test 'detached reattach failed'
+  }
+  Assert-LogContains (Join-Path $existing 'log') 'run --name dev-test --detach'
+
   # Fresh setup initializes policy before diagnose/login.
   $fresh = Initialize-Case 'fresh'
   Set-CaseEnvironment $fresh
@@ -226,7 +292,7 @@ try {
   if ($freshLines[0] -ne 'policy init allow-all') {
     Stop-Test 'fresh setup did not initialize policy first'
   }
-  Assert-LogContains $freshLog 'diagnose --output json'
+  Assert-LogContains $freshLog 'diagnose --format json'
   Assert-LogContains $freshLog 'login'
   Assert-LogExcludes $freshLog 'policy inspect local-policy'
   if ((Get-Content -LiteralPath (Join-Path $fresh 'policy-state') -Raw).Trim() `

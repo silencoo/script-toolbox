@@ -30,29 +30,69 @@ function profile({
   });
 }
 
-const MINIMAX_MODELS = Object.freeze([
-  "MiniMax-M3",
-  "MiniMax-M2.7",
-  "MiniMax-M2.7-highspeed",
-  "MiniMax-M2.5"
+const ANTHROPIC_MODELS = Object.freeze([
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
+  "claude-fable-5-2",
+  "claude-haiku-5-5"
 ]);
 
+const OPENAI_MODELS = Object.freeze([
+  "gpt-6.3-astra",
+  "gpt-6.2-sol",
+  "gpt-6.1-terra",
+  "gpt-6-luna"
+]);
+
+const GOOGLE_MODELS = Object.freeze([
+  "gemini-4-neon",
+  "gemini-4-carbon",
+  "gemini-4-hydrogen"
+]);
+
+const DEEPSEEK_MODELS = Object.freeze([
+  "deepseek-flash",
+  "deepseek-v4-pro"
+]);
+
+const MINIMAX_MODELS = Object.freeze([
+  "DeepSeek-Flash",
+  "MiniMax-M4",
+  "MiniMax-M3.1-Flash",
+  "MiniMax-M3",
+  "MiniMax-M4-Highspeed"
+]);
+
+const DEEPSEEK_CONTEXT = Object.freeze({
+  window_tokens: 1_000_000,
+  auto_compact_tokens: null
+});
+
 const DEEPSEEK_MODEL_CONTEXTS = Object.freeze({
-  "deepseek-v4-pro": Object.freeze({
-    window_tokens: 1_000_000,
-    auto_compact_tokens: null
-  }),
-  "deepseek-v4-flash": Object.freeze({
-    window_tokens: 1_000_000,
-    auto_compact_tokens: null
-  })
+  "deepseek-flash": DEEPSEEK_CONTEXT,
+  "deepseek-v4-pro": DEEPSEEK_CONTEXT,
+  // Existing profiles may still use the legacy Flash alias.
+  "deepseek-v4-flash": DEEPSEEK_CONTEXT
+});
+
+const MINIMAX_M4_CONTEXT = Object.freeze({
+  window_tokens: 512_000,
+  auto_compact_tokens: 448_000
+});
+
+const MINIMAX_LONG_CONTEXT = Object.freeze({
+  window_tokens: 1_000_000,
+  auto_compact_tokens: 500_000
 });
 
 const MINIMAX_MODEL_CONTEXTS = Object.freeze({
-  "MiniMax-M3": Object.freeze({
-    window_tokens: 1_000_000,
-    auto_compact_tokens: 500_000
-  }),
+  // Leave 64K between Claude Code's compaction window and the M4 client cap.
+  "MiniMax-M4": MINIMAX_M4_CONTEXT,
+  "MiniMax-M4-Highspeed": MINIMAX_M4_CONTEXT,
+  "MiniMax-M3.1-Flash": MINIMAX_LONG_CONTEXT,
+  "MiniMax-M3": MINIMAX_LONG_CONTEXT,
+  "DeepSeek-Flash": MINIMAX_LONG_CONTEXT,
+  // Keep context limits for saved profiles using legacy IDs.
   "MiniMax-M2.7": Object.freeze({
     window_tokens: 204_800,
     auto_compact_tokens: null
@@ -71,8 +111,6 @@ const MINIMAX_MODEL_CONTEXTS = Object.freeze({
 // restores, but omit endpoints we do not normally use from the default catalog
 // shown by `provider list` and the TUI. Remove a name here to show it again.
 const HIDDEN_BUILTIN_PROVIDERS = new Set([
-  "anthropic-api",
-  "openai-api",
   "openrouter",
   "minimax-global"
 ]);
@@ -88,7 +126,7 @@ const CATALOG = Object.freeze([
       protocol: "anthropic_messages",
       endpoint: "https://api.anthropic.com",
       auth: { mode: "x-api-key", secret: "anthropic_api_key" },
-      model: "claude-sonnet-4-6",
+      model: ANTHROPIC_MODELS[0],
       compaction: { upstream: "anthropic_messages_beta", policy: "auto" },
       targets: {
         codex: { enabled: false },
@@ -96,9 +134,9 @@ const CATALOG = Object.freeze([
       }
     }),
     models: {
-      claude: ["claude-sonnet-4-6", "claude-opus-4-8", "claude-fable-5"],
-      opencode: ["claude-sonnet-4-6", "claude-opus-4-8", "claude-fable-5"],
-      pi: ["claude-sonnet-4-6", "claude-opus-4-8", "claude-fable-5"]
+      claude: ANTHROPIC_MODELS,
+      opencode: ANTHROPIC_MODELS,
+      pi: ANTHROPIC_MODELS
     },
     nativeAuth: { opencode: "anthropic" },
     validation: {
@@ -117,14 +155,14 @@ const CATALOG = Object.freeze([
       protocol: "openai_responses",
       endpoint: "https://api.openai.com/v1",
       auth: { mode: "bearer", secret: "openai_api_key" },
-      model: "gpt-5.6",
+      model: OPENAI_MODELS[0],
       compaction: { upstream: "responses_v2", policy: "auto" },
       targets: { claude: { enabled: false } }
     }),
     models: {
-      codex: ["gpt-5.6", "gpt-5.6-terra", "gpt-5.6-luna"],
-      opencode: ["gpt-5.6", "gpt-5.6-terra", "gpt-5.6-luna"],
-      pi: ["gpt-5.6", "gpt-5.6-terra", "gpt-5.6-luna"]
+      codex: OPENAI_MODELS,
+      opencode: OPENAI_MODELS,
+      pi: OPENAI_MODELS
     },
     nativeAuth: { opencode: "openai" },
     validation: {
@@ -143,15 +181,15 @@ const CATALOG = Object.freeze([
       protocol: "google_generative",
       endpoint: "https://generativelanguage.googleapis.com/v1beta",
       auth: { mode: "x-goog-api-key", secret: "gemini_api_key" },
-      model: "gemini-3.6-flash",
+      model: GOOGLE_MODELS[0],
       targets: {
         claude: { enabled: false },
         codex: { enabled: false }
       }
     }),
     models: {
-      opencode: ["gemini-3.6-flash", "gemini-3.1-pro-preview", "gemini-3.5-flash-lite"],
-      pi: ["gemini-3.6-flash", "gemini-3.1-pro-preview", "gemini-3.5-flash-lite"]
+      opencode: GOOGLE_MODELS,
+      pi: GOOGLE_MODELS
     },
     nativeAuth: { opencode: "google" },
     validation: {
@@ -169,20 +207,20 @@ const CATALOG = Object.freeze([
       protocol: "openai_chat",
       endpoint: "https://api.deepseek.com",
       auth: { mode: "bearer", secret: "deepseek_api_key" },
-      model: "deepseek-v4-pro",
+      model: DEEPSEEK_MODELS[0],
       targets: {
         claude: {
           protocol: "anthropic_messages",
           endpoint: "https://api.deepseek.com/anthropic",
-          context: structuredClone(DEEPSEEK_MODEL_CONTEXTS["deepseek-v4-pro"])
+          context: structuredClone(DEEPSEEK_MODEL_CONTEXTS[DEEPSEEK_MODELS[0]])
         },
         codex: { enabled: false }
       }
     }),
     models: {
-      claude: ["deepseek-v4-pro", "deepseek-v4-flash"],
-      opencode: ["deepseek-v4-pro", "deepseek-v4-flash"],
-      pi: ["deepseek-v4-pro", "deepseek-v4-flash"]
+      claude: DEEPSEEK_MODELS,
+      opencode: DEEPSEEK_MODELS,
+      pi: DEEPSEEK_MODELS
     },
     modelContexts: {
       claude: DEEPSEEK_MODEL_CONTEXTS
@@ -204,7 +242,7 @@ const CATALOG = Object.freeze([
       protocol: "openai_chat",
       endpoint: "https://openrouter.ai/api/v1",
       auth: { mode: "bearer", secret: "openrouter_api_key" },
-      model: "openai/gpt-5.6",
+      model: "openai/gpt-6.3-astra",
       targets: {
         claude: {
           protocol: "anthropic_messages",
@@ -215,10 +253,13 @@ const CATALOG = Object.freeze([
       }
     }),
     models: {
-      claude: ["~anthropic/claude-sonnet-latest", "~anthropic/claude-opus-latest", "openrouter/auto"],
-      codex: ["openai/gpt-5.6", "openrouter/auto"],
-      opencode: ["openai/gpt-5.6", "anthropic/claude-sonnet-4.6", "openrouter/auto"],
-      pi: ["openai/gpt-5.6", "anthropic/claude-sonnet-4.6", "openrouter/auto"]
+      claude: [
+        "~anthropic/claude-sonnet-latest", "~anthropic/claude-opus-latest",
+        "~anthropic/claude-fable-latest", "~anthropic/claude-haiku-latest", "openrouter/auto"
+      ],
+      codex: ["openai/gpt-6.3-astra", "openrouter/auto"],
+      opencode: ["openai/gpt-6.3-astra", "anthropic/claude-sonnet-5.5", "openrouter/auto"],
+      pi: ["openai/gpt-6.3-astra", "anthropic/claude-sonnet-5.5", "openrouter/auto"]
     },
     nativeAuth: { opencode: "openrouter" },
     validation: {
@@ -241,10 +282,10 @@ const CATALOG = Object.freeze([
       protocol: "anthropic_messages",
       endpoint: `${root}/anthropic`,
       auth: { mode: "bearer", secret: "minimax_api_key" },
-      model: "MiniMax-M3",
+      model: MINIMAX_MODELS[0],
       targets: {
         claude: {
-          context: structuredClone(MINIMAX_MODEL_CONTEXTS["MiniMax-M3"])
+          context: structuredClone(MINIMAX_MODEL_CONTEXTS[MINIMAX_MODELS[0]])
         },
         codex: { enabled: false },
         opencode: {

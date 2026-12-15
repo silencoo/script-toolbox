@@ -5,8 +5,8 @@ providers:
 
 | Provider | Default model | Other menu choices |
 |---|---|---|
-| OpenAI | `gpt-5.6` | `gpt-5.6-terra`, `gpt-5.6-luna` |
-| OpenRouter | `openai/gpt-5.6` | `openrouter/auto`, custom model ID |
+| OpenAI | `gpt-6.3-astra` | `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` |
+| OpenRouter | `openai/gpt-6.3-astra` | `openrouter/auto` |
 | Custom | user supplied | any Responses-compatible model |
 
 Current Codex supports only `wire_api = "responses"` for custom providers.
@@ -65,7 +65,7 @@ agentctl provider use openai-api --target codex \
 agentctl provider list --target codex
 agentctl provider plan openrouter --target codex
 agentctl provider use openrouter --target codex \
-  --model openai/gpt-5.6 --secret-file /secure/openrouter-api-key --yes
+  --model openai/gpt-6.3-astra --secret-file /secure/openrouter-api-key --yes
 
 agentctl provider create work-gateway \
   --protocol openai_responses --base-url https://gateway.example.com/v1 \

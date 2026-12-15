@@ -5,10 +5,10 @@ Anthropic-Messages-compatible provider. Presets:
 
 | Provider | Default model | Other menu choices |
 |---|---|---|
-| Anthropic | `claude-sonnet-4-6` | `claude-opus-4-8`, `claude-fable-5` |
-| DeepSeek | `deepseek-v4-pro` | `deepseek-v4-flash` |
-| OpenRouter | `~anthropic/claude-sonnet-latest` | Opus latest, `openrouter/auto` |
-| MiniMax China/global | `MiniMax-M3` | M2.7, M2.7 highspeed, M2.5 |
+| Anthropic | `claude-opus-5-5` | `claude-sonnet-5-5`, `claude-fable-5-2`, `claude-haiku-5-5` |
+| DeepSeek | `deepseek-flash` | `deepseek-v4-pro` |
+| OpenRouter | `~anthropic/claude-sonnet-latest` | `~anthropic/claude-opus-latest`, `~anthropic/claude-fable-latest`, `~anthropic/claude-haiku-latest`, `openrouter/auto` |
+| MiniMax China/global | `DeepSeek-Flash` | `MiniMax-M4`, `MiniMax-M3.1-Flash`, `MiniMax-M3`, `MiniMax-M4-Highspeed` |
 | Custom | user supplied | any model ID |
 
 The script writes `~/.claude/settings.json`, uses `ANTHROPIC_API_KEY` for
@@ -117,7 +117,7 @@ Both Promptctl ownership models remain independent of `uninstall.sh`.
 agentctl provider list --target claude
 agentctl provider plan deepseek --target claude
 agentctl provider use deepseek --target claude \
-  --model deepseek-v4-pro --secret-file /secure/deepseek-api-key --yes
+  --model deepseek-flash --secret-file /secure/deepseek-api-key --yes
 agentctl provider use openrouter --target claude \
   --secret-file /secure/openrouter-api-key --yes
 
@@ -131,14 +131,19 @@ agentctl provider use work-gateway --target claude \
 
 ## Model context and auto-compact
 
-Provider schema 2 stores the verified model maximum separately from the
-client-side compact trigger. The MiniMax M3 built-ins resolve to 1,000,000
-tokens with auto-compact at 500,000:
+MiniMax M4 and M4 Highspeed (pay-as-you-go only) use a 512,000-token
+Claude Code limit and a
+448,000-token [auto-compact window](https://code.claude.com/docs/en/model-config#context-window-and-auto-compaction).
+Claude Code may compact earlier to reserve space for output. M3.1 Flash, M3,
+and MiniMax-hosted DeepSeek Flash retain their 1,000,000 and 500,000 settings.
+
+To apply the new limits to an existing M4 profile, use the command below.
+For the global endpoint, substitute `minimax-global` for `minimax-cn`.
 
 ```bash
-agentctl provider use minimax-cn --target claude \
-  --context-window-tokens 1000000 \
-  --auto-compact-tokens 500000 --yes
+agentctl provider use minimax-cn --target claude --model MiniMax-M4 \
+  --context-window-tokens 512000 \
+  --auto-compact-tokens 448000 --yes
 ```
 
 The Claude renderer writes `CLAUDE_CODE_MAX_CONTEXT_TOKENS` and

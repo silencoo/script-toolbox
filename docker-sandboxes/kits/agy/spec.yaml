@@ -1,0 +1,93 @@
+schemaVersion: "2"
+kind: sandbox
+name: agy
+displayName: Google Antigravity CLI
+description: Run Antigravity with interactive sign-in and the CLI's standard permissions.
+sourceURL: https://antigravity.google/docs/getting-started/
+
+sandbox:
+  image: docker.io/sbx/shell-docker-image:latest
+  entrypoint: ["/usr/local/bin/agy"]
+
+environment:
+  variables:
+    # Select the remote terminal OAuth flow instead of a localhost browser callback.
+    SSH_CONNECTION: "127.0.0.1 1 127.0.0.1 22"
+
+volumes:
+  - path: /home/agent/.gemini
+
+permissions:
+  network:
+    allow:
+      - antigravity-cli-auto-updater-974169037036.us-central1.run.app:443
+      - storage.googleapis.com:443
+      - antigravity.google:443
+      - accounts.google.com:443
+      - oauth2.googleapis.com:443
+      - www.googleapis.com:443
+      - cloudcode-pa.googleapis.com:443
+      - daily-cloudcode-pa.googleapis.com:443
+      - businessaicode.googleapis.com:443
+      - aicode.googleapis.com:443
+      - cloudaicompanion.googleapis.com:443
+      - generativelanguage.googleapis.com:443
+
+credentials:
+  - service: antigravity
+    description: Google account for Antigravity CLI
+    oauth:
+      tokenEndpoint:
+        host: oauth2.googleapis.com
+        path: /token
+      resourceHosts:
+        - www.googleapis.com
+        - cloudcode-pa.googleapis.com
+        - daily-cloudcode-pa.googleapis.com
+        - businessaicode.googleapis.com
+        - aicode.googleapis.com
+        - cloudaicompanion.googleapis.com
+        - generativelanguage.googleapis.com
+      sentinels:
+        accessToken: proxy-managed-antigravity-access
+        refreshToken: proxy-managed-antigravity-refresh
+      credentialFile:
+        path: ~/.gemini/antigravity-cli/antigravity-oauth-token
+        structure:
+          auth_method: consumer
+          token:
+            access_token: "{{.AccessToken}}"
+            refresh_token: "{{.RefreshToken}}"
+            token_type: Bearer
+            expiry: "9999-12-31T23:59:59Z"
+
+setup:
+  install:
+    - description: Install the latest verified Google Antigravity CLI for this Linux architecture
+      command: |
+        set -eu
+        case "$(uname -m)" in
+          x86_64|amd64) platform=linux_amd64 ;;
+          aarch64|arm64) platform=linux_arm64 ;;
+          *) echo "Antigravity requires Linux amd64 or arm64" >&2; exit 1 ;;
+        esac
+        stage="$(mktemp -d)"
+        trap 'rm -rf -- "$stage"' EXIT
+        updater=https://antigravity-cli-auto-updater-974169037036.us-central1.run.app
+        manifest="$stage/release.json"
+        curl -fsS --retry 3 --connect-timeout 20 "$updater/manifests/$platform.json" -o "$manifest"
+        # Only accept a single release from Google's Antigravity bucket.
+        jq -es 'length == 1 and (.[0] |
+          (.version | test("\\A[0-9]+[.][0-9]+[.][0-9]+\\z")) and
+          (.url | startswith("https://storage.googleapis.com/antigravity-public/antigravity-cli/") and
+            test("\\Ahttps://[a-zA-Z0-9_./-]+[.]tar[.]gz\\z") and (contains("/../") | not)) and
+          (.sha512 | test("\\A[0-9a-fA-F]{128}\\z"))
+        )' "$manifest" >/dev/null || { echo "Invalid Antigravity release manifest" >&2; exit 1; }
+        version="$(jq -r .version "$manifest")"
+        url="$(jq -r .url "$manifest")"
+        checksum="$(jq -r .sha512 "$manifest")"
+        echo "Installing Antigravity $version ($platform)"
+        curl -fsS --retry 3 --connect-timeout 20 "$url" -o "$stage/agy.tar.gz"
+        printf '%s  %s\n' "$checksum" "$stage/agy.tar.gz" | sha512sum -c -
+        tar -xzf "$stage/agy.tar.gz" -C "$stage" antigravity
+        install -m 0755 "$stage/antigravity" /usr/local/bin/agy

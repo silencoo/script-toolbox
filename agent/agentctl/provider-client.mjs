@@ -775,7 +775,8 @@ async function list(options) {
       endpoint: plan.endpoint,
       requested_model: plan.requested_model,
       outbound_model: plan.outbound_model,
-      models_available: catalog ? builtinModels(profile.name, target) : [],
+      models_available: catalog || validationUrlForPlan(plan, profile)
+        ? builtinModels(profile.name, target) : [],
       enabled: plan.enabled,
       compatible: plan.compatible,
       ready: plan.ready,

@@ -76,7 +76,7 @@ run independently:
 
 ```bash
 ./agent/agentctl/agentctl provider use openai-api --target codex \
-  --model gpt-5.6 --secret-file /secure/openai-api-key --yes
+  --model gpt-6.3-astra --secret-file /secure/openai-api-key --yes
 ./agent/codex/mcp.sh --provider context7
 ./agent/promptctl/promptctl install codex --yes
 ```

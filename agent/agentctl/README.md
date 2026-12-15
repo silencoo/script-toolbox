@@ -64,7 +64,7 @@ after `i` and refreshes the installed status when finished.
 # The same catalog resolves independently for each client.
 ./agent/agentctl/agentctl provider list --target codex
 ./agent/agentctl/agentctl provider use openai-api --target codex \
-  --model gpt-5.6 --secret-file /secure/openai-api-key --yes
+  --model gpt-6.3-astra --secret-file /secure/openai-api-key --yes
 
 # Inspect installed CLIs and provider state without secrets.
 ./agent/agentctl/agentctl status all
@@ -175,6 +175,22 @@ setting on uninstall. It never prints the saved command.
 
 ## Unified Provider catalog
 
+The TUI shows providers compatible with your selected client. Press `t` to
+change clients, `m` to cycle through models, `p` to preview, and `a` to review
+and confirm a change. Saved profiles retain their selected model.
+
+| Provider | New profile default | Other models |
+| --- | --- | --- |
+| [OpenAI API](https://developers.openai.com/api/docs/models) | `gpt-6.3-astra` | GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
+| [Anthropic API](https://platform.claude.com/docs/en/about-claude/models/overview) | `claude-opus-5-5` | Sonnet 5.5, Fable 5.2, Haiku 5.5 |
+| [Google Gemini](https://ai.google.dev/gemini-api/docs/models) | `gemini-4-neon` | Gemini 4 Carbon and Hydrogen |
+| [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) | `deepseek-flash` | DeepSeek V4 Pro |
+| [MiniMax China](https://platform.minimaxi.com/docs/api-reference/text-anthropic-api) | `DeepSeek-Flash` | M4, M3.1 Flash, M3, M4 Highspeed (pay-as-you-go only) |
+
+OpenAI and Anthropic use separate API keys. Model availability depends on
+the provider account. OpenRouter and MiniMax Global remain selectable by
+name with `agentctl provider use`.
+
 The public catalog always includes built-ins and merges materialized local
 profiles with encrypted Workspace profiles in the TUI. The Provider Store
 captures portable intent rather than a snapshot of one machine's generated
@@ -236,11 +252,21 @@ agentctl provider platform work-gateway windows codex \
 agentctl provider resolve work-gateway \
   --target codex --platform windows --json
 
-# Persist a verified Claude model window and an independent compact trigger.
-agentctl provider use minimax-cn --target claude \
-  --context-window-tokens 1000000 \
-  --auto-compact-tokens 500000 --yes
+# Apply the M4 client limits to an existing Claude Code profile.
+agentctl provider use minimax-cn --target claude --model MiniMax-M4 \
+  --context-window-tokens 512000 \
+  --auto-compact-tokens 448000 --yes
 ```
+
+Both `minimax-cn` and `minimax-global` default to `DeepSeek-Flash` for new profiles.
+Other choices include `MiniMax-M4`, `MiniMax-M3.1-Flash`, `MiniMax-M3`, and
+`MiniMax-M4-Highspeed` (pay-as-you-go only).
+The [MiniMax-hosted DeepSeek model](https://platform.minimax.io/docs/guides/text-generation)
+uses the same MiniMax endpoint and key. The direct `deepseek` provider has its
+own credentials. Saved model selections stay in place until you change them.
+
+Preview a choice with `agentctl provider use minimax-cn --target claude --model DeepSeek-Flash`.
+Add `--yes` to apply it. Use `minimax-global` explicitly for the global endpoint.
 
 CCSwitch migration reads its SQLite database in read-only mode, imports only
 third-party Claude/Codex Providers and their API keys, and deliberately skips
@@ -348,10 +374,12 @@ capability.
 Claude Code is currently the direct renderer for the portable `context`
 policy. It maps `window_tokens` to `CLAUDE_CODE_MAX_CONTEXT_TOKENS` and
 `auto_compact_tokens` to `autoCompactWindow`. Exact built-in model metadata is
-applied when the model changes: DeepSeek V4 Pro/Flash use a 1,000,000-token
-maximum while leaving the compact trigger to the client/user setting, MiniMax
-M3 uses a 1,000,000-token maximum and a conservative 500,000-token trigger,
-and MiniMax M2.7/M2.5 use their 204,800-token maximum. A separate owner-only
+applied when the model changes. Direct DeepSeek V4 Pro and V4.1 Flash use a 1,000,000-token
+maximum and leave compaction to the client. Both MiniMax M4 variants use a
+512,000-token client limit and a 448,000-token auto-compact window. M3.1 Flash,
+M3, and MiniMax-hosted DeepSeek Flash keep their 1,000,000-token limit and
+500,000-token auto-compact window. Saved MiniMax M2.7/M2.5
+profiles retain their 204,800-token maximum. A separate owner-only
 state file remembers any values that existed before agentctl took control;
 switching to a profile with `null` context values or uninstalling restores
 those originals. Changing to a model without exact catalog metadata clears

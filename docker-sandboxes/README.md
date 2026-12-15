@@ -5,6 +5,31 @@ launch Docker Sandboxes from Bash or PowerShell. They wrap the official `sbx`
 CLI with host checks, network-policy presets, daemon and proxy management,
 template discovery, and shortcuts for supported coding agents.
 
+## Dashboards and native commands
+
+The managers target the `sbx` v0.54 command line and use a
+[version 2 shell kit](https://docs.docker.com/ai/sandboxes/customize/kits-v2/).
+Use Docker's dashboard for sandbox management. Use the separate agent TUI
+for model selection.
+
+```bash
+./sbx-manager.sh tui
+./sbx-manager.sh mcp ls
+./sbx-manager.sh skills ls
+./sbx-manager.sh --cloud ls
+```
+
+These commands pass arguments directly to Docker without running local setup
+or adding the shell kit. PowerShell accepts the same commands after
+`./sbx-manager.ps1`. Cloud commands use your Docker Cloud account.
+
+From a local toolbox checkout, run `../agent/agentctl/agentctl tui --section providers`
+from this directory. In a sandbox with updated agent helpers, run
+`agentctl tui --section providers`. Press `t` to select Claude Code, OpenCode,
+or Pi, highlight MiniMax, then press `m` to cycle models. Press `p` to preview
+or `a` to review and confirm. See the [provider guide](../agent/agentctl/README.md)
+for region and credential settings.
+
 ## Supported hosts
 
 - macOS 14 or newer on Apple silicon
@@ -127,6 +152,16 @@ agent when a shell is not needed:
 ./sbx-manager.sh run claude /path/to/project --name project-claude --clone
 ```
 
+Use `-d` or `--detach` to start a new or existing sandbox without attaching.
+The managers still accept `--detached` for older scripts. Choose CPU, memory,
+shared skills mode, and fixed MCP servers when creating a sandbox. The managers
+ignore those creation options on reattach.
+
+```bash
+./sbx-manager.sh run devin . --name devin-demo --detach \
+  --cpus 2 --memory 4g --skills readonly --static-mcp none
+```
+
 Set the two independent disk sizes when creating a sandbox:
 
 ```bash
@@ -224,12 +259,10 @@ for an incompatible custom image:
   --template example.com/custom/image:latest --no-shell-kit
 ```
 
-Docker sbx mounts the primary workspace at its absolute host path and currently
-does not expose a destination-path option. On first entry, the shell records
+The manager mounts one workspace at its absolute host path by default.
+Use native `sbx run` for additional mounts or custom destination paths. On first entry, the shell records
 sbx's restored working directory, creates `~/workspace` as a stable link to it,
-and switches the interactive zsh session to that logical path. This avoids both
-startup commands and runtime `initFiles`, which the current `sbx kit add`
-recreate flow cannot apply. As a result,
+and switches the interactive zsh session to that logical path. The command
 `run /path/to/project` opens at `~/workspace` without changing whether the
 underlying workspace is a direct host mount or a private `--clone`.
 If the base image already contains an empty `~/workspace` directory, the kit
@@ -242,10 +275,9 @@ installed. Update it later from inside the sandbox with:
 git -C ~/.local/share/sbx-manager/script-toolbox pull --ff-only
 ```
 
-Docker applies `--kit` only while creating a sandbox. The current experimental
-`sbx kit add` recreate flow does not replay static files, startup commands, or
-runtime `initFiles`, so do not pass the full `zsh-shell` directory to it
-manually. The managers handle an existing sandbox safely by applying a cached,
+The managers use `--kit` when creating a sandbox. To support versions of
+`sbx kit add` that cannot replay static files, they refresh an existing
+sandbox by applying a cached,
 versioned, spec-only view with `kit add`, then copying the LF-only home payload
 with `sbx cp` and correcting its ownership before reattaching. The cached view
 remains available because sbx records kit sources for later recreations.
@@ -269,6 +301,44 @@ also detect, refresh, and reconnect to the existing sandbox.
 
 Run `./sbx-manager.sh --help` for all global, network, daemon, and launch
 options.
+
+## Google Antigravity CLI
+
+From the manager directory, start a local Antigravity sandbox with a unique
+name. Run the same command again to reconnect.
+
+```bash
+./sbx-manager.sh run agy /path/to/project --name agy-demo
+```
+
+In PowerShell, give the manager the path to your project.
+
+```powershell
+.\sbx-manager.ps1 run agy C:\src\project --name agy-demo
+```
+
+The managers pass [the bundled Antigravity kit](kits/agy/spec.yaml) to
+[`sbx run`](https://docs.docker.com/reference/cli/sbx/run/). Each new sandbox
+installs the latest Linux CLI from Google's release manifest for
+[ARM64](https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_arm64.json)
+or [x86-64](https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json).
+Installation stops if the manifest is unavailable, invalid, or the archive
+fails SHA-512 verification. Reattaching keeps the installed version. Use a
+new sandbox name to pick up a newer release.
+
+Use `--no-shell-kit` to skip Zsh and its extra tools. Antigravity keeps its
+normal tool approval prompts.
+
+On first launch, follow any Docker credential prompts for Antigravity. For a
+personal Google account, choose Google OAuth in the CLI, open the displayed
+URL in your browser, and paste the authorization code back into the sandbox
+terminal. See [Google's remote sign-in instructions](https://antigravity.google/docs/install/?tab=cli).
+This is independent of the Gemini API provider in `agentctl`. The manager
+doesn't copy your host's Google credentials into the sandbox.
+
+To start in planning mode, append `-- --mode plan` to the Bash command or
+`'--' --mode plan` in PowerShell. To resume the latest conversation, use
+`-- --continue` or `'--' --continue` respectively.
 
 ## Network and proxy management
 
@@ -311,6 +381,7 @@ The script remains compatible with Bash 3.2 and can be syntax-checked with:
 ```bash
 bash -n sbx-manager.sh
 sbx kit validate kits/zsh-shell
+sbx kit validate --offline ./kits/agy
 ./tests/sbx-manager-test.sh
 ```
 

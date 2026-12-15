@@ -91,7 +91,7 @@ ${C_BOLD}Options:${C_RESET}
 
 ${C_BOLD}Examples:${C_RESET}
   ${SETUP_COMMAND}
-  ${SETUP_COMMAND} --provider deepseek --model deepseek-v4-pro
+  ${SETUP_COMMAND} --provider deepseek --model deepseek-flash
   OPENROUTER_API_KEY=sk-or-... ${SETUP_COMMAND} --provider openrouter
   ${SETUP_COMMAND} --provider custom --base-url https://gateway.example.com/anthropic \\
     --model my-model --key-env MY_API_KEY
@@ -100,11 +100,11 @@ EOF
 
 list_providers() {
   cat <<'EOF'
-anthropic       claude-sonnet-4-6 (default), claude-opus-4-8, claude-fable-5
-deepseek        deepseek-v4-pro (default), deepseek-v4-flash
-openrouter      ~anthropic/claude-sonnet-latest (default), ~anthropic/claude-opus-latest, openrouter/auto
-minimax-cn      MiniMax-M3 (default), MiniMax-M2.7, MiniMax-M2.7-highspeed, MiniMax-M2.5
-minimax-global  MiniMax-M3 (default), MiniMax-M2.7, MiniMax-M2.7-highspeed, MiniMax-M2.5
+anthropic       claude-opus-5-5 (default), claude-sonnet-5-5, claude-fable-5-2, claude-haiku-5-5
+deepseek        deepseek-flash (default), deepseek-v4-pro
+openrouter      ~anthropic/claude-sonnet-latest (default), ~anthropic/claude-opus-latest, ~anthropic/claude-fable-latest, ~anthropic/claude-haiku-latest, openrouter/auto
+minimax-cn      DeepSeek-Flash (default), MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3, MiniMax-M4-Highspeed
+minimax-global  DeepSeek-Flash (default), MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3, MiniMax-M4-Highspeed
 custom          any Anthropic Messages-compatible URL and model ID
 EOF
 }
@@ -418,7 +418,7 @@ case "$PROVIDER" in
     KEY_DOC_URL="https://console.anthropic.com/settings/keys"
     AUTH_MODE="api-key"
     VALIDATION_AUTH="x-api-key"
-    DEFAULT_MODEL="claude-sonnet-4-6"
+    DEFAULT_MODEL="claude-opus-5-5"
     MODEL_CHOICES="anthropic"
     ;;
   deepseek)
@@ -429,7 +429,7 @@ case "$PROVIDER" in
     KEY_DOC_URL="https://platform.deepseek.com/api_keys"
     AUTH_MODE="auth-token"
     VALIDATION_AUTH="bearer"
-    DEFAULT_MODEL="deepseek-v4-pro"
+    DEFAULT_MODEL="deepseek-flash"
     MODEL_CHOICES="deepseek"
     ;;
   openrouter)
@@ -448,7 +448,7 @@ case "$PROVIDER" in
     KEY_ENV="MINIMAX_API_KEY"
     AUTH_MODE="auth-token"
     VALIDATION_AUTH="x-api-key"
-    DEFAULT_MODEL="MiniMax-M3"
+    DEFAULT_MODEL="DeepSeek-Flash"
     MODEL_CHOICES="minimax"
     if [ "$PROVIDER" = "minimax-cn" ]; then
       BASE_URL="https://api.minimaxi.com/anthropic"
@@ -499,30 +499,34 @@ if [ -z "$MODEL" ]; then
     case "$MODEL_CHOICES" in
       anthropic)
         choose_menu "Choose a model:" 1 \
-          "claude-sonnet-4-6|Claude Sonnet 4.6 (balanced default)" \
-          "claude-opus-4-8|Claude Opus 4.8" \
-          "claude-fable-5|Claude Fable 5" \
+          "claude-opus-5-5|Claude Opus 5.5" \
+          "claude-sonnet-5-5|Claude Sonnet 5.5" \
+          "claude-fable-5-2|Claude Fable 5.2" \
+          "claude-haiku-5-5|Claude Haiku 5.5" \
           "__custom__|Enter another model ID"
         ;;
       deepseek)
         choose_menu "Choose a model:" 1 \
+          "deepseek-flash|DeepSeek V4.1 Flash" \
           "deepseek-v4-pro|DeepSeek V4 Pro" \
-          "deepseek-v4-flash|DeepSeek V4 Flash" \
           "__custom__|Enter another model ID"
         ;;
       openrouter)
         choose_menu "Choose a model:" 1 \
           "~anthropic/claude-sonnet-latest|Claude Sonnet latest route" \
           "~anthropic/claude-opus-latest|Claude Opus latest route" \
+          "~anthropic/claude-fable-latest|Claude Fable latest route" \
+          "~anthropic/claude-haiku-latest|Claude Haiku latest route" \
           "openrouter/auto|OpenRouter Auto" \
           "__custom__|Enter another OpenRouter model ID"
         ;;
       minimax)
         choose_menu "Choose a model:" 1 \
+          "DeepSeek-Flash|DeepSeek Flash via MiniMax" \
+          "MiniMax-M4|MiniMax M4" \
+          "MiniMax-M3.1-Flash|MiniMax M3.1 Flash" \
           "MiniMax-M3|MiniMax M3" \
-          "MiniMax-M2.7|MiniMax M2.7" \
-          "MiniMax-M2.7-highspeed|MiniMax M2.7 Highspeed" \
-          "MiniMax-M2.5|MiniMax M2.5" \
+          "MiniMax-M4-Highspeed|MiniMax M4 Highspeed (pay-as-you-go only)" \
           "__custom__|Enter another model ID"
         ;;
       custom) MENU_VALUE="__custom__" ;;

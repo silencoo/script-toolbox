@@ -76,28 +76,28 @@ run_config_tests() {
   dry_home="${test_root}/dry-claude"
   HOME="$dry_home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/claude-code/setup.sh" \
-      --provider anthropic --model claude-sonnet-4-6 --dry-run \
+      --provider anthropic --model claude-sonnet-5-5 --dry-run \
       >"$test_root/dry-claude.out" || { rm -rf "$test_root"; return 1; }
   [ ! -e "$dry_home" ] || { rm -rf "$test_root"; return 1; }
 
   dry_home="${test_root}/dry-codex"
   HOME="$dry_home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/codex/setup.sh" \
-      --provider openai --model gpt-5.6 --dry-run \
+      --provider openai --model gpt-6.3-astra --dry-run \
       >"$test_root/dry-codex.out" || { rm -rf "$test_root"; return 1; }
   [ ! -e "$dry_home" ] || { rm -rf "$test_root"; return 1; }
 
   dry_home="${test_root}/dry-opencode"
   HOME="$dry_home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/opencode/setup.sh" \
-      --provider openai --model gpt-5.6 --dry-run \
+      --provider openai --model gpt-6.3-astra --dry-run \
       >"$test_root/dry-opencode.out" || { rm -rf "$test_root"; return 1; }
   [ ! -e "$dry_home" ] || { rm -rf "$test_root"; return 1; }
 
   dry_home="${test_root}/dry-pi"
   HOME="$dry_home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/pi/setup.sh" \
-      --provider openai --model gpt-5.6 --dry-run \
+      --provider openai --model gpt-6.3-astra --dry-run \
       >"$test_root/dry-pi.out" || { rm -rf "$test_root"; return 1; }
   [ ! -e "$dry_home" ] || { rm -rf "$test_root"; return 1; }
   for dry_output in "$test_root"/dry-*.out; do
@@ -115,7 +115,7 @@ run_config_tests() {
 
   HOME="$test_root/key-claude-home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/claude-code/setup.sh" \
-      --provider anthropic --model claude-sonnet-4-6 \
+      --provider anthropic --model claude-sonnet-5-5 \
       --key-file "$key_input" --skip-validate \
       >"$test_root/key-claude.out" || { rm -rf "$test_root"; return 1; }
   jq -e '.env.ANTHROPIC_API_KEY == "KEY-FILE-SECRET"' \
@@ -142,7 +142,7 @@ run_config_tests() {
   chmod 600 "$context_home/.claude/settings.json"
   HOME="$context_home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/claude-code/setup.sh" \
-      --provider anthropic --model claude-sonnet-4-6 \
+      --provider anthropic --model claude-sonnet-5-5 \
       --key-file "$key_input" --skip-validate --no-statusline \
       --context-window-tokens 1000000 --auto-compact-tokens 500000 \
       >/dev/null || { rm -rf "$test_root"; return 1; }
@@ -160,7 +160,7 @@ run_config_tests() {
     { rm -rf "$test_root"; return 1; }
   HOME="$context_home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/claude-code/setup.sh" \
-      --provider anthropic --model claude-sonnet-4-6 \
+      --provider anthropic --model claude-sonnet-5-5 \
       --key-file "$key_input" --skip-validate --no-statusline \
       --context-window-tokens auto --auto-compact-tokens auto \
       >/dev/null || { rm -rf "$test_root"; return 1; }
@@ -176,7 +176,7 @@ run_config_tests() {
   no_statusline_home="$test_root/no-statusline-home"
   HOME="$no_statusline_home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/claude-code/setup.sh" \
-      --provider anthropic --model claude-sonnet-4-6 \
+      --provider anthropic --model claude-sonnet-5-5 \
       --key-file "$key_input" --skip-validate --no-statusline \
       >"$test_root/no-statusline.out" || { rm -rf "$test_root"; return 1; }
   jq -e 'has("statusLine") | not' \
@@ -187,7 +187,7 @@ run_config_tests() {
 
   HOME="$test_root/key-codex-home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/codex/setup.sh" \
-      --provider openai --model gpt-5.6 \
+      --provider openai --model gpt-6.3-astra \
       --key-file "$key_input" --skip-validate \
       >"$test_root/key-codex.out" || { rm -rf "$test_root"; return 1; }
   [ "$(sed -n '1p' "$test_root/key-codex-home/.codex/provider-keys/script_toolbox_openai.key")" = \
@@ -195,7 +195,7 @@ run_config_tests() {
 
   HOME="$test_root/key-opencode-home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/opencode/setup.sh" \
-      --provider openai --model gpt-5.6 \
+      --provider openai --model gpt-6.3-astra \
       --key-file "$key_input" --skip-validate \
       >"$test_root/key-opencode.out" || { rm -rf "$test_root"; return 1; }
   [ "$(sed -n '1p' "$test_root/key-opencode-home/.config/opencode/provider-keys/script-toolbox-openai.key")" = \
@@ -203,7 +203,7 @@ run_config_tests() {
 
   HOME="$test_root/key-pi-home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/pi/setup.sh" \
-      --provider openai --model gpt-5.6 \
+      --provider openai --model gpt-6.3-astra \
       --key-file "$key_input" --skip-validate \
       >"$test_root/key-pi.out" || { rm -rf "$test_root"; return 1; }
   [ "$(sed -n '1p' "$test_root/key-pi-home/.pi/agent/provider-keys/script-toolbox-openai.key")" = \
@@ -221,7 +221,7 @@ run_config_tests() {
   chmod 644 "$insecure_key"
   if HOME="$test_root/insecure-home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/codex/setup.sh" \
-      --provider openai --model gpt-5.6 \
+      --provider openai --model gpt-6.3-astra \
       --key-file "$insecure_key" --dry-run >/dev/null 2>&1; then
     rm -rf "$test_root"; return 1
   fi
@@ -231,13 +231,13 @@ run_config_tests() {
   chmod 600 "$multiline_key"
   if HOME="$test_root/multiline-home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/codex/setup.sh" \
-      --provider openai --model gpt-5.6 \
+      --provider openai --model gpt-6.3-astra \
       --key-file "$multiline_key" --dry-run >/dev/null 2>&1; then
     rm -rf "$test_root"; return 1
   fi
   if HOME="$test_root/conflicting-key-home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/codex/setup.sh" \
-      --provider openai --model gpt-5.6 --key direct-secret \
+      --provider openai --model gpt-6.3-astra --key direct-secret \
       --key-file "$key_input" --dry-run >/dev/null 2>&1; then
     rm -rf "$test_root"; return 1
   fi
@@ -272,7 +272,7 @@ run_config_tests() {
     "$SCRIPT_DIR/claude-code/setup.sh" \
       --provider minimax-global --key test-minimax \
       --skip-validate --force >/dev/null || { rm -rf "$test_root"; return 1; }
-  jq -e '.model == "MiniMax-M3" and .env.ANTHROPIC_MODEL == "MiniMax-M3"' \
+  jq -e '.model == "DeepSeek-Flash" and .env.ANTHROPIC_MODEL == "DeepSeek-Flash"' \
     "$minimax_home/.claude/settings.json" >/dev/null || { rm -rf "$test_root"; return 1; }
 
   minimax_home="${test_root}/minimax-opencode"
@@ -281,8 +281,8 @@ run_config_tests() {
       --provider minimax-global --key test-minimax \
       --skip-validate --force >/dev/null || { rm -rf "$test_root"; return 1; }
   jq -e --arg executable "${fake_bin}/node" '
-    .model == "script-toolbox-minimax-global/MiniMax-M3"
-    and .provider["script-toolbox-minimax-global"].models["MiniMax-M3"].name == "MiniMax-M3"
+    .model == "script-toolbox-minimax-global/DeepSeek-Flash"
+    and .provider["script-toolbox-minimax-global"].models["DeepSeek-Flash"].name == "DeepSeek-Flash"
   ' "$minimax_home/.config/opencode/opencode.json" >/dev/null || {
     rm -rf "$test_root"; return 1;
   }
@@ -294,10 +294,10 @@ run_config_tests() {
       --skip-validate --force >/dev/null || { rm -rf "$test_root"; return 1; }
   jq -e '
     .defaultProvider == "script-toolbox-minimax-global"
-    and .defaultModel == "MiniMax-M3"
+    and .defaultModel == "DeepSeek-Flash"
   ' "$minimax_home/.pi/agent/settings.json" >/dev/null || { rm -rf "$test_root"; return 1; }
   jq -e '
-    .providers["script-toolbox-minimax-global"].models[0].id == "MiniMax-M3"
+    .providers["script-toolbox-minimax-global"].models[0].id == "DeepSeek-Flash"
   ' "$minimax_home/.pi/agent/models.json" >/dev/null || { rm -rf "$test_root"; return 1; }
 
   printf '%s\n' \
@@ -338,7 +338,7 @@ run_config_tests() {
   cp "$bad_home/.claude/settings.json" "$bad_home/settings.before"
   if HOME="$bad_home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/claude-code/setup.sh" \
-      --provider anthropic --model claude-sonnet-4-6 --key test-invalid \
+      --provider anthropic --model claude-sonnet-5-5 --key test-invalid \
       --skip-validate --force >/dev/null 2>&1; then
     rm -rf "$test_root"; return 1
   fi
@@ -429,13 +429,13 @@ EOF
   chmod 600 "$test_root/codex-provider.key"
   HOME="$test_home" PATH="${real_node_dir}:${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/agentctl/agentctl" provider use openrouter --target codex \
-      --model openai/gpt-5.6 --secret-file "$test_root/codex-provider.key" \
+      --model openai/gpt-6.3-astra --secret-file "$test_root/codex-provider.key" \
       --skip-validate --yes >/dev/null || { rm -rf "$test_root"; return 1; }
   grep -q 'wire_api = "responses"' "$test_home/.codex/config.toml" || { rm -rf "$test_root"; return 1; }
   grep -q '\[model_providers.script_toolbox_custom.auth\]' "$test_home/.codex/config.toml" || { rm -rf "$test_root"; return 1; }
   awk '
     /^\[[^]]+\]/ { exit }
-    $0 == "model = \"openai/gpt-5.6\"" { model = 1 }
+    $0 == "model = \"openai/gpt-6.3-astra\"" { model = 1 }
     $0 == "model_provider = \"script_toolbox_custom\"" { provider = 1 }
     END { exit !(model && provider) }
   ' "$test_home/.codex/config.toml" || { rm -rf "$test_root"; return 1; }
@@ -524,10 +524,10 @@ EOF
 
   HOME="$test_home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/opencode/setup.sh" \
-      --provider google --model gemini-3.6-flash --key test-google \
+      --provider google --key test-google \
       --skip-validate --force >/dev/null || { rm -rf "$test_root"; return 1; }
   jq -e '
-    .model == "script-toolbox-google/gemini-3.6-flash"
+    .model == "script-toolbox-google/gemini-4-neon"
     and .provider["script-toolbox-google"].npm == "@ai-sdk/google"
     and (.provider["script-toolbox-google"].options.apiKey | startswith("{file:"))
   ' "$test_home/.config/opencode/opencode.json" >/dev/null || { rm -rf "$test_root"; return 1; }
@@ -564,7 +564,7 @@ EOF
       ["npx", "-y", "chrome-devtools-mcp@1.6.0", "--executablePath", $executable]
     and .mcp["chrome-devtools"]._managed_by == "agent/opencode/mcp.sh"
     and .provider["script-toolbox-google"].npm == "@ai-sdk/google"
-    and .model == "script-toolbox-google/gemini-3.6-flash"
+    and .model == "script-toolbox-google/gemini-4-neon"
   ' "$test_home/.config/opencode/opencode.json" >/dev/null || { rm -rf "$test_root"; return 1; }
   ! grep -q 'test-github' "$test_home/.config/opencode/opencode.json" || {
     rm -rf "$test_root"; return 1;
@@ -576,7 +576,7 @@ EOF
   jq -e '
     .mcp == null
     and .provider["script-toolbox-google"].npm == "@ai-sdk/google"
-    and .model == "script-toolbox-google/gemini-3.6-flash"
+    and .model == "script-toolbox-google/gemini-4-neon"
   ' "$test_home/.config/opencode/opencode.json" >/dev/null || { rm -rf "$test_root"; return 1; }
 
   mkdir -p "$test_home/.pi/agent"
@@ -588,18 +588,18 @@ EOF
     > "$test_home/.pi/agent/settings.json"
   HOME="$test_home" PATH="${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/pi/setup.sh" \
-      --provider openai --model gpt-5.6 --key test-pi \
+      --provider openai --model gpt-6.3-astra --key test-pi \
       --skip-validate --force >/dev/null || { rm -rf "$test_root"; return 1; }
   jq -e '
     .providers["script-toolbox-openai"].api == "openai-responses"
     and .providers["script-toolbox-openai"].authHeader == true
-    and .providers["script-toolbox-openai"].models[0].id == "gpt-5.6"
+    and .providers["script-toolbox-openai"].models[0].id == "gpt-6.3-astra"
     and (.providers["script-toolbox-openai"].apiKey | startswith("!cat "))
     and .providers["user-provider"].models[0].id == "user-model"
   ' "$test_home/.pi/agent/models.json" >/dev/null || { rm -rf "$test_root"; return 1; }
   jq -e '
     .defaultProvider == "script-toolbox-openai"
-    and .defaultModel == "gpt-5.6"
+    and .defaultModel == "gpt-6.3-astra"
     and .theme == "light"
   ' "$test_home/.pi/agent/settings.json" >/dev/null || { rm -rf "$test_root"; return 1; }
   [ "$(cat "$test_home/.pi/agent/provider-keys/script-toolbox-openai.key")" = "test-pi" ] || {

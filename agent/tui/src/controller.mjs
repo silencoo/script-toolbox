@@ -690,21 +690,23 @@ export function createController({
     ].join("\n");
   }
 
-  async function providerAction(actionName, profile, target, source) {
+  async function providerAction(actionName, profile, target, source, model) {
     if (!profile) throw new Error("No Provider profile is selected.");
     if (!AGENT_CLIENTS.has(target)) throw new Error(`unsupported Provider target: ${target}`);
     if (!["builtin", "local", "cloud"].includes(source)) throw new Error(`unsupported Provider source: ${source}`);
-    const operation = actionName === "provider-apply"
-      ? source === "cloud" ? "apply" : "use"
-      : "plan";
+    const applying = actionName === "provider-apply";
+    if (model && source === "cloud") throw new Error("Download this profile before changing its model.");
+    // Only use accepts a model override. Without --yes it previews the same plan.
+    const operation = applying && source === "cloud" ? "apply" : applying || model ? "use" : "plan";
     const execute = async (paths = null) => {
       const args = ["provider", operation, profile, "--target", target, "--json"];
       if (paths) args.push("--store", paths.storePath, "--secrets", paths.secretsPath);
-      if (["apply", "use"].includes(operation)) args.push("--yes");
+      if (model) args.push("--model", model);
+      if (applying) args.push("--yes");
       // Setup may download/install clients and optional helpers. A wall-clock
       // deadline would kill healthy downloads on slow connections.
       return runAgentctlJson(args, `provider ${operation}`,
-        operation === "plan" ? {} : { timeoutMs: 0 });
+        applying ? { timeoutMs: 0 } : {});
     };
     const result = source === "cloud"
       ? await remoteWorkspace.withProviderFiles(profile, target, execute)
@@ -715,7 +717,7 @@ export function createController({
     return {
       ok: result.ok,
       data: result.data,
-      detail: ["apply", "use"].includes(operation) && result.ok
+      detail: applying && result.ok
         ? `${profile} applied from ${source === "cloud" ? "Workspace" : source === "builtin" ? "the built-in catalog" : "the local catalog"} to ${target}; start a new agent session`
         : detail
     };
@@ -1758,6 +1760,7 @@ export function createController({
     preset = "",
     selection = "",
     source = "local",
+    model = "",
     target = "codex",
     changes = [],
     replace = false,
@@ -1774,7 +1777,7 @@ export function createController({
       return proxyAction(actionName);
     }
     if (actionName === "provider-plan" || actionName === "provider-apply") {
-      return providerAction(actionName, selection, target, source);
+      return providerAction(actionName, selection, target, source, model);
     }
     if (actionName === "provider-sync-push" || actionName === "provider-sync-pull") {
       return providerSync(actionName, selection);

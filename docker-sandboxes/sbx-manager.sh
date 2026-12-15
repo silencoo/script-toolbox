@@ -13,8 +13,8 @@ set -Eeuo pipefail
 
 SCRIPT_NAME="${0##*/}"
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-SCRIPT_VERSION="1.3.0"
-CATALOG_DATE="2026-08-04"
+SCRIPT_VERSION="1.5.0"
+CATALOG_DATE="2026-12-16"
 
 ASSUME_YES=0
 EXPERIMENTAL_DEBIAN=0
@@ -125,6 +125,9 @@ ${C_BOLD}Main commands${C_RESET}
   login                      Sign in to Docker using sbx OAuth.
   info                       Show host, daemon, policy, sandbox, and cache info.
   doctor                     Run host checks plus 'sbx diagnose'.
+  tui                        Open Docker's interactive sandbox dashboard.
+  mcp|skills [args...]       Forward to the native sbx command.
+  --cloud [args...]          Forward to sbx --cloud without local setup.
   templates [--remote]       Print supported templates and launch commands.
                              --remote also queries every published Hub tag.
 
@@ -144,8 +147,8 @@ ${C_BOLD}Daemon commands${C_RESET}
 ${C_BOLD}Run helper${C_RESET}
   run [agent] [workspace] [options] [-- agent arguments]
 
-  Agents: claude, codex, copilot, cursor, docker-agent, droid,
-          gemini, kiro, opencode, shell (default)
+  Agents: agy (Google Antigravity), claude, codex, copilot, cursor,
+          docker-agent, droid, devin, kiro, opencode, shell (default)
 
   Options:
     --name NAME              Set a persistent sandbox name.
@@ -153,7 +156,11 @@ ${C_BOLD}Run helper${C_RESET}
     --no-docker              Use the lighter template without nested dockerd.
     --minimal                Use Claude's minimal template (Claude only).
     -t, --template IMAGE     Use an explicit template image.
-    -d, --detached           Create/start without attaching.
+    -d, --detach             Start without attaching (--detached also accepted).
+    --cpus COUNT             Set CPU count at creation (0 for auto).
+    -m, --memory SIZE        Set memory at creation, e.g. 4g.
+    --skills MODE            Set shared skills mode at creation.
+    --static-mcp NAMES       Set fixed MCP servers at creation.
     --root-size SIZE         Set sandbox root filesystem size, e.g. 40g.
     --docker-size SIZE       Set internal Docker volume size, e.g. 10g.
     --no-shell-kit           Do not install or refresh the default zsh shell kit.
@@ -495,7 +502,7 @@ install_sbx() {
 is_authenticated() {
   local diagnosis
   require_sbx
-  diagnosis="$(NO_COLOR=1 sbx diagnose --output json 2>/dev/null)" || return 1
+  diagnosis="$(NO_COLOR=1 sbx diagnose --format json 2>/dev/null)" || return 1
   printf '%s\n' "$diagnosis" | awk '
     /"name"[[:space:]]*:[[:space:]]*"Authentication"/ {
       authentication_check = 1
@@ -721,6 +728,7 @@ configure_network_mode() {
       daemon_restart >/dev/null
     fi
     say "$(policy_check_capture github.com)"
+    say "$(policy_check_capture api.minimaxi.com)"
     say "$(policy_check_capture api.minimax.io)"
   fi
 
@@ -773,6 +781,7 @@ network_status() {
   sbx policy check network https://github.com || true
   sbx policy check network https://registry-1.docker.io || true
   sbx policy check network https://auth.docker.io || true
+  sbx policy check network https://api.minimaxi.com || true
   sbx policy check network https://api.minimax.io || true
   section "Saved upstream proxy"
   if [ -r "$DAEMON_ENV_FILE" ]; then
@@ -834,10 +843,10 @@ base_variant_for_agent() {
     cursor) printf 'cursor-agent\n' ;;
     docker-agent) printf 'docker-agent\n' ;;
     droid) printf 'droid\n' ;;
-    gemini) printf 'gemini\n' ;;
+    devin) printf 'devin\n' ;;
     kiro) printf 'kiro\n' ;;
     opencode) printf 'opencode\n' ;;
-    shell) printf 'shell\n' ;;
+    agy|shell) printf 'shell\n' ;;
     *) return 1 ;;
   esac
 }
@@ -856,7 +865,7 @@ print_template_catalog() {
   printf '%-14s %-25s %-32s %s\n' "cursor" "cursor-agent" "cursor-agent-docker" "sbx run cursor /path/to/project"
   printf '%-14s %-25s %-32s %s\n' "docker-agent" "docker-agent" "docker-agent-docker" "sbx run docker-agent /path/to/project"
   printf '%-14s %-25s %-32s %s\n' "droid" "droid" "droid-docker" "sbx run droid /path/to/project"
-  printf '%-14s %-25s %-32s %s\n' "gemini" "gemini" "gemini-docker" "sbx run gemini /path/to/project"
+  printf '%-14s %-25s %-32s %s\n' "devin" "devin" "devin-docker" "sbx run devin /path/to/project"
   printf '%-14s %-25s %-32s %s\n' "kiro" "kiro" "kiro-docker" "sbx run kiro /path/to/project"
   printf '%-14s %-25s %-32s %s\n' "opencode" "opencode" "opencode-docker" "sbx run opencode /path/to/project"
   printf '%-14s %-25s %-32s %s\n' "shell" "shell" "shell-docker" "sbx run shell /path/to/project"
@@ -867,6 +876,9 @@ print_template_catalog() {
   say "Launch examples:"
   say "  sbx run --template $TEMPLATE_REPO:claude-code-minimal claude /path/to/project"
   say "  sbx run --template $TEMPLATE_REPO:claude-code-minimal-docker claude /path/to/project"
+
+  section "Bundled sandbox kits"
+  say "  Google Antigravity CLI    ./sbx-manager.sh run agy /path/to/project"
 
   section "Common launch patterns"
   cat <<EOF_PATTERNS
@@ -1061,6 +1073,7 @@ info_command() {
   sbx policy check network github.com || true
   sbx policy check network auth.docker.io || true
   sbx policy check network registry-1.docker.io || true
+  sbx policy check network api.minimaxi.com || true
   sbx policy check network api.minimax.io || true
 
   section "Sandboxes"
@@ -1368,7 +1381,7 @@ default_sandbox_name() {
 run_command() {
   local agent='shell'
   case "${1:-}" in
-    claude|codex|copilot|cursor|docker-agent|droid|gemini|kiro|opencode|shell)
+    agy|claude|codex|copilot|cursor|docker-agent|droid|devin|kiro|opencode|shell)
       agent="$1"
       shift
       ;;
@@ -1379,6 +1392,7 @@ run_command() {
   local no_docker=0
   local minimal=0
   local detached=0
+  local -a creation_options=()
   local template=''
   local root_size=''
   local docker_size=''
@@ -1414,7 +1428,12 @@ run_command() {
         [ "$#" -ge 1 ] || die "$arg requires an image reference"
         template="$1"; shift
         ;;
-      -d|--detached) detached=1 ;;
+      -d|--detach|--detached) detached=1 ;;
+      --cpus|-m|--memory|--skills|--static-mcp)
+        [ "$#" -gt 0 ] && [ -n "$1" ] && [[ "$1" != -* ]] || die "$arg requires a value"
+        creation_options+=("$arg" "$1")
+        shift
+        ;;
       --root-size)
         [ "$#" -ge 1 ] || die "--root-size requires a value such as 40g"
         root_size="$1"; shift
@@ -1463,7 +1482,7 @@ run_command() {
   if [ "$reattach" -eq 1 ]; then
     info "Reattaching to existing sandbox '$name'; its original agent and workspace are preserved."
     if [ "$clone" -eq 1 ] || [ "$no_docker" -eq 1 ] \
-      || [ "$minimal" -eq 1 ] || [ "$detached" -eq 1 ] \
+      || [ "$minimal" -eq 1 ] || [ "${#creation_options[@]}" -gt 0 ] \
       || [ -n "$template" ] || [ -n "$root_size" ] \
       || [ -n "$docker_size" ]; then
       warn "Ignoring creation-only options while reattaching to '$name'."
@@ -1479,6 +1498,7 @@ run_command() {
     fi
 
     cmd+=(sbx run --name "$name")
+    [ "$detached" -eq 0 ] || cmd+=(--detach)
   else
     [ -n "$workspace" ] || workspace="$PWD"
     [ -d "$workspace" ] || die "Workspace directory does not exist: $workspace"
@@ -1512,13 +1532,22 @@ run_command() {
     cmd+=(sbx run)
     cmd+=(--name "$name")
     [ "$clone" -eq 0 ] || cmd+=(--clone)
-    [ "$detached" -eq 0 ] || cmd+=(--detached)
+    [ "$detached" -eq 0 ] || cmd+=(--detach)
+    if [ "${#creation_options[@]}" -gt 0 ]; then
+      cmd+=("${creation_options[@]}")
+    fi
     [ -z "$template" ] || cmd+=(--template "$template")
     if [ "$shell_kit" -eq 1 ]; then
       require_default_shell_kit
       cmd+=(--kit "$DEFAULT_SHELL_KIT")
     fi
-    cmd+=("$agent" "$workspace")
+    if [ "$agent" = agy ]; then
+      [ -f "$SCRIPT_DIR/kits/agy/spec.yaml" ] || die "Missing Antigravity kit at $SCRIPT_DIR/kits/agy"
+      cmd+=("$SCRIPT_DIR/kits/agy")
+    else
+      cmd+=("$agent")
+    fi
+    cmd+=("$workspace")
   fi
 
   if [ "${#extra_args[@]}" -gt 0 ]; then
@@ -1618,6 +1647,11 @@ main() {
     install) install_sbx ;;
     setup) setup_command "$@" ;;
     login) login_sbx ;;
+    tui|mcp|skills|--cloud)
+      require_sbx
+      load_daemon_env
+      exec sbx "$command" "$@"
+      ;;
     info) info_command ;;
     doctor|diagnose) doctor_command ;;
     templates|template) templates_command "$@" ;;

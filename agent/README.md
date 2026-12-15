@@ -152,9 +152,9 @@ local initialization, and `use` installs/configures only the selected client:
 ./agentctl/agentctl provider use deepseek --target claude \
   --secret-file /secure/deepseek-api-key --yes
 ./agentctl/agentctl provider use openai-api --target codex \
-  --model gpt-5.6 --secret-file /secure/openai-api-key --yes
+  --model gpt-6.3-astra --secret-file /secure/openai-api-key --yes
 ./agentctl/agentctl provider use openrouter --target pi \
-  --model openai/gpt-5.6 --secret-file /secure/openrouter-api-key --yes
+  --model openai/gpt-6.3-astra --secret-file /secure/openrouter-api-key --yes
 ```
 
 Provider selection can be inspected without a credential or mutation, and a

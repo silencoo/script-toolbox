@@ -14,6 +14,7 @@ import {
   componentTargetState,
   cycleTarget,
   cycleProviderPanel,
+  nextProviderModel,
   filterMcpServerEntries,
   filterSkillEntries,
   mcpServerEntries,
@@ -750,4 +751,18 @@ test("Workspace empty states distinguish setup, connectivity, and incompatible d
   assert.equal(stale.state, "stale");
   assert.equal(stale.status, "Cached · retrying");
   assert.match(stale.description, /last successful Workspace index/);
+});
+
+test("provider model cycling returns to the saved choice without overwriting it", () => {
+  const entry = {
+    enabled: true, compatible: true, source: "local", requestedModel: "MiniMax-M4",
+    modelsAvailable: ["MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3", "DeepSeek-Flash"]
+  };
+  assert.equal(nextProviderModel(entry), "MiniMax-M3.1-Flash");
+  assert.equal(nextProviderModel(entry, "MiniMax-M3.1-Flash"), "MiniMax-M3");
+  assert.equal(nextProviderModel(entry, "MiniMax-M3"), "DeepSeek-Flash");
+  assert.equal(nextProviderModel(entry, "DeepSeek-Flash"), "");
+  assert.equal(nextProviderModel({ ...entry, requestedModel: "legacy" }), "MiniMax-M4");
+  assert.equal(nextProviderModel({ ...entry, source: "cloud" }), "");
+  assert.equal(nextProviderModel({ ...entry, enabled: false }), "");
 });

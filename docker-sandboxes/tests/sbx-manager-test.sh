@@ -356,13 +356,49 @@ grep -Fq './sbx-manager.sh setup balanced' \
   "$TEST_TMP_DIR/missing-sbx-output" \
   || fail "missing-sbx error did not recommend setup"
 
+# The native dashboard and management commands must bypass local launch setup.
+for verb in tui skills mcp --cloud; do
+  run_setup "native-$verb" "$verb" --help
+  [ "$(cat "$TEST_TMP_DIR/native-$verb/log")" = "$verb --help" ] \
+    || fail "unexpected native invocation for $verb"
+done
+# Antigravity is the sandbox kit. Zsh remains an optional mixin.
+AGY_KIT="$ROOT_DIR/kits/agy"
+grep -Fxq 'kind: sandbox' "$AGY_KIT/spec.yaml" || fail "expected an Antigravity sandbox kit"
+grep -Fxq '  entrypoint: ["/usr/local/bin/agy"]' "$AGY_KIT/spec.yaml" \
+  || fail "expected the interactive Antigravity entrypoint"
+run_setup agy run agy "$TEST_TMP_DIR" --name agy-demo -- --mode plan
+assert_contains "$TEST_TMP_DIR/agy/log" \
+  "run --name agy-demo --kit $SHELL_KIT $AGY_KIT $TEST_TMP_DIR -- --mode plan"
+run_setup agy-plain run agy "$TEST_TMP_DIR" --name agy-demo --no-shell-kit
+assert_contains "$TEST_TMP_DIR/agy-plain/log" "run --name agy-demo $AGY_KIT $TEST_TMP_DIR"
+SBX_TEST_SANDBOX_NAMES=agy-demo run_setup agy-existing run agy --name agy-demo \
+  --no-shell-kit -- --continue
+assert_contains "$TEST_TMP_DIR/agy-existing/log" 'run --name agy-demo -- --continue'
+
+for flag in -d --detached --detach; do
+  run_setup "launch-$flag" run devin "$TEST_TMP_DIR" --name dev-test --no-shell-kit \
+    "$flag" --cpus 2 -m 4g --skills readonly --static-mcp none -- --verbose
+  assert_contains "$TEST_TMP_DIR/launch-$flag/log" \
+    "run --name dev-test --detach --cpus 2 -m 4g --skills readonly --static-mcp none devin $TEST_TMP_DIR -- --verbose"
+done
+SBX_TEST_SANDBOX_NAMES=dev-test run_setup detached-existing run devin \
+  --name dev-test --detach --no-shell-kit --memory 4g
+assert_contains "$TEST_TMP_DIR/detached-existing/log" 'run --name dev-test --detach'
+if run_setup incomplete run devin --memory --detach; then
+  fail "missing memory value was accepted"
+fi
+grep -Fxq 'schemaVersion: "2"' "$SHELL_KIT/spec.yaml" || fail "expected v2 kit"
+grep -Fxq 'permissions:' "$SHELL_KIT/spec.yaml" || fail "missing kit permissions"
+grep -Fxq 'setup:' "$SHELL_KIT/spec.yaml" || fail "missing kit setup"
+
 # A fresh setup must initialize the requested preset before diagnose/login.
 # Otherwise the daemon opens its interactive first-use policy picker.
 run_setup fresh setup open
 fresh_log="$TEST_TMP_DIR/fresh/log"
 [ "$(sed -n '1p' "$fresh_log")" = 'policy init allow-all' ] \
   || fail "fresh setup did not initialize policy first"
-assert_contains "$fresh_log" 'diagnose --output json'
+assert_contains "$fresh_log" 'diagnose --format json'
 assert_contains "$fresh_log" 'login'
 assert_not_contains "$fresh_log" 'policy inspect local-policy'
 [ "$(cat "$TEST_TMP_DIR/fresh/policy-state")" = 'allow-all' ] \

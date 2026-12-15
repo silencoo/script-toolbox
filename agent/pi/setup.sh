@@ -81,7 +81,7 @@ ${C_BOLD}Options:${C_RESET}
 
 ${C_BOLD}Examples:${C_RESET}
   ${SETUP_COMMAND}
-  OPENAI_API_KEY=sk-... ${SETUP_COMMAND} --provider openai --model gpt-5.6
+  OPENAI_API_KEY=sk-... ${SETUP_COMMAND} --provider openai --model gpt-6.3-astra
   ${SETUP_COMMAND} --provider custom --protocol chat --auth-mode bearer \\
     --base-url https://gateway.example.com/v1 --model my-model --key-env MY_API_KEY
 EOF
@@ -89,13 +89,13 @@ EOF
 
 list_providers() {
   cat <<'EOF'
-anthropic       claude-sonnet-4-6 (default), claude-opus-4-8, claude-fable-5
-openai          gpt-5.6 (default), gpt-5.6-terra, gpt-5.6-luna
-google          gemini-3.6-flash (default), gemini-3.1-pro-preview, gemini-3.5-flash-lite
-deepseek        deepseek-v4-pro (default), deepseek-v4-flash
-openrouter      openai/gpt-5.6 (default), anthropic/claude-sonnet-4.6, openrouter/auto
-minimax-cn      MiniMax-M3 (default), MiniMax-M2.7, MiniMax-M2.7-highspeed, MiniMax-M2.5
-minimax-global  MiniMax-M3 (default), MiniMax-M2.7, MiniMax-M2.7-highspeed, MiniMax-M2.5
+anthropic       claude-opus-5-5 (default), claude-sonnet-5-5, claude-fable-5-2, claude-haiku-5-5
+openai          gpt-6.3-astra (default), gpt-6.2-sol, gpt-6.1-terra, gpt-6-luna
+google          gemini-4-neon (default), gemini-4-carbon, gemini-4-hydrogen
+deepseek        deepseek-flash (default), deepseek-v4-pro
+openrouter      openai/gpt-6.3-astra (default), anthropic/claude-sonnet-5.5, openrouter/auto
+minimax-cn      DeepSeek-Flash (default), MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3, MiniMax-M4-Highspeed
+minimax-global  DeepSeek-Flash (default), MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3, MiniMax-M4-Highspeed
 custom          OpenAI Chat Completions, Responses, Anthropic Messages, or Google Generative AI
 EOF
 }
@@ -243,7 +243,7 @@ case "$PROVIDER" in
     VALIDATION_AUTH="x-api-key"
     KEY_ENV="ANTHROPIC_API_KEY"
     KEY_DOC_URL="https://console.anthropic.com/settings/keys"
-    DEFAULT_MODEL="claude-sonnet-4-6"
+    DEFAULT_MODEL="claude-opus-5-5"
     MODEL_CHOICES="anthropic"
     ;;
   openai)
@@ -255,7 +255,7 @@ case "$PROVIDER" in
     VALIDATION_AUTH="bearer"
     KEY_ENV="OPENAI_API_KEY"
     KEY_DOC_URL="https://platform.openai.com/api-keys"
-    DEFAULT_MODEL="gpt-5.6"
+    DEFAULT_MODEL="gpt-6.3-astra"
     MODEL_CHOICES="openai"
     ;;
   google)
@@ -267,7 +267,7 @@ case "$PROVIDER" in
     VALIDATION_AUTH="x-goog-api-key"
     KEY_ENV="GEMINI_API_KEY"
     KEY_DOC_URL="https://aistudio.google.com/app/apikey"
-    DEFAULT_MODEL="gemini-3.6-flash"
+    DEFAULT_MODEL="gemini-4-neon"
     MODEL_CHOICES="google"
     ;;
   deepseek)
@@ -279,7 +279,7 @@ case "$PROVIDER" in
     VALIDATION_AUTH="bearer"
     KEY_ENV="DEEPSEEK_API_KEY"
     KEY_DOC_URL="https://platform.deepseek.com/api_keys"
-    DEFAULT_MODEL="deepseek-v4-pro"
+    DEFAULT_MODEL="deepseek-flash"
     MODEL_CHOICES="deepseek"
     ;;
   openrouter)
@@ -291,7 +291,7 @@ case "$PROVIDER" in
     VALIDATION_AUTH="bearer"
     KEY_ENV="OPENROUTER_API_KEY"
     KEY_DOC_URL="https://openrouter.ai/settings/keys"
-    DEFAULT_MODEL="openai/gpt-5.6"
+    DEFAULT_MODEL="openai/gpt-6.3-astra"
     MODEL_CHOICES="openrouter"
     ;;
   minimax-cn|minimax-global)
@@ -300,7 +300,7 @@ case "$PROVIDER" in
     AUTH_HEADER=true
     VALIDATION_AUTH="x-api-key"
     KEY_ENV="MINIMAX_API_KEY"
-    DEFAULT_MODEL="MiniMax-M3"
+    DEFAULT_MODEL="DeepSeek-Flash"
     MODEL_CHOICES="minimax"
     if [ "$PROVIDER" = "minimax-cn" ]; then
       BASE_URL="https://api.minimaxi.com/anthropic"
@@ -370,44 +370,47 @@ if [ -z "$MODEL" ]; then
     case "$MODEL_CHOICES" in
       anthropic)
         choose_menu "Choose a model:" 1 \
-          "claude-sonnet-4-6|Claude Sonnet 4.6" \
-          "claude-opus-4-8|Claude Opus 4.8" \
-          "claude-fable-5|Claude Fable 5" \
+          "claude-opus-5-5|Claude Opus 5.5" \
+          "claude-sonnet-5-5|Claude Sonnet 5.5" \
+          "claude-fable-5-2|Claude Fable 5.2" \
+          "claude-haiku-5-5|Claude Haiku 5.5" \
           "__custom__|Enter another model ID"
         ;;
       openai)
         choose_menu "Choose a model:" 1 \
-          "gpt-5.6|GPT-5.6" \
-          "gpt-5.6-terra|GPT-5.6 Terra" \
-          "gpt-5.6-luna|GPT-5.6 Luna" \
+          "gpt-6.3-astra|GPT-6.3 Astra" \
+          "gpt-6.2-sol|GPT-6.2 Sol" \
+          "gpt-6.1-terra|GPT-6.1 Terra" \
+          "gpt-6-luna|GPT-6 Luna" \
           "__custom__|Enter another model ID"
         ;;
       google)
         choose_menu "Choose a model:" 1 \
-          "gemini-3.6-flash|Gemini 3.6 Flash" \
-          "gemini-3.1-pro-preview|Gemini 3.1 Pro Preview" \
-          "gemini-3.5-flash-lite|Gemini 3.5 Flash-Lite" \
+          "gemini-4-neon|Gemini 4 Neon" \
+          "gemini-4-carbon|Gemini 4 Carbon" \
+          "gemini-4-hydrogen|Gemini 4 Hydrogen" \
           "__custom__|Enter another model ID"
         ;;
       deepseek)
         choose_menu "Choose a model:" 1 \
+          "deepseek-flash|DeepSeek V4.1 Flash" \
           "deepseek-v4-pro|DeepSeek V4 Pro" \
-          "deepseek-v4-flash|DeepSeek V4 Flash" \
           "__custom__|Enter another model ID"
         ;;
       openrouter)
         choose_menu "Choose a model:" 1 \
-          "openai/gpt-5.6|OpenAI GPT-5.6" \
-          "anthropic/claude-sonnet-4.6|Anthropic Claude Sonnet 4.6" \
+          "openai/gpt-6.3-astra|OpenAI GPT-6.3 Astra" \
+          "anthropic/claude-sonnet-5.5|Anthropic Claude Sonnet 5.5" \
           "openrouter/auto|OpenRouter Auto" \
           "__custom__|Enter another model ID"
         ;;
       minimax)
         choose_menu "Choose a model:" 1 \
+          "DeepSeek-Flash|DeepSeek Flash via MiniMax" \
+          "MiniMax-M4|MiniMax M4" \
+          "MiniMax-M3.1-Flash|MiniMax M3.1 Flash" \
           "MiniMax-M3|MiniMax M3" \
-          "MiniMax-M2.7|MiniMax M2.7" \
-          "MiniMax-M2.7-highspeed|MiniMax M2.7 Highspeed" \
-          "MiniMax-M2.5|MiniMax M2.5" \
+          "MiniMax-M4-Highspeed|MiniMax M4 Highspeed (pay-as-you-go only)" \
           "__custom__|Enter another model ID"
         ;;
       custom) MENU_VALUE="__custom__" ;;

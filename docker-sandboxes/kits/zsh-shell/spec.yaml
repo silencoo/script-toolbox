@@ -1,10 +1,10 @@
-schemaVersion: "1"
+schemaVersion: "2"
 kind: mixin
 name: zsh-shell
 displayName: Productive sandbox workspace
 description: Installs a productive zsh workspace, modern CLI tools, and the script-toolbox agent helpers
 
-caps:
+permissions:
   network:
     allow:
       - github.com
@@ -18,7 +18,7 @@ environment:
     LANG: "C.UTF-8"
     LC_ALL: "C.UTF-8"
 
-commands:
+setup:
   install:
     - command: |
         set -eu

@@ -2046,3 +2046,24 @@ test("Provider actions plan/apply one source and synchronize only after explicit
     "workspace", "agent", "pull", "--profile", "gateway", "--yes", "--json"
   ]);
 });
+
+test("a selected model is previewed without --yes and applied only after confirmation", async () => {
+  const calls = [];
+  const controller = createController({
+    agentRoot: "/agent",
+    runner: async (_executable, args, options) => {
+      calls.push({ args, options });
+      return { code: 0, stdout: '{"ready":true}', stderr: "" };
+    },
+    remoteWorkspace: {}
+  });
+  const selection = { selection: "minimax-cn", target: "claude", source: "builtin", model: "DeepSeek-Flash" };
+  const args = ["provider", "use", "minimax-cn", "--target", "claude", "--json", "--model", "DeepSeek-Flash"];
+  const preview = await controller.action("provider-plan", selection);
+  assert.match(preview.detail, /No client file was changed/);
+  assert.deepEqual(calls[0].args, args);
+  assert.equal(calls[0].options.timeoutMs, undefined);
+  assert.equal((await controller.action("provider-apply", selection)).ok, true);
+  assert.deepEqual(calls[1].args, [...args, "--yes"]);
+  assert.equal(calls[1].options.timeoutMs, 0);
+});

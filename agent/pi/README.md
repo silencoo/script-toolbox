@@ -6,13 +6,16 @@ package and configures a mainstream or custom provider:
 
 | Provider | Default model | Pi API adapter |
 |---|---|---|
-| Anthropic | `claude-sonnet-4-6` | Anthropic Messages |
-| OpenAI | `gpt-5.6` | OpenAI Responses |
-| Google Gemini | `gemini-3.6-flash` | Google Generative AI |
-| DeepSeek | `deepseek-v4-pro` | OpenAI Chat Completions |
-| OpenRouter | `openai/gpt-5.6` | OpenAI Chat Completions |
-| MiniMax China/global | `MiniMax-M3` | Anthropic Messages |
+| Anthropic | `claude-opus-5-5` | Anthropic Messages |
+| OpenAI | `gpt-6.3-astra` | OpenAI Responses |
+| Google Gemini | `gemini-4-neon` | Google Generative AI |
+| DeepSeek | `deepseek-flash` | OpenAI Chat Completions |
+| OpenRouter | `openai/gpt-6.3-astra` | OpenAI Chat Completions |
+| MiniMax China/global | `DeepSeek-Flash` | Anthropic Messages |
 | Custom | user supplied | Chat, Responses, Anthropic, or Google |
+
+MiniMax also offers `MiniMax-M4`, `MiniMax-M3.1-Flash`, and `MiniMax-M3`.
+`MiniMax-M4-Highspeed` is available with pay-as-you-go billing only. All use the selected MiniMax region and credential.
 
 Pi currently requires Node.js `22.19.0` or newer. Setup installs the npm package
 with `--ignore-scripts`, matching the upstream installation guidance.
@@ -34,7 +37,7 @@ agentctl provider use openrouter --target pi \
 agentctl provider list --target pi
 agentctl provider plan google-gemini --target pi
 agentctl provider use google-gemini --target pi \
-  --model gemini-3.6-flash --secret-file /secure/gemini-api-key --yes
+  --model gemini-4-neon --secret-file /secure/gemini-api-key --yes
 
 agentctl provider create work-gateway \
   --protocol openai_responses --base-url https://gateway.example.com/v1 \

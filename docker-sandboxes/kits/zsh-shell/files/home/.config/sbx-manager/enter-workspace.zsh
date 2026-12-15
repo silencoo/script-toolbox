@@ -1,6 +1,5 @@
-# Enter the primary sbx workspace through a short, stable logical path. The
-# kit-add recreate flow cannot apply commands.startup or commands.initFiles, so
-# discover and remember the restored workspace from the first shell entry.
+# Discover and remember the primary workspace on first shell entry so the
+# stable path works on both new and refreshed sandboxes.
 _sbx_workspace_file="$HOME/.config/sbx-manager/workspace"
 _sbx_workspace_link_ready=0
 _sbx_workspace_target=''

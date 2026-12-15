@@ -73,7 +73,11 @@ when the local Store does not exist. The view resolves each selection for
 Claude Code, Codex, OpenCode, or Pi using the current operating-system overlay,
 then shows exact protocol, endpoint, requested/outbound model IDs, Secret
 presence, compatibility, and device-local applied state. Each client has its
-own target color. `p` plans and `a` applies only the selected profile and target.
+own target color. Press `m` to cycle through a local or built-in profile's model
+choices. Cycling back to the saved model clears the pending choice. Press `p`
+to preview the selected model, then `a` and `y` to apply it to that client.
+Changing profiles, clients, or sections clears the pending choice. Download a
+Workspace-only profile before changing its model.
 For OpenCode, a `native auth` marker reports a matching credential from the
 client's own auth store even when the portable agentctl Secret is absent.
 `native-current` additionally means OpenCode's global model selects that
@@ -242,6 +246,7 @@ the remote snapshot itself cannot be opened.
 | Snippets: `c` | Copy the selected local snippet without rendering it |
 | `u` | Roll back a preset transaction |
 | Agents: `c` / `p` / Enter | Open unified Providers for the selected agent |
+| Providers: `m` | Cycle models for the selected profile and client |
 | Agents: `x` | Confirm removal of agentctl-owned provider configuration |
 | Accounts: `a` / Enter | Confirm switch to the selected saved official account |
 | Accounts: `x` | Delete the selected non-current account snapshot |

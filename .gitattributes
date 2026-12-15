@@ -1,5 +1,6 @@
 # Docker copies these files into Linux sandboxes, where CRLF breaks zsh.
 docker-sandboxes/kits/zsh-shell/** text eol=lf
+docker-sandboxes/kits/agy/** text eol=lf
 proxy/mihomo-console/*.py text eol=lf
 proxy/mihomo-console/*.sh text eol=lf
 proxy/mihomo-console/*.yaml text eol=lf

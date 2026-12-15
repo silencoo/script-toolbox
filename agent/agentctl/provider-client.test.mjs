@@ -86,6 +86,31 @@ test("provider Secrets prefer stored values and resolve only exact or uppercase 
   }
 });
 
+test("MiniMax presets use the regional MiniMax key and endpoint for all models", () => {
+  const models = ["DeepSeek-Flash", "MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3", "MiniMax-M4-Highspeed"];
+  for (const [name, host] of [["minimax-cn", "api.minimaxi.com"], ["minimax-global", "api.minimax.io"]]) {
+    const entry = builtinProvider(name);
+    assert.equal(entry.profile.models.default, "DeepSeek-Flash");
+    assert.equal(entry.profile.endpoint, `https://${host}/anthropic`);
+    assert.equal(entry.profile.auth.secret, "minimax_api_key");
+    for (const target of ["claude", "opencode", "pi"]) {
+      assert.deepEqual(entry.models[target], models);
+    }
+    assert.deepEqual(builtinModelContext(name, "claude", "MiniMax-M4"), {
+      window_tokens: 512_000,
+      auto_compact_tokens: 448_000
+    });
+    assert.deepEqual(builtinModelContext(name, "claude", "MiniMax-M4-Highspeed"),
+      builtinModelContext(name, "claude", "MiniMax-M4"));
+    for (const model of ["MiniMax-M3.1-Flash", "MiniMax-M3", "DeepSeek-Flash"]) {
+      assert.deepEqual(builtinModelContext(name, "claude", model), {
+        window_tokens: 1_000_000,
+        auto_compact_tokens: 500_000
+      });
+    }
+  }
+});
+
 test("MiniMax TUI list, plan and use accept environment keys without persisting or printing them", async () => {
   for (const variable of ["minimax_api_key", "MINIMAX_API_KEY"]) {
     const root = await mkdtemp(join(tmpdir(), "provider-env-test-"));
@@ -118,6 +143,9 @@ test("MiniMax TUI list, plan and use accept environment keys without persisting 
         }
       }
       assert.equal(command(["use", "minimax-cn", "--target", "claude"]).ready, true);
+      const preview = command(["use", "minimax-global", "--target", "claude"]);
+      assert.equal(preview.plans[0].outbound_model, "DeepSeek-Flash");
+      assert.equal(preview.plans[0].endpoint, "https://api.minimax.io/anthropic");
       await assert.rejects(readFile(paths(root).store), { code: "ENOENT" });
       await assert.rejects(readFile(paths(root).secrets), { code: "ENOENT" });
 
@@ -143,6 +171,15 @@ test("MiniMax TUI list, plan and use accept environment keys without persisting 
       const temporaryKey = await readFile(environment.TEST_KEY_PATH, "utf8");
       await assert.rejects(readFile(temporaryKey), { code: "ENOENT" });
       assert.deepEqual(command(["status"]).missing_secrets, []);
+
+      command(["use", "minimax-global", "--target", "claude", "--model", "MiniMax-M3", "--yes"]);
+      const saved = command(["list", "--target", "claude"]).find((row) => row.name === "minimax-global");
+      assert.equal(saved.outbound_model, "MiniMax-M3");
+      assert.ok(saved.models_available.includes("DeepSeek-Flash"));
+      assert.equal(saved.context_window_tokens, 1_000_000);
+      const switched = command(["use", "minimax-global", "--target", "claude", "--model", "MiniMax-M4"]);
+      assert.equal(switched.plans[0].context.window_tokens, 512_000);
+      assert.equal(switched.plans[0].context.auto_compact_tokens, 448_000);
 
       const noKey = { ...environment, minimax_api_key: undefined, MINIMAX_API_KEY: undefined };
       assert.equal(command(["plan", "minimax-cn", "--target", "claude"], 1, noKey).ready, false);
@@ -184,14 +221,36 @@ test("built-in context metadata is exact-model scoped", () => {
   );
 });
 
-test("unwanted built-ins stay available explicitly but are hidden from the default catalog", () => {
+test("direct APIs are visible and alternate routes remain available by name", () => {
   const visible = new Set(builtinProviderCatalog().map((entry) => entry.name));
-  for (const name of ["anthropic-api", "openai-api", "openrouter", "minimax-global"]) {
+  for (const name of ["openrouter", "minimax-global"]) {
     assert.equal(visible.has(name), false);
     assert.equal(builtinProvider(name)?.name, name);
   }
-  assert.equal(visible.has("deepseek"), true);
-  assert.equal(visible.has("minimax-cn"), true);
+  assert.deepEqual(visible, new Set(["anthropic-api", "openai-api", "deepseek", "google-gemini", "minimax-cn"]));
+});
+
+test("setup menus and advertised model IDs agree with the agentctl catalog", async () => {
+  const names = {
+    "anthropic-api": "anthropic", "openai-api": "openai", "google-gemini": "google",
+    "minimax-cn": "minimax-cn", "minimax-global": "minimax-global", deepseek: "deepseek", openrouter: "openrouter"
+  };
+  for (const [name, alias] of Object.entries(names)) {
+    const entry = builtinProvider(name);
+    for (const [target, models] of Object.entries(entry.models)) {
+      const client = target === "claude" ? "claude-code" : target;
+      const script = await readFile(new URL(`../${client}/setup.sh`, import.meta.url), "utf8");
+      const line = script.split(/\r?\n/).find((row) => row.startsWith(alias + " "));
+      const list = line.trim().split(/\s+/).slice(1).join(" ").split(", ");
+      assert.equal(list[0], `${models[0]} (default)`);
+      assert.deepEqual(list.slice(1).filter((id) => !id.startsWith("custom ")), models.slice(1));
+      assert.equal(entry.profile.targets[target]?.model || entry.profile.models.default, models[0]);
+      const menu = alias.startsWith("minimax-") ? "minimax" : alias;
+      const menuBody = script.split(`      ${menu})`).find((part) => part.trimStart().startsWith('choose_menu "Choose a model:'));
+      const menuIds = [...menuBody.split('"__custom__|')[0].matchAll(/"([^"|\s]+)\|/g)].map((match) => match[1]);
+      assert.deepEqual(menuIds, models, `${name} / ${target}`);
+    }
+  }
 });
 
 test("provider schema is strict and rejects machine state or insecure endpoints", () => {
@@ -616,18 +675,32 @@ test("unified list exposes built-ins before initialization and use materializes 
     assert.equal(deepseek.source, "builtin");
     assert.equal(deepseek.materialized, false);
     assert.equal(deepseek.status, "needs-key");
-    assert.deepEqual(deepseek.models_available, ["deepseek-v4-pro", "deepseek-v4-flash"]);
+    assert.deepEqual(deepseek.models_available, ["deepseek-flash", "deepseek-v4-pro"]);
+    assert.equal(deepseek.outbound_model, "deepseek-flash");
+    const anthropic = initial.find((entry) => entry.name === "anthropic-api");
+    assert.equal(anthropic.outbound_model, "claude-opus-5-5");
+    assert.equal(anthropic.compatible, true);
+    assert.deepEqual(anthropic.models_available, [
+      "claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-haiku-5-5"
+    ]);
     assert.equal(deepseek.context_window_tokens, 1_000_000);
     assert.equal(deepseek.auto_compact_tokens, null);
     assert.match(deepseek.context_label, /1,000,000 max/);
     const minimax = initial.find((entry) => entry.name === "minimax-cn");
+    assert.equal(minimax.outbound_model, "DeepSeek-Flash");
+    assert.deepEqual(minimax.models_available, [
+      "DeepSeek-Flash", "MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3", "MiniMax-M4-Highspeed"
+    ]);
     assert.equal(minimax.context_window_tokens, 1_000_000);
     assert.equal(minimax.auto_compact_tokens, 500_000);
-    assert.match(minimax.context_label, /1,000,000 max/);
+    assert.match(minimax.context_label, /1,000,000 max · compact at 500,000/);
     const codexCatalog = JSON.parse(run([
       "list", "--target", "codex", ...common(root), "--json"
     ], 0, environment).stdout);
-    assert.equal(codexCatalog.some((entry) => entry.name === "openai-api"), false);
+    const openai = codexCatalog.find((entry) => entry.name === "openai-api");
+    assert.equal(openai.outbound_model, "gpt-6.3-astra");
+    assert.equal(openai.compatible, true);
+    assert.deepEqual(openai.models_available, ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"]);
     assert.equal(codexCatalog.some((entry) => entry.name === "openrouter"), false);
 
     const nativeAuth = join(root, ".local", "share", "opencode", "auth.json");
@@ -641,6 +714,8 @@ test("unified list exposes built-ins before initialization and use materializes 
     assert.equal(opencodeOutput.includes("NATIVE-GOOGLE-SECRET-MUST-NOT-APPEAR"), false);
     const google = JSON.parse(opencodeOutput)
       .find((entry) => entry.name === "google-gemini");
+    assert.equal(google.outbound_model, "gemini-4-neon");
+    assert.deepEqual(google.models_available, ["gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen"]);
     assert.equal(google.status, "native-auth");
     assert.equal(google.secret_present, false);
     assert.equal(google.native_auth_present, true);
@@ -689,16 +764,16 @@ test("unified list exposes built-ins before initialization and use materializes 
     assert.equal(materialized.applied, true);
     assert.equal(materialized.secret_present, true);
 
-    const flash = JSON.parse(run([
-      "use", "deepseek", "--target", "claude", "--model", "deepseek-v4-flash",
+    const pro = JSON.parse(run([
+      "use", "deepseek", "--target", "claude", "--model", "deepseek-v4-pro",
       ...common(root), "--skip-validate", "--yes", "--json"
     ], 0, environment).stdout);
-    assert.deepEqual(flash.applied, ["claude"]);
-    const flashProfile = JSON.parse(run([
+    assert.deepEqual(pro.applied, ["claude"]);
+    const proProfile = JSON.parse(run([
       "resolve", "deepseek", "--target", "claude", ...common(root), "--json"
     ]).stdout);
-    assert.equal(flashProfile.outbound_model, "deepseek-v4-flash");
-    assert.deepEqual(flashProfile.context, {
+    assert.equal(proProfile.outbound_model, "deepseek-v4-pro");
+    assert.deepEqual(proProfile.context, {
       window_tokens: 1_000_000,
       auto_compact_tokens: null
     });

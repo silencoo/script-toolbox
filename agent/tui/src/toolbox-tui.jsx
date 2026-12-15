@@ -17,6 +17,7 @@ import {
   componentSummary,
   componentTargetState,
   cycleProviderPanel,
+  nextProviderModel,
   cycleTarget,
   filterMcpServerEntries,
   filterSkillEntries,
@@ -94,7 +95,7 @@ Keys:
   u                                 Roll back a preset
   Agents: i install CLI · c / p / Enter unified Providers · x remove owned config
   Accounts: a/Enter switch · x delete saved account
-  Providers: v views · p plan · a apply · u upload · d download/merge · i incompatible
+  Providers: v views · m model · p plan · a apply · u upload · d download/merge · i incompatible
   Providers (Codex): S observer start/stop · A attach/detach
   MCP: l/w panes · / search · e/x filters · m batch · Space toggle
   Skills: l/w panes · / search · e enabled · m batch · Space toggle
@@ -536,7 +537,7 @@ function ProviderPanelTabs({ value }) {
   );
 }
 
-function ProvidersView({ snapshot, surface, selected, target, showIncompatible, panelMode }) {
+function ProvidersView({ snapshot, surface, selected, target, showIncompatible, panelMode, modelOverride }) {
   const shortTerminal = Boolean(process.stdout.rows && process.stdout.rows < 34);
   const allEntries = providerEntries(surface.local, surface.cloud, { includeIncompatible: true });
   const entries = showIncompatible
@@ -586,6 +587,7 @@ function ProvidersView({ snapshot, surface, selected, target, showIncompatible, 
         </Box>
       )}
       <ProviderPanelTabs value={panelMode} />
+      {modelOverride && <Text color="yellow">Pending model · {modelOverride} · p preview · a apply</Text>}
       {profilesVisible && runtime && !shortTerminal && (
         <Box flexDirection="column" marginTop={1}>
           {target === "codex" && (
@@ -741,11 +743,11 @@ function ProvidersView({ snapshot, surface, selected, target, showIncompatible, 
       {(dashboard.errors || []).map((error) => <ErrorText key={error} value={error} />)}
       {shortTerminal ? (
         <Text color="gray">
-          ↑/↓ select · <Text color="cyan" bold>p</Text>/<Text color="magenta" bold>a</Text> plan/apply · <Text color="yellow" bold>i</Text> filter · <Text color="cyan" bold>v</Text> view · <Text color="green" bold>u</Text>/<Text color="blue" bold>d</Text> sync
+          ↑/↓ select · m model · <Text color="cyan" bold>p</Text>/<Text color="magenta" bold>a</Text> plan/apply · <Text color="yellow" bold>i</Text> filter · <Text color="cyan" bold>v</Text> view · <Text color="green" bold>u</Text>/<Text color="blue" bold>d</Text> sync
         </Text>
       ) : (<>
         <Text color="gray">
-          ↑/↓ profile · <Text color="cyan" bold>p</Text> plan · <Text color="magenta" bold>a</Text> apply · <Text color="yellow" bold>i</Text> incompatible · <Text color="cyan" bold>v</Text> next view
+          ↑/↓ profile · <Text color="cyan" bold>m</Text> model · <Text color="cyan" bold>p</Text> plan · <Text color="magenta" bold>a</Text> apply · <Text color="yellow" bold>i</Text> incompatible · <Text color="cyan" bold>v</Text> next view
         </Text>
         <Text color="gray">
           <Text color="green" bold>u</Text> keep Local → Workspace · <Text color="blue" bold>d</Text> keep Workspace → Local
@@ -1512,7 +1514,7 @@ function Help() {
         Agents: <Text color="cyan" bold>i</Text> install CLI · <Text color="cyan" bold>c/p/Enter</Text> Providers · <Text color="red" bold>x</Text> remove owned config
       </Text>
       <Text>Accounts: ↑/↓ select · a/Enter switch or refresh · x delete non-current snapshot</Text>
-      <Text>Providers: ↑/↓ select · p plan · a apply · u upload · d download/merge · i incompatible · v next view</Text>
+      <Text>Providers: ↑/↓ select · m model · p plan · a apply · u upload · d download/merge · i incompatible · v next view</Text>
       <Text>Providers (Codex): S start/stop subscription observer · A attach/detach · y confirms every lifecycle change</Text>
       <Text>MCP: l local · w Workspace · / search · e enabled · x problems · g group</Text>
       <Text>MCP: Space toggle · m batch · a apply staged · c clear · s save · S update · u backup</Text>
@@ -1534,6 +1536,7 @@ export function App({ initialSection, controller, onLaunch }) {
   const [section, setSection] = useState(initialSection);
   const [target, setTarget] = useState("codex");
   const [providerTarget, setProviderTarget] = useState("codex");
+  const [modelOverride, setModelOverride] = useState("");
   const [providerPanel, setProviderPanel] = useState("summary");
   const [skillsTarget, setSkillsTarget] = useState("codex");
   const [snapshot, setSnapshot] = useState(null);
@@ -1841,6 +1844,9 @@ export function App({ initialSection, controller, onLaunch }) {
   ] || null;
   const selectedProviderName = selectedProvider?.name || "";
   const selectedProviderSource = selectedProvider?.source || "local";
+  useEffect(() => {
+    setModelOverride("");
+  }, [section, providerTarget, selectedProviderName, selectedProviderSource, selectedProvider?.requestedModel]);
   const selectedSnippet = mergedSnippets[clampSelection(componentSelected.snippets, mergedSnippets.length)] || null;
   const selectedRemote = section === "snippets"
     ? selectedSnippet?.remote ? selectedSnippet.name : ""
@@ -2131,6 +2137,7 @@ export function App({ initialSection, controller, onLaunch }) {
           ? selectedProviderSource
           : snapshot?.presetSource || "local"),
         target: actionTarget,
+        model: payload.model || "",
         changes: payload.changes || [],
         replace: action === "mcp-profile-update",
         force: payload.force === true,
@@ -2138,6 +2145,7 @@ export function App({ initialSection, controller, onLaunch }) {
         skipLocalInitialization: payload.skipLocalInitialization === true,
         acceptSkillDrift: payload.acceptSkillDrift || null
       });
+      if (result.ok && action === "provider-apply") setModelOverride("");
       const firstDetailLine = String(result.detail || "").split("\n")[0];
       if (!result.ok && ["mcp-apply", "skills-apply"].includes(action) &&
           result.data?.localInitializationRequired &&
@@ -2579,6 +2587,14 @@ export function App({ initialSection, controller, onLaunch }) {
         : "Showing incompatible Providers for inspection.");
       return;
     }
+    if (section === "providers" && input === "m") {
+      const next = nextProviderModel(selectedProvider, modelOverride);
+      setLastOutput(null);
+      setModelOverride(next);
+      setMessage(next ? `Selected ${next} for ${selectedProviderName}.`
+        : modelOverride ? "Using the saved model." : "No alternate local models for this profile.");
+      return;
+    }
     if (section === "providers" && (input === "v" || input === "V")) {
       const next = cycleProviderPanel(providerPanel);
       setProviderPanel(next);
@@ -2864,6 +2880,11 @@ export function App({ initialSection, controller, onLaunch }) {
       setConfirm({
         action,
         selection,
+        ...(action === "provider-apply" ? {
+          source: selectedProviderSource,
+          model: modelOverride,
+          detail: `Model · ${modelOverride || selectedProvider.requestedModel}`
+        } : {}),
         ...(action === "agent-install" ? {
           detail: "Download and install the CLI if missing. No API key is required.\nConfigure its Provider or sign in after installation."
         } : {}),
@@ -2875,7 +2896,7 @@ export function App({ initialSection, controller, onLaunch }) {
         )
       });
     } else {
-      void executeAction(action);
+      void executeAction(action, action === "provider-plan" ? { model: modelOverride } : {});
     }
   });
 
@@ -2892,6 +2913,7 @@ export function App({ initialSection, controller, onLaunch }) {
         target={providerTarget}
         showIncompatible={showIncompatibleProviders}
         panelMode={providerPanel}
+        modelOverride={modelOverride}
       />
     );
     if (section === "mcp") content = (

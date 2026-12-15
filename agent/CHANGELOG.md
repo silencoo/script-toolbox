@@ -1,5 +1,24 @@
 # Changelog — agent/
 
+## 2026-12-16 — Provider model updates
+
+- Added OpenAI and Anthropic APIs to the visible catalog. New profiles use
+  GPT-6.3 Astra and Claude Opus 5.5. Updated the OpenRouter model IDs.
+- Switched new Google and DeepSeek profiles to Gemini 4 Neon and
+  `deepseek-flash`. Added support for the Google protocol when applying
+  a provider through agentctl to OpenCode.
+- Added optional MiniMax M4 Highspeed for pay-as-you-go accounts. It uses
+  the same Claude Code limits as M4.
+
+## 2026-12-16 — MiniMax models and TUI model selection
+
+- New MiniMax profiles in both regions default to `DeepSeek-Flash` with
+  the existing MiniMax credential. M4, M3.1 Flash and M3 remain available.
+- For Claude Code, the M4 preset uses a 512,000-token context limit and a
+  448,000-token auto-compact window in both regions.
+- Press `m` in Providers to choose a model, `p` to preview, and `a` to review
+  and confirm the change. Existing profiles keep their saved model.
+
 ## 2026-09-29 — Let slow TUI installations finish
 
 - Removed the TUI's fixed process deadlines for Provider setup and CLI
