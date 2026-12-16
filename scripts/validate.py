@@ -4,6 +4,7 @@ import argparse
 import os
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 import sys
 
@@ -94,9 +95,13 @@ def validate(component, install=False, containers=False):
             run('git', 'diff', '--exit-code', '--', 'agent/tui/dist')
             run('bash', 'agent/test.sh')
         else:
-            node_tests('agent', exclude=('toolbox-store',))
-            run('bash', 'agent/tests/windows-git-bash-smoke.sh')
+            # A bare "bash" can resolve to System32's WSL launcher before PATH.
+            bash = shutil.which('bash.exe')
+            if not bash or Path(bash).parent.name.lower() == 'system32':
+                raise RuntimeError('Run agent validation from Git Bash on Windows')
+            run(bash, 'agent/tests/windows-git-bash-smoke.sh')
             run('powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'agent/tests/install-commands-powershell-test.ps1')
+            node_tests('agent', exclude=('toolbox-store',))
         run('node', 'agent/tui/dist/toolbox-tui.mjs', '--help')
         for directory in sorted((ROOT / 'agent/promptctl').rglob('tests')):
             if (windows and 'claude' in directory.parts) or EXCLUDED.intersection(directory.parts):

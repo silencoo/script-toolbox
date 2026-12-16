@@ -52,6 +52,17 @@ class DiscoveryTests(unittest.TestCase):
             validation.validate("agent", install=True)
         run.assert_any_call("npm", "ci", cwd=validation.ROOT / "agent/toolbox-store")
 
+    def test_windows_agent_uses_resolved_git_bash_and_rejects_wsl(self):
+        bash = 'C:/Program Files/Git/bin/bash.exe'
+        with patch.object(validation.sys, 'platform', 'win32'), patch.object(validation, 'run') as run, \
+                patch.object(validation.shutil, 'which', return_value=bash) as which:
+            validation.validate('agent')
+            which.assert_called_once_with('bash.exe')
+            run.assert_any_call(bash, 'agent/tests/windows-git-bash-smoke.sh')
+            which.return_value = 'C:/Windows/System32/bash.exe'
+            with self.assertRaisesRegex(RuntimeError, 'Git Bash'):
+                validation.validate('agent')
+
     def test_browser_projects_are_validated_in_their_new_categories(self):
         with patch.object(validation, 'syntax'), patch.object(validation, 'npm'), \
                 patch.object(validation, 'node_tests') as tests:
