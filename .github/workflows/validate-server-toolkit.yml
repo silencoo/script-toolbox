@@ -31,6 +31,6 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install shell test dependencies
-        run: sudo apt-get update && sudo apt-get install -y zsh
+        run: sudo apt-get update && sudo apt-get install -y zsh jq
       - name: Validate server-toolkit
         run: python scripts/validate.py server-toolkit --install

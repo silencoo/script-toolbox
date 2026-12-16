@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { isDeepStrictEqual } from "node:util";
 import { randomUUID } from "node:crypto";
 import {
   chmod,
@@ -29,6 +30,7 @@ import {
 
 const MAX_CATALOG_BYTES = 5 * 1024 * 1024;
 const BUNDLED_PRESETS = Object.freeze({
+  openai: fileURLToPath(new URL("../pricing/openai-gpt-6-2026-12-16.json", import.meta.url)),
   "openai-gpt-5.6": fileURLToPath(new URL(
     "../pricing/openai-gpt-5.6-2026-08-14.json",
     import.meta.url
@@ -46,7 +48,7 @@ function usage() {
   process.stdout.write(`agentctl pricing — versioned fixed-decimal model pricing
 
 Usage:
-  agentctl pricing init (--version <version> | --preset openai-gpt-5.6) [--yes]
+  agentctl pricing init (--version <version> | --preset <name>) [--yes]
   agentctl pricing status [--json]
   agentctl pricing list [--json]
   agentctl pricing show <rate-id> [--json]
@@ -78,7 +80,10 @@ Usage options:
   --service-tier <standard|fast>    Tier used for this request.
   --at <ISO timestamp>              Pricing instant (default: now).
 
-Bundled preset:
+Bundled presets:
+  openai                            2026-12-16 GPT-6 Standard/Fast plus historical
+                                    GPT-5.6 rates. Upgrades unchanged 5.6 catalogs.
+                                    Custom catalogs are preserved.
   openai-gpt-5.6                    Versioned 2026-08-14 official snapshot for
                                       GPT-5.6 Sol/Terra/Luna, Standard/Fast,
                                       and short/long context. Never auto-updates.
@@ -259,7 +264,10 @@ function catalogVersion(catalog, requested) {
 
 async function init(options) {
   const existing = await loadPricingCatalog(options.pricingPath, { allowMissing: true });
-  if (existing) {
+  // Only migrate an exact, unedited copy of the previous bundled snapshot.
+  const legacy = options.preset === "openai"
+    ? await loadPricingCatalog(BUNDLED_PRESETS["openai-gpt-5.6"]) : null;
+  if (existing && !isDeepStrictEqual(existing, legacy)) {
     const result = { ok: true, changed: false, preview: !options.yes, catalog: options.pricingPath };
     emit(result, options, [`Pricing catalog already exists: ${options.pricingPath}`]);
     return result;
@@ -270,12 +278,17 @@ async function init(options) {
   let catalog;
   if (options.preset) {
     const presetPath = BUNDLED_PRESETS[options.preset];
-    if (!presetPath) {
+    if (!Object.hasOwn(BUNDLED_PRESETS, options.preset)) {
       throw new PricingClientError(
         `unknown pricing preset '${options.preset}'; available: ${Object.keys(BUNDLED_PRESETS).join(", ")}`
       );
     }
     catalog = structuredClone(await loadPricingCatalog(presetPath));
+    if (legacy) {
+      catalog.effective_at = legacy.effective_at;
+      catalog.rates = { ...legacy.rates, ...catalog.rates };
+      validatePricingCatalog(catalog);
+    }
   } else {
     if (!options.version) throw new PricingClientError("pricing init requires --version or --preset");
     catalog = newPricingCatalog({
@@ -287,7 +300,7 @@ async function init(options) {
   const result = { ok: true, changed: options.yes, preview: !options.yes, catalog: options.pricingPath, value: catalog };
   if (options.yes) await writeCatalog(options.pricingPath, catalog);
   emit(result, options, [
-    `${options.yes ? "Created" : "[preview] create"} pricing catalog ${catalog.version} at ${options.pricingPath}`,
+    `${options.yes ? (existing ? "Updated" : "Created") : (existing ? "[preview] update" : "[preview] create")} pricing catalog ${catalog.version} at ${options.pricingPath}`,
     ...(options.yes ? [] : ["Re-run with --yes to apply."])
   ]);
   return result;

@@ -177,7 +177,7 @@ confirm_action() { return 0; }
 atomic_install_file() { cp "$2" "$1"; echo INSTALLED; }
 reload_ssh_service() {
     if [ "$BREAK_RELOAD" = 1 ]; then
-        sed -i 's/^PasswordAuthentication no$/PasswordAuthentication yes/' "$TEST_TMP/sshd_config"
+        sed -i.bak 's/^PasswordAuthentication no$/PasswordAuthentication yes/' "$TEST_TMP/sshd_config"
     fi
 }
 rollback_last_operation() { cp "$TEST_TMP/original" "$TEST_TMP/sshd_config"; echo ROLLED_BACK; }

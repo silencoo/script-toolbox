@@ -311,3 +311,31 @@ test("pricing CLI previews mutations and calculates without floating point", asy
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("OpenAI snapshot upgrades only an unchanged legacy catalog and prices both bands", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "pricing-upgrade-"));
+  try {
+    const path = join(dir, "pricing.json");
+    const call = (...args) => JSON.parse(run([...args, "--pricing", path, "--json"]).stdout);
+    call("init", "--preset", "openai-gpt-5.6", "--yes");
+    const before = await readFile(path, "utf8");
+    assert.equal(call("init", "--preset", "openai").preview, true);
+    assert.equal(await readFile(path, "utf8"), before);
+    const upgraded = call("init", "--preset", "openai", "--yes").value;
+    assert.equal(Object.keys(upgraded.rates).length, 28);
+    assert.equal(call("init", "--preset", "openai", "--yes").changed, false);
+    const cost = (model, tokens, tier) => call("calculate", "openai-api", model,
+      "--at", "2026-12-16T01:00:00Z", "--service-tier", tier,
+      "--input-tokens", String(tokens), "--output-tokens", "100").cost;
+    assert.equal(cost("gpt-6.3-astra", 1000, "standard").total, "0.012");
+    for (const model of ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"]) {
+      assert.match(cost(model, 272000, "standard").rate_id, /-standard-short$/);
+      assert.match(cost(model, 272001, "priority").rate_id, /-fast-long$/);
+    }
+    call("set", "custom", "--model", "example", "--input", "1", "--output", "2",
+      "--source", "local", "--yes");
+    const custom = await readFile(path, "utf8");
+    assert.equal(call("init", "--preset", "openai", "--yes").changed, false);
+    assert.equal(await readFile(path, "utf8"), custom);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

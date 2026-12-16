@@ -3,11 +3,21 @@
 `agentctl pricing` keeps price provenance separate from Provider profiles and
 from local Secrets. Every rate names its source, effective instant, exact model
 ID, processing tier, context interval, and optional provider-profile scope.
-The repository includes one explicitly versioned OpenAI GPT-5.6 snapshot; it is
-never treated as a silently updating or permanently current price feed.
+The 2026-12-16 [OpenAI snapshot](https://developers.openai.com/api/docs/pricing/)
+covers GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra and GPT-6 Luna. Estimates use
+Standard or Fast USD rates, including 30-minute cache writes. Other retention
+periods and regional premiums are outside this estimate. GPT-6 rates apply from
+the snapshot date. Bootstrap also retains the earlier GPT-5.6 rates. It upgrades
+only an unchanged legacy snapshot and preserves customized catalogs.
 
 ```bash
-# The bundled snapshot covers only current GPT-5.6 Sol/Terra/Luna.
+# Preview and apply the combined snapshot. Use a separate --pricing file
+# to try it alongside a custom catalog.
+agentctl pricing init --preset openai
+agentctl pricing init --preset openai --yes
+agentctl pricing calculate openai-api gpt-6.3-astra --input-tokens 1000 --output-tokens 100
+
+# Historical snapshot only
 agentctl pricing init --preset openai-gpt-5.6 --yes
 
 # Or create a fully operator-managed catalog.
@@ -47,7 +57,7 @@ cost = multiplier × (
 ) / 1,000,000
 ```
 
-For the bundled GPT-5.6 snapshot, 272,000 tokens is still short context and
+For both bundled snapshots, 272,000 tokens is still short context and
 272,001 or more selects long-context rates for the full request. Model matching
 is exact and never guesses from words such as `sol`, `terra`, `luna`, or `gpt`.
 

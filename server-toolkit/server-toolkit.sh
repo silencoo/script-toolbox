@@ -2352,7 +2352,7 @@ overview_ssh_auth_summary() {
 overview_ssh_value() {
     local effective="$1" key="$2"
     printf '%s\n' "$effective" | awk -v wanted="$key" '
-        $1 == wanted {
+        tolower($1) == tolower(wanted) {
             if (joined != "") joined = joined ", "
             joined = joined $2
         }
@@ -3153,7 +3153,7 @@ function action_configure_firewall() {
     fi
     
     local ssh_port allow_web
-    ssh_port="$(sshd -T 2>/dev/null | awk '$1 == "port" {print $2; exit}')"
+    ssh_port="$(sshd -T 2>/dev/null | awk 'tolower($1) == "port" {print $2; exit}')"
     ssh_port="${ssh_port:-22}"
     validate_port "$ssh_port" || {
         ui_log_error "Unable to determine a valid SSH port" "无法确定有效 SSH 端口"
@@ -3283,7 +3283,7 @@ function action_configure_fail2ban() {
             "无法检测 SSH 端口；未修改 Fail2ban 配置"
         return 1
     fi
-    ssh_ports="$(printf '%s\n' "$ssh_config" | awk '$1 == "port" {print $2}')"
+    ssh_ports="$(printf '%s\n' "$ssh_config" | awk 'tolower($1) == "port" {print $2}')"
     [ -n "$ssh_ports" ] || return 1
     while IFS= read -r port; do validate_port "$port" || return 1; done <<< "$ssh_ports"
     ssh_ports="$(printf '%s\n' "$ssh_ports" | paste -sd, -)"
@@ -4040,6 +4040,65 @@ EOF
 
 
 
+# Write the validated selection into the caller's local version variable.
+select_runtime_version() {
+    local runtime="$1" requested="$2" choices default pattern choice
+    case "$runtime" in
+        Python) choices="3.15/3.14/3.13/3.12/3.11"; default=3.15; pattern='^3\.[0-9]+(\.[0-9]+)?$' ;;
+        Java) choices="25/21/17/11/8"; default=25; pattern='^[0-9]+$' ;;
+        .NET) choices="10.0/11.0/latest"; default=10.0; pattern='^[0-9]+\.[0-9]+$' ;;
+        Go) choices="latest/1.27/1.26"; default=latest; pattern='^1\.[0-9]+\.[0-9]+$' ;;
+        PHP) choices="system/8.5/8.4/8.3/8.2"; default=system; pattern='^8\.[0-9]+$' ;;
+        *) return 1 ;;
+    esac
+    if [ -z "$requested" ]; then
+        case "$runtime" in
+            Java) ui_log_info "Java 25 LTS" "Java 25 长期支持版" ;;
+            .NET) ui_log_info ".NET 10 LTS / 11 STS" ".NET 10 长期支持版 / 11 标准支持版" ;;
+        esac
+        ui_read choice "$runtime [$choices/custom] (default $default): " "$runtime [$choices/custom] (默认 $default): "
+        if [[ "${choice:-}" == custom || "${choice:-}" == CUSTOM ]]; then
+            ui_read choice "Version number: " "版本号: "
+            [ -n "$choice" ] || return 1
+        fi
+        requested="${choice:-$default}"
+    fi
+    case "$runtime:${requested,,}" in
+        .NET:latest) requested=11.0 ;;
+        .NET:lts) requested=10.0 ;;
+        PHP:system)
+            requested="$(apt-cache depends php-cli | sed -nE 's/.*php([0-9]+\.[0-9]+)-cli.*/\1/p' | head -1)"
+            ;;
+        Go:*)
+            requested="${requested#go}"
+            case "${requested,,}" in
+                latest|1.27|1.26)
+                    local series="$requested" metadata
+                    if [ "$DRY_RUN" = 1 ]; then
+                        ui_log_info "[DRY RUN] Go $series (sample filename)" "[DRY RUN] Go $series（示例文件名）"
+                        if [ "$series" = 1.26 ]; then requested=1.26.12; else requested=1.27.5; fi
+                    else
+                        metadata="$(mktemp /tmp/init-go-versions.XXXXXX)" || return 1
+                        register_temp_file "$metadata"
+                        download_file "https://go.dev/dl/?mode=json" "$metadata" "$(ui_text 'Go stable releases' 'Go 稳定版本')" || return 1
+                        [[ "${series,,}" == latest ]] && series=""
+                        requested="$(jq -er --arg prefix "${series:+$series.}" '
+                            first(.[] | select(.stable == true) | .version | ltrimstr("go") |
+                                select(startswith($prefix))) // empty' "$metadata")" || {
+                            ui_log_error "No matching stable Go release" "没有匹配的 Go 稳定版本"
+                            return 1
+                        }
+                    fi
+                    ;;
+            esac ;;
+    esac
+    [[ "$requested" =~ $pattern ]] || {
+        ui_log_error "Invalid or unavailable $runtime version" "$runtime 版本无效或不可用"
+        return 1
+    }
+    version="$requested"
+}
+
 # --- Runtime 管理器：通用安装接口 ---
 function install_runtime() {
     local runtime=$1
@@ -4157,18 +4216,7 @@ function install_nodejs() {
         fi
         
         ui_log_info "Existing Node.js installation detected: $current_version" "检测到已安装 Node.js: $current_version"
-        ui_log_info "Existing Node.js installation detected: $current_version" "检测到已安装 Node.js: $current_version"
-        if confirm_action "$(ui_text "Reinstall Node.js?" "是否重新安装 Node.js?")" "n"; then
-            ui_log_info "Removing the existing Node.js installation..." "卸载现有 Node.js..."
-            
-            # NVM uninstall
-            local uninstall_cmd="export NVM_DIR=\"$INSTALL_HOME/.nvm\"; if [ -s \"\$NVM_DIR/nvm.sh\" ]; then source \"\$NVM_DIR/nvm.sh\"; nvm uninstall node; fi"
-            run_as_user "$uninstall_cmd" >> "$LOG_FILE" 2>&1
-            
-            # Apt remove (failsafe)
-            apt-get remove -y nodejs npm 2>/dev/null || true
-        else
-            printf '%b\n' "${YELLOW}$(ui_text 'Using default: n (cancel reinstall)' '使用默认值: n (取消重装)')${PLAIN}"
+        if ! confirm_action "$(ui_text "Install another Node.js version?" "继续安装 Node.js？")" "n"; then
             ui_log_info "Keeping the existing Node.js installation" "保持现有 Node.js 安装"
             return 0
         fi
@@ -4187,7 +4235,7 @@ function install_nodejs() {
         ui_log_info "Existing NVM installation detected" "检测到已安装 NVM"
     else
         ui_log_info "Installing NVM..." "安装 NVM..."
-        local nvm_version="v0.40.4"
+        local nvm_version="v0.42.0"
         local nvm_repo="https://github.com/nvm-sh/nvm.git"
         local install_nvm_cmd
         install_nvm_cmd=$(shell_join git clone --depth 1 --branch "$nvm_version" "$nvm_repo" "$nvm_dir")
@@ -4337,14 +4385,14 @@ export NVM_DIR=\"$INSTALL_HOME/.nvm\"
                 ;;
             custom|CUSTOM)
                 ui_read custom_version \
-                    "Version number (for example, 18.20.0): " \
-                    "请输入版本号 (例如: 18.20.0): "
+                    "Version number (for example, 24.0.0): " \
+                    "请输入版本号 (例如: 24.0.0): "
                 if [[ "$custom_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || [[ "$custom_version" =~ ^[0-9]+\.[0-9]+$ ]]; then
                     version="v${custom_version}"
                 else
                     ui_log_warning \
-                        "Invalid version format (example: 18.20.0); using the LTS release" \
-                        "版本格式无效 (示例: 18.20.0)，将使用 LTS 版本"
+                        "Invalid version format (example: 24.0.0); using the LTS release" \
+                        "版本格式无效 (示例: 24.0.0)，将使用 LTS 版本"
                     version="lts/*"
                 fi
                 ;;
@@ -4438,6 +4486,9 @@ function install_python() {
     local version=${1:-""}
     local manager=${2:-"pyenv"}
     
+    select_runtime_version Python "$version" || return 1
+    if [ "$DRY_RUN" = 1 ]; then ui_log_info "[DRY RUN] Python $version" "[DRY RUN] Python $version"; return 0; fi
+
     # 确定安装用户
     determine_target_user
     
@@ -4456,11 +4507,7 @@ function install_python() {
         fi
         
         ui_log_info "Existing Python installation detected: $current_version" "检测到已安装 Python: $current_version"
-        ui_log_info "Existing Python installation detected: $current_version" "检测到已安装 Python: $current_version"
-        if confirm_action "$(ui_text "Reinstall Python?" "是否重新安装 Python?")" "n"; then
-            ui_log_info "Removing the existing Python installation..." "卸载现有 Python..."
-            run_as_user "rm -rf \"$INSTALL_HOME/.pyenv\""
-        else
+        if ! confirm_action "$(ui_text "Install Python with pyenv?" "使用 pyenv 安装 Python？")" "n"; then
             ui_log_info "Keeping the existing Python installation" "保持现有 Python 安装"
             return 0
         fi
@@ -4471,7 +4518,7 @@ function install_python() {
     update_apt_once
     install_packages_batch "make" "build-essential" "libssl-dev" "zlib1g-dev" \
         "libbz2-dev" "libreadline-dev" "libsqlite3-dev" "wget" "curl" "llvm" \
-        "libncurses5-dev" "libncursesw5-dev" "xz-utils" "tk-dev" "libffi-dev" \
+        "libncurses-dev" "xz-utils" "tk-dev" "libffi-dev" \
         "liblzma-dev" "python3-openssl" "git"
     
     # 安装 pyenv
@@ -4513,46 +4560,12 @@ eval \"\$(pyenv init -)\""
     # Env setup for subsequent commands
     local env_setup="export PYENV_ROOT=\"$INSTALL_HOME/.pyenv\"; export PATH=\"\$PYENV_ROOT/bin:\$PATH\"; eval \"\$(pyenv init -)\""
 
-    # 版本选择
-    if [ -z "$version" ]; then
-        printf '%b\n' ""
-        printf '%b\n' "${YELLOW}$(ui_text 'Python version:' 'Python 版本选择:')${PLAIN}"
-        printf '%b\n' "${GREEN}[3.11]${PLAIN} Python 3.11 ($(ui_text 'recommended' '推荐'))"
-        printf '%b\n' "${GREEN}[3.12]${PLAIN} Python 3.12 ($(ui_text 'latest' '最新'))"
-        printf '%b\n' "${GREEN}[3.10]${PLAIN} Python 3.10"
-        printf '%b\n' "${GREEN}[custom]${PLAIN} $(ui_text 'Custom version' '自定义版本')"
-        printf '%b\n' ""
-        ui_read version_choice \
-            "Choose a version [3.11/3.12/3.10/custom]: " \
-            "请选择版本 [3.11/3.12/3.10/custom]: "
-        
-        case "$version_choice" in
-            3.11|3.12|3.10)
-                version="$version_choice"
-                ;;
-            custom|CUSTOM)
-                ui_read custom_version \
-                    "Version number (for example, 3.9.18): " \
-                    "请输入版本号 (例如: 3.9.18): "
-                if [[ "$custom_version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-                    version="$custom_version"
-                else
-                    ui_log_warning "Invalid version format; using 3.11" "版本格式无效，使用 3.11"
-                    version="3.11"
-                fi
-                ;;
-            *)
-                version="3.11"
-                ;;
-        esac
-    fi
-    
     # 安装 Python
         ui_log_info \
             "Installing Python ${version} (this may take 10-20 minutes)..." \
             "正在安装 Python ${version}（这可能需要 10-20 分钟）..."
     
-    local install_python_cmd="$env_setup; pyenv install \"$version\"; pyenv global \"$version\""
+    local install_python_cmd="$env_setup; pyenv install -s \"$version\" && pyenv global \"$version\""
     
     if run_as_user "$install_python_cmd" >> "$LOG_FILE" 2>&1; then
         
@@ -4684,82 +4697,16 @@ function install_go() {
     
     ui_log_info "Detected system architecture: $arch (Go: $go_arch)" "检测到系统架构: $arch (Go: $go_arch)"
     
-    # 版本选择
-    if [ -z "$version" ]; then
-        printf '%b\n' ""
-        printf '%b\n' "${YELLOW}$(ui_text 'Go version:' 'Go 版本选择:')${PLAIN}"
-        printf '%b\n' "${GREEN}[latest]${PLAIN} $(ui_text 'Latest stable release (recommended)' '最新稳定版本 (推荐)')"
-        printf '%b\n' "${GREEN}[1.21]${PLAIN} Go 1.21"
-        printf '%b\n' "${GREEN}[1.22]${PLAIN} Go 1.22"
-        printf '%b\n' "${GREEN}[custom]${PLAIN} $(ui_text 'Custom version (for example, 1.21.5)' '自定义版本 (例如: 1.21.5)')"
-        printf '%b\n' ""
-        ui_read version_choice \
-            "Choose a version [latest/1.21/1.22/custom]: " \
-            "请选择版本 [latest/1.21/1.22/custom]: "
-        
-        case "$version_choice" in
-            latest|LATEST)
-                # 获取最新稳定版本
-                ui_log_info "Looking up the latest Go version..." "查询最新 Go 版本..."
-                local go_version_url="https://go.dev/VERSION?m=text"
-            if confirm_external_resource "$go_version_url" "$(ui_text "Query the latest Go version" "查询最新 Go 版本")"; then
-                    if [ "$DRY_RUN" = "1" ]; then
-                    ui_log_info \
-                        "[DRY RUN] Would skip the online version lookup and use go1.22.0" \
-                        "[DRY RUN] 跳过在线版本查询，使用默认版本 go1.22.0"
-                        version="go1.22.0"
-                    else
-                        version=$(curl -s "$go_version_url" 2>/dev/null | head -1)
-                        if [ -z "$version" ] || [[ "$version" != go* ]]; then
-                        ui_log_warning \
-                            "Unable to retrieve the latest version; using go1.22.0" \
-                            "无法获取最新版本，使用默认版本 go1.22.0"
-                            version="go1.22.0"
-                        fi
-                    fi
-                else
-                    ui_log_warning \
-                        "Online version lookup skipped; using go1.22.0" \
-                        "已跳过在线版本查询，使用默认版本 go1.22.0"
-                    version="go1.22.0"
-                fi
-                ui_log_info "Will install: $version" "将安装: $version"
-                ;;
-            1.21)
-                version="go1.21.13"  # 1.21 系列最新
-                ;;
-            1.22)
-                version="go1.22.0"   # 1.22 系列最新
-                ;;
-            custom|CUSTOM)
-                ui_read custom_version \
-                    "Version number (for example, 1.21.5): " \
-                    "请输入版本号 (例如: 1.21.5): "
-                if [[ "$custom_version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-                    version="go${custom_version}"
-                else
-                    ui_log_warning "Invalid version format; using go1.22.0" "版本格式无效，使用默认版本 go1.22.0"
-                    version="go1.22.0"
-                fi
-                ;;
-            *)
-                ui_log_warning "Invalid choice; using go1.22.0" "无效选择，使用默认版本 go1.22.0"
-                version="go1.22.0"
-                ;;
-        esac
-    else
-        if [[ "$version" != go* ]]; then
-            version="go${version}"
-        fi
-    fi
-    
+    select_runtime_version Go "$version" || return 1
+    version="go$version"
     ui_log_info "Preparing to install Go version: $version" "准备安装 Go 版本: $version"
     
     # 下载 Go
     local go_filename="${version}.linux-${go_arch}.tar.gz"
     local go_url="https://go.dev/dl/${go_filename}"
-    local download_dir="/tmp"
-    local go_tarball="${download_dir}/go-${version}.tar.gz"
+    local go_tarball
+    go_tarball="$(mktemp /tmp/init-go-archive.XXXXXX)" || return 1
+    register_temp_file "$go_tarball"
     
     ui_log_info "Downloading Go (this may take a few minutes)..." "下载 Go (这可能需要几分钟)..."
     ui_log_info "Download URL: $go_url" "下载地址: $go_url"
@@ -4935,7 +4882,7 @@ function configure_go() {
             ui_read install_air "Install air (live reload tool)? [y/N]: " "安装 air (热重载工具)? [y/N]: "
             case "$install_air" in
                 y|Y|yes|YES)
-                    go install github.com/cosmtrek/air@latest >> "$LOG_FILE" 2>&1 && \
+                    go install github.com/air-verse/air@latest >> "$LOG_FILE" 2>&1 && \
                         ui_log_success "air installation completed" "air 安装完成" || \
                         ui_log_warning "air installation failed" "air 安装失败"
                     ;;
@@ -4976,9 +4923,8 @@ function show_go_usage() {
 # --- 模块: PHP 安装 ---
 function install_php() {
     local version=${1:-""}
-    local manager=${2:-"ppa"}
-    
-    ui_log_info "Installing PHP from the Ondrej PPA..." "安装 PHP (使用 ondrej PPA)..."
+
+    ui_log_info "Checking PHP packages..." "检查 PHP 软件包..."
     
     # 检查是否已安装
     if check_runtime_installed "php"; then
@@ -4988,69 +4934,13 @@ function install_php() {
             ui_log_info "Keeping the existing PHP installation" "保持现有 PHP 安装"
             return 0
         fi
-        
-        # 危险操作确认
-        if confirm_dangerous_action \
-            "$(ui_text "Uninstall PHP" "卸载 PHP")" \
-            "$(ui_text "This will remove all installed PHP versions and extensions" "这将删除所有已安装的 PHP 版本和扩展")"; then
-            ui_log_info "Removing the existing PHP installation..." "卸载现有 PHP..."
-            apt-get remove -y 'php*' 2>/dev/null || true
-        else
-            return 0
-        fi
     fi
     
-    # 安装依赖
-    ui_log_info "Installing PHP dependencies..." "安装 PHP 依赖包..."
     update_apt_once
-    install_packages_batch "software-properties-common" "apt-transport-https" "lsb-release" "ca-certificates"
-    
-    # 添加 ondrej PPA
-    ui_log_info "Adding the Ondrej PHP PPA..." "添加 ondrej PHP PPA..."
-    if ! add-apt-repository -y ppa:ondrej/php >> "$LOG_FILE" 2>&1; then
-        ui_log_error "Failed to add the PPA" "添加 PPA 失败"
-        return 1
-    fi
-    
-    # 添加 PPA 后需要更新
-    APT_UPDATED=false
-    update_apt_once
-    
-    # 版本选择
-    if [ -z "$version" ]; then
-        printf '%b\n' ""
-        printf '%b\n' "${YELLOW}$(ui_text 'PHP version:' 'PHP 版本选择:')${PLAIN}"
-        printf '%b\n' "${GREEN}[8.2]${PLAIN} PHP 8.2 ($(ui_text 'recommended' '推荐'))"
-        printf '%b\n' "${GREEN}[8.1]${PLAIN} PHP 8.1"
-        printf '%b\n' "${GREEN}[8.0]${PLAIN} PHP 8.0"
-        printf '%b\n' "${GREEN}[7.4]${PLAIN} PHP 7.4 ($(ui_text 'legacy' '旧版'))"
-        printf '%b\n' "${GREEN}[custom]${PLAIN} $(ui_text 'Custom version' '自定义版本')"
-        printf '%b\n' ""
-        ui_read version_choice \
-            "Choose a version [8.2/8.1/8.0/7.4/custom]: " \
-            "请选择版本 [8.2/8.1/8.0/7.4/custom]: "
-        
-        case "$version_choice" in
-            8.2|8.1|8.0|7.4)
-                version="$version_choice"
-                ;;
-            custom|CUSTOM)
-                ui_read custom_version "Version number (for example, 8.3): " "请输入版本号 (例如: 8.3): "
-                if [[ "$custom_version" =~ ^[0-9]+\.[0-9]+$ ]]; then
-                    version="$custom_version"
-                else
-                    ui_log_warning "Invalid version format; using 8.2" "版本格式无效，使用 8.2"
-                    version="8.2"
-                fi
-                ;;
-            *)
-                version="8.2"
-                ;;
-        esac
-    fi
-    
-    ui_log_info "Preparing to install PHP $version..." "准备安装 PHP $version..."
-    
+    select_runtime_version PHP "$version" || return 1
+    ui_log_info "Using PHP $version from configured APT sources" "使用已配置的 APT 源安装 PHP $version"
+    if [ "$DRY_RUN" = 1 ]; then return 0; fi
+
     # 安装 PHP 核心和常用扩展
     local php_packages=(
         "php${version}"
@@ -5064,15 +4954,15 @@ function install_php() {
         "php${version}-zip"
         "php${version}-gd"
         "php${version}-redis"
-        "php${version}-opcache"
     )
+    if apt-cache show "php${version}-opcache" >/dev/null 2>&1; then php_packages+=("php${version}-opcache"); fi
     
     ui_log_info "Installing PHP $version and common extensions..." "安装 PHP $version 及常用扩展..."
-    install_packages_batch "${php_packages[@]}"
+    install_packages_batch "${php_packages[@]}" || return 1
     
     # 验证安装
-    if verify_installation "PHP" "php" "$version"; then
-        local installed_php=$(php --version | head -1)
+    if verify_installation "PHP" "php$version" "$version"; then
+        local installed_php=$("php$version" --version | head -1)
         ui_log_success "PHP installation completed: $installed_php" "PHP 安装完成: $installed_php"
         
         # 配置 PHP（可选）
@@ -5253,6 +5143,9 @@ function install_java() {
     local version=${1:-""}
     local manager=${2:-"adoptium"}
     
+    select_runtime_version Java "$version" || return 1
+    if [ "$DRY_RUN" = 1 ]; then ui_log_info "[DRY RUN] Java $version" "[DRY RUN] Java $version"; return 0; fi
+
     ui_log_info "Installing Java (Adoptium Temurin)..." "安装 Java (使用 Adoptium Temurin)..."
     
     # 检查是否已安装
@@ -5261,19 +5154,6 @@ function install_java() {
         ui_log_info "Existing Java installation detected: $current_version" "检测到已安装 Java: $current_version"
         if ! confirm_action "$(ui_text "Reinstall Java?" "是否重新安装 Java?")" "n"; then
             ui_log_info "Keeping the existing Java installation" "保持现有 Java 安装"
-            return 0
-        fi
-        
-        # 危险操作确认
-        if confirm_dangerous_action \
-            "$(ui_text "Uninstall Java" "卸载 Java")" \
-            "$(ui_text "This will remove all installed Java versions" "这将删除所有已安装的 Java 版本")"; then
-            ui_log_info "Removing the existing Java installation..." "卸载现有 Java..."
-            apt-get remove -y 'openjdk-*' 2>/dev/null || true
-            if [ -d "/usr/lib/jvm" ]; then
-                rm -rf /usr/lib/jvm/*
-            fi
-        else
             return 0
         fi
     fi
@@ -5301,37 +5181,6 @@ function install_java() {
     APT_UPDATED=false
     update_apt_once
     
-    # 版本选择
-    if [ -z "$version" ]; then
-        printf '%b\n' ""
-        printf '%b\n' "${YELLOW}$(ui_text 'Java version:' 'Java 版本选择:')${PLAIN}"
-        printf '%b\n' "${GREEN}[17]${PLAIN} Java 17 LTS ($(ui_text 'recommended' '推荐'))"
-        printf '%b\n' "${GREEN}[21]${PLAIN} Java 21 LTS ($(ui_text 'latest' '最新'))"
-        printf '%b\n' "${GREEN}[11]${PLAIN} Java 11 LTS"
-        printf '%b\n' "${GREEN}[8]${PLAIN} Java 8"
-        printf '%b\n' "${GREEN}[custom]${PLAIN} $(ui_text 'Custom version' '自定义版本')"
-        printf '%b\n' ""
-        ui_read version_choice "Choose a version [17/21/11/8/custom]: " "请选择版本 [17/21/11/8/custom]: "
-        
-        case "$version_choice" in
-            17|21|11|8)
-                version="$version_choice"
-                ;;
-            custom|CUSTOM)
-                ui_read custom_version "Version number (for example, 20): " "请输入版本号 (例如: 20): "
-                if [[ "$custom_version" =~ ^[0-9]+$ ]]; then
-                    version="$custom_version"
-                else
-                    ui_log_warning "Invalid version format; using 17" "版本格式无效，使用 17"
-                    version="17"
-                fi
-                ;;
-            *)
-                version="17"
-                ;;
-        esac
-    fi
-    
     ui_log_info "Preparing to install Java $version..." "准备安装 Java $version..."
     
     # 安装 Java
@@ -5340,11 +5189,10 @@ function install_java() {
     
     if execute_with_progress "$(ui_text "Installing Java $version" "安装 Java $version")" "apt-get install -y $java_package"; then
         # 设置 JAVA_HOME
-        local java_home=$(update-alternatives --list java 2>/dev/null | head -1 | sed 's|/bin/java||')
-        if [ -z "$java_home" ]; then
-            java_home="/usr/lib/jvm/temurin-${version}-jdk-amd64"
-        fi
-        
+        local java_home
+        java_home="$(dpkg-query -L "$java_package" | sed -n 's|/bin/java$||p' | head -1)"
+        [ -n "$java_home" ] && [ -x "$java_home/bin/java" ] || return 1
+
         # 配置环境变量
         local java_block="export JAVA_HOME=${java_home}
 export PATH=\$JAVA_HOME/bin:\$PATH"
@@ -5549,6 +5397,9 @@ function install_dotnet() {
     local version=${1:-""}
     local manager=${2:-"official"}
     
+    select_runtime_version .NET "$version" || return 1
+    if [ "$DRY_RUN" = 1 ]; then ui_log_info "[DRY RUN] .NET $version" "[DRY RUN] .NET $version"; return 0; fi
+
     ui_log_info "Installing .NET from the official repository..." "安装 .NET (使用官方安装脚本)..."
     
     # 检查是否已安装
@@ -5559,18 +5410,6 @@ function install_dotnet() {
             ui_log_info "Keeping the existing .NET installation" "保持现有 .NET 安装"
             return 0
         fi
-        
-        # 危险操作确认
-        if confirm_dangerous_action \
-            "$(ui_text "Uninstall .NET" "卸载 .NET")" \
-            "$(ui_text "This will remove all installed .NET SDKs and runtimes" "这将删除所有已安装的 .NET SDK 和运行时")"; then
-            ui_log_info "Removing the existing .NET installation..." "卸载现有 .NET..."
-            apt-get remove -y 'dotnet*' 2>/dev/null || true
-            rm -rf /usr/share/dotnet
-            rm -rf /etc/dotnet
-        else
-            return 0
-        fi
     fi
     
     # 安装依赖
@@ -5578,64 +5417,32 @@ function install_dotnet() {
     update_apt_once
     install_packages_batch "wget" "apt-transport-https"
     
-    # 版本选择
-    if [ -z "$version" ]; then
-        printf '%b\n' ""
-        printf '%b\n' "${YELLOW}$(ui_text '.NET version:' '.NET 版本选择:')${PLAIN}"
-        printf '%b\n' "${GREEN}[8.0]${PLAIN} .NET 8.0 ($(ui_text 'latest LTS' '最新 LTS'))"
-        printf '%b\n' "${GREEN}[7.0]${PLAIN} .NET 7.0"
-        printf '%b\n' "${GREEN}[6.0]${PLAIN} .NET 6.0 LTS"
-        printf '%b\n' "${GREEN}[latest]${PLAIN} $(ui_text 'Latest release' '最新版本')"
-        printf '%b\n' "${GREEN}[custom]${PLAIN} $(ui_text 'Custom version' '自定义版本')"
-        printf '%b\n' ""
-        ui_read version_choice \
-            "Choose a version [8.0/7.0/6.0/latest/custom]: " \
-            "请选择版本 [8.0/7.0/6.0/latest/custom]: "
-        
-        case "$version_choice" in
-            8.0|7.0|6.0)
-                version="$version_choice"
-                ;;
-            latest|LATEST)
-                version="8.0"  # 默认最新 LTS
-                ;;
-            custom|CUSTOM)
-                ui_read custom_version "Version number (for example, 8.0): " "请输入版本号 (例如: 8.0): "
-                if [[ "$custom_version" =~ ^[0-9]+\.[0-9]+$ ]]; then
-                    version="$custom_version"
-                else
-                    ui_log_warning "Invalid version format; using 8.0" "版本格式无效，使用 8.0"
-                    version="8.0"
-                fi
-                ;;
-            *)
-                version="8.0"
-                ;;
-        esac
-    fi
-    
     ui_log_info "Preparing to install .NET $version..." "准备安装 .NET $version..."
     
-    # 添加 Microsoft 仓库
-    ui_log_info "Adding the Microsoft repository..." "添加 Microsoft 仓库..."
-    local microsoft_repo_pkg="/tmp/packages-microsoft-prod.deb"
-    local microsoft_repo_url="https://packages.microsoft.com/config/${OS_ID}/$(lsb_release -rs)/packages-microsoft-prod.deb"
-    if ! download_file "$microsoft_repo_url" "$microsoft_repo_pkg" "$(ui_text "Microsoft apt repository package" "Microsoft apt 仓库配置包")"; then
-        ui_log_error "Failed to download Microsoft repository configuration" "下载 Microsoft 仓库配置失败"
+    # Ubuntu publishes SDKs in its own feeds. Do not mix them with Microsoft's Debian packages.
+    if [ "$OS_ID" = debian ]; then
+        local microsoft_repo_pkg
+        microsoft_repo_pkg="$(mktemp /tmp/init-dotnet.XXXXXX.deb)" || return 1
+        register_temp_file "$microsoft_repo_pkg"
+        download_file "https://packages.microsoft.com/config/debian/${OS_VERSION%%.*}/packages-microsoft-prod.deb" \
+            "$microsoft_repo_pkg" "$(ui_text 'Microsoft APT repository' 'Microsoft APT 仓库')" || return 1
+        dpkg -i "$microsoft_repo_pkg" >> "$LOG_FILE" 2>&1 || return 1
+        APT_UPDATED=false
+        update_apt_once
+    fi
+    if ! apt-cache show "dotnet-sdk-$version" >/dev/null 2>&1; then
+        ui_log_error ".NET SDK $version unavailable in configured feeds" "当前软件源没有 .NET SDK $version"
         return 1
     fi
-    
-    dpkg -i "$microsoft_repo_pkg" >> "$LOG_FILE" 2>&1
-    rm -f "$microsoft_repo_pkg"
-    update_apt_once
-    
+
     # 安装 .NET SDK
     ui_log_info "Installing .NET SDK $version..." "安装 .NET SDK $version..."
     if execute_with_progress "$(ui_text "Installing .NET SDK $version" "安装 .NET SDK $version")" \
         "apt-get install -y dotnet-sdk-${version}"; then
         # 验证安装
-        if verify_installation ".NET" "dotnet" "$version"; then
-            local installed_dotnet=$(dotnet --version)
+        local installed_dotnet
+        installed_dotnet="$(dotnet --list-sdks | awk -v v="$version." 'index($1,v)==1 {found=$1} END {print found}')"
+        if [ -n "$installed_dotnet" ]; then
             ui_log_success ".NET installation completed: $installed_dotnet" ".NET 安装完成: $installed_dotnet"
             
             # 配置 .NET（可选）
@@ -6082,7 +5889,7 @@ verify_sshd_settings() {
     for setting in "$@"; do
         key="${setting%%=*}"
         expected="${setting#*=}"
-        actual="$(awk -v key="$key" '$1 == key { $1=""; sub(/^ /, ""); print }' <<< "$effective")"
+        actual="$(awk -v key="$key" 'tolower($1) == tolower(key) { $1=""; sub(/^ /, ""); print }' <<< "$effective")"
         # OpenSSH prints the historical spelling for prohibit-password.
         [ "$actual" != without-password ] || actual=prohibit-password
         if ! grep -Fxq -- "$expected" <<< "$actual"; then
@@ -6135,7 +5942,7 @@ function action_configure_ssh_transactional() {
 
     candidate="$(mktemp "$(dirname "$config_file")/.sshd_config.init.XXXXXX")" || return 1
     cp -- "$config_file" "$candidate" || { rm -f -- "$candidate"; return 1; }
-    current_port="$(sshd -T -f "$candidate" 2>/dev/null | awk '$1 == "port" {print $2; exit}')"
+    current_port="$(sshd -T -f "$candidate" 2>/dev/null | awk 'tolower($1) == "port" {print $2; exit}')"
     current_port="${current_port:-22}"
     if [ "$NON_INTERACTIVE" = "1" ]; then
         ssh_port="$current_port"
@@ -10332,12 +10139,12 @@ action_ssh_config_audit() {
     fi
 
     if [ -n "$effective" ]; then
-        port="$(printf '%s\n' "$effective" | awk '$1=="port"{print $2; exit}')"
-        permit_root="$(printf '%s\n' "$effective" | awk '$1=="permitrootlogin"{print $2; exit}')"
-        password_auth="$(printf '%s\n' "$effective" | awk '$1=="passwordauthentication"{print $2; exit}')"
-        pubkey_auth="$(printf '%s\n' "$effective" | awk '$1=="pubkeyauthentication"{print $2; exit}')"
-        kbd_auth="$(printf '%s\n' "$effective" | awk '$1=="kbdinteractiveauthentication"{print $2; exit}')"
-        empty_password="$(printf '%s\n' "$effective" | awk '$1=="permitemptypasswords"{print $2; exit}')"
+        port="$(printf '%s\n' "$effective" | awk 'tolower($1)=="port"{print $2; exit}')"
+        permit_root="$(printf '%s\n' "$effective" | awk 'tolower($1)=="permitrootlogin"{print $2; exit}')"
+        password_auth="$(printf '%s\n' "$effective" | awk 'tolower($1)=="passwordauthentication"{print $2; exit}')"
+        pubkey_auth="$(printf '%s\n' "$effective" | awk 'tolower($1)=="pubkeyauthentication"{print $2; exit}')"
+        kbd_auth="$(printf '%s\n' "$effective" | awk 'tolower($1)=="kbdinteractiveauthentication"{print $2; exit}')"
+        empty_password="$(printf '%s\n' "$effective" | awk 'tolower($1)=="permitemptypasswords"{print $2; exit}')"
     else
         port="$(grep -Ei '^[[:space:]]*Port[[:space:]]+' /etc/ssh/sshd_config 2>/dev/null | awk '{print $2}' | tail -1)"
         permit_root="$(grep -Ei '^[[:space:]]*PermitRootLogin[[:space:]]+' /etc/ssh/sshd_config 2>/dev/null | awk '{print $2}' | tail -1)"
@@ -11140,6 +10947,32 @@ install_terminal_yazi() {
     ui_log_success "Yazi and ya $version installed for $INSTALL_USER; run yazi or y" "已为 $INSTALL_USER 安装 Yazi 和 ya ${version}；运行 yazi 或 y"
 }
 
+install_terminal_neovim() {
+    # https://github.com/neovim/neovim/releases/tag/v0.13.0
+    local version=v0.13.0 target digest stage
+    case "$(uname -m)" in
+        x86_64|amd64) target=nvim-linux-x86_64
+            digest=c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0 ;;
+        arm64|aarch64) target=nvim-linux-arm64
+            digest=2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8 ;;
+        *) return 1 ;;
+    esac
+    if [ "$DRY_RUN" = 1 ]; then
+        ui_log_info "[DRY RUN] Neovim $version ($target)" "[DRY RUN] Neovim $version ($target)"
+        return 0
+    fi
+    stage="$(mktemp -d /tmp/init-neovim.XXXXXX)" || return 1
+    register_temp_file "$stage"
+    download_and_verify_sha256 "https://github.com/neovim/neovim/releases/download/$version/$target.tar.gz" \
+        "$digest" "$stage/nvim.tar.gz" "Neovim $version" || return 1
+    tar -C "$stage" -xzf "$stage/nvim.tar.gz" || return 1
+    [ -x "$stage/$target/bin/nvim" ] || return 1
+    "$stage/$target/bin/nvim" --version >/dev/null || return 1
+    replace_directory_transactional /opt/nvim "$stage/$target" "Neovim $version" || return 1
+    ln -sf /opt/nvim/bin/nvim /usr/local/bin/nvim || return 1
+    ui_log_success "Neovim $version installed" "Neovim $version 安装成功"
+}
+
 function action_install_terminal_tools() {
     ui_log_info "Initializing the terminal environment..." "开始初始化终极终端环境..."
     determine_target_user
@@ -11268,39 +11101,8 @@ function action_install_terminal_tools() {
         ui_log_warning "Starship is not installed or is not in the target user's PATH; .zshrc initialization will be skipped" "Starship 未安装或不在目标用户 PATH 中；.zshrc 将跳过初始化"
     fi
     
-    # Neovim
-    ui_log_info "Installing the latest supported Neovim..." "安装最新版 Neovim..."
-    local nvim_version="v0.10.4"
-    local nvim_tar="/tmp/nvim-linux-x86_64-${nvim_version}.tar.gz"
-    local nvim_url="https://github.com/neovim/neovim/releases/download/${nvim_version}/nvim-linux-x86_64.tar.gz"
-    local nvim_sha256="95aaa8e89473f5421114f2787c13ae0ec6e11ebbd1a13a1bd6fcf63420f8073f"
-    if download_and_verify_sha256 "$nvim_url" "$nvim_sha256" "$nvim_tar" "Neovim ${nvim_version}"; then
-        if [ "$DRY_RUN" = "1" ]; then
-            ui_log_info "[DRY RUN] Would extract and install Neovim" "[DRY RUN] 解压并安装 Neovim"
-            return 0
-        fi
-        local nvim_stage nvim_source
-        nvim_stage="$(mktemp -d /tmp/init-neovim.XXXXXX)" || return 1
-        register_temp_file "$nvim_stage"
-        tar -C "$nvim_stage" -xzf "$nvim_tar" || return 1
-        if [ -x "$nvim_stage/nvim-linux-x86_64/bin/nvim" ]; then
-            nvim_source="$nvim_stage/nvim-linux-x86_64"
-        elif [ -x "$nvim_stage/nvim-linux64/bin/nvim" ]; then
-            nvim_source="$nvim_stage/nvim-linux64"
-        else
-            ui_log_error "Invalid Neovim archive structure" "Neovim 归档结构无效"
-            return 1
-        fi
-        replace_directory_transactional /opt/nvim "$nvim_source" "Neovim ${nvim_version}" || return 1
-        
-        # Link
-        ln -sf /opt/nvim/bin/nvim /usr/local/bin/nvim
-        rm -f -- "$nvim_tar"
-        ui_log_success "Neovim installed successfully" "Neovim 安装成功"
-    else
-        ui_log_warning "Skipped Neovim installation" "已跳过 Neovim 安装"
-    fi
-    
+    install_terminal_neovim || ui_log_warning "Skipped Neovim installation" "已跳过 Neovim 安装"
+
     # uv
     ui_log_info "Installing uv (Python package manager)..." "安装 uv (Python 包管理器)..."
     local uv_path

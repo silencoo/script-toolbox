@@ -4,7 +4,7 @@
 
 ## 功能
 
-- 单份 `docker-compose.yml` 部署商店、EPUSDT、MariaDB、Redis
+- 单份 `docker-compose.yml` 部署商店、EPUSDT、MariaDB、Redis。四个镜像按清单摘要固定，更新时需确认架构支持并在测试环境验证。
 - 自动生成管理员密码、MySQL 密码、API Token、后台随机路径
 - Nginx 站点配置（主站 + `usdt.` 子域）
 - 凭据写入 `credentials.txt`（权限 600），避免散落在终端历史里
@@ -13,8 +13,8 @@
 
 | 项目 | 说明 |
 |------|------|
-| 系统 | Ubuntu 20.04+ / Debian 11+ |
-| 权限 | 可 `sudo` 的普通用户 |
+| 系统 | Ubuntu / Debian，需支持 Docker Compose v2 或更新版 |
+| 权限 | 可使用 `sudo` 和 Docker 的普通用户 |
 | 域名 | 主域名 + `usdt.` 子域名解析到服务器 IP |
 | 端口 | 80 对外开放（HTTPS 建议由 Cloudflare 代理） |
 
@@ -38,34 +38,24 @@ cd specialized/dujiaoka-epusdt
 
 ### 3. 执行安装
 
+建议在独立的部署目录中运行。输入主域名和 Telegram 管理员数字 ID，随后按提示输入 Bot Token，终端不会显示输入内容。
+
 ```bash
 chmod +x install.sh
-./install.sh example.com YOUR_BOT_TOKEN YOUR_TELEGRAM_USER_ID
+./install.sh example.com 123456789
 ```
 
-参数说明：
-
-| 参数 | 说明 |
-|------|------|
-| `domain` | 主域名，不含 `https://` |
-| `telegram_bot_token` | Telegram Bot Token（EPUSDT 通知用） |
-| `telegram_admin_id` | Telegram 管理员用户 ID |
-
-示例：
+自动化部署可使用权限为 `600` 的私有文件，也可以通过标准输入提供 Token。旧版的三个位置参数仍可使用，但会在命令历史和进程参数中留下 Token，请迁移到以下方式。
 
 ```bash
-./install.sh example.com YOUR_BOT_TOKEN YOUR_TELEGRAM_USER_ID
+./install.sh example.com 123456789 --token-file "$HOME/.secrets/telegram-bot"
 ```
 
-### 4. 查看凭据
+安装前检查 Docker 访问权限及镜像可用性。若检测到现有数据、生成的配置或同名 Nginx 站点，脚本会停止。首次安装 Docker 后可能需要先为部署用户配置 Docker 访问权限。
 
-安装完成后查看：
+### 4. 保存凭据
 
-```bash
-cat credentials.txt
-```
-
-其中包含后台地址、管理员账号密码、MySQL 密码等。**请妥善保存后删除或移出服务器。**
+安装脚本仅打印凭据文件路径。`credentials.txt` 和 `.env` 权限为 `600`。商店和 EPUSDT 各使用独立的数据库密码。`config/` 和 `runtime/` 仅允许所有者访问，内部挂载文件供容器内用户只读。请妥善保管备份并限制部署目录权限，勿将运行数据提交到仓库。
 
 ## 目录结构
 
@@ -100,7 +90,7 @@ specialized/dujiaoka-epusdt/
 可通过环境变量修改宿主机端口：
 
 ```bash
-SHOP_PORT=8080 EPUSDT_PORT=8081 ./install.sh example.com TOKEN USER_ID
+SHOP_PORT=8080 EPUSDT_PORT=8081 ./install.sh example.com 123456789
 ```
 
 ## 常用运维命令
@@ -125,17 +115,11 @@ docker compose down
 docker compose up -d
 ```
 
-## 重装说明
+## 重装与恢复
 
-脚本默认幂等保护：存在 `.installed` 文件时不会重复安装。
+安装中断后先检查 `docker compose ps` 和服务日志。确认原配置完整后使用 `docker compose up -d` 恢复服务，并按需检查安装锁和 Nginx 站点。保留原数据库、密钥和配置，不要删除 `.installed` 来强制重新生成密码。
 
-若要**完全重装**（会清空数据库）：
-
-```bash
-docker compose down -v
-rm -rf data/ runtime/ config/ .env credentials.txt .installed
-./install.sh example.com TOKEN USER_ID
-```
+全新部署前请先备份数据库、上传内容、配置及凭据，另选空目录和未占用的端口及站点名称。脚本保留已有的 Nginx 默认站点。
 
 ## 与旧版脚本的改进
 
@@ -144,7 +128,7 @@ rm -rf data/ runtime/ config/ .env credentials.txt .installed
 | 脚本命名 | `run.sh` / `dujiao.sh` / 文本文件 | `install.sh` |
 | 架构 | 两套独立 compose + 双份 DB/Redis | 单 compose，共享 DB/Redis |
 | 端口 | 随机 20000–60000 | 固定 localhost 端口，仅 Nginx 对外 |
-| 参数校验 | 声明 3 个参数实际用 5 个 | 统一 3 个必需参数 |
+| 参数校验 | 声明 3 个参数实际用 5 个 | 检查域名、端口、管理员 ID 和 Token |
 | SQL 初始化 | 内嵌 800 行 + 无效 `IF/LEAVE` | 独立 `sql/` 文件 |
 | 容器操作 | 硬编码 `shop_web_1` | `docker compose exec -T web` |
 | 错误处理 | 无 | `set -euo pipefail` |

@@ -390,4 +390,9 @@ fi
 grep -q "target.*must be one of" "$TEST_ROOT/unknown.out" ||
   fail "unknown client error was not actionable"
 
+# Verify the path spelling in JSON even on non-Windows CI runners.
+CODEX_HOME='C:\Users\Test\active codex' run_agentctl status codex --json |
+  jq -e '.config_files == ["C:\\Users\\Test\\active codex\\config.toml"]' >/dev/null ||
+  fail "native CODEX_HOME produced mixed separators"
+
 printf '%s\n' "ok  : agentctl guide, status, routing, and ownership boundary"

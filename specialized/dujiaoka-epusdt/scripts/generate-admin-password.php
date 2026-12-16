@@ -18,5 +18,4 @@ function generateRandomPassword(int $length = 20): string
 $plain = generateRandomPassword();
 $hash = password_hash($plain, PASSWORD_BCRYPT);
 
-echo 'ADMIN_PASSWORD_PLAIN=' . escapeshellarg($plain) . PHP_EOL;
-echo 'ADMIN_PASSWORD_HASH=' . escapeshellarg($hash) . PHP_EOL;
+echo $plain, PHP_EOL, $hash, PHP_EOL;

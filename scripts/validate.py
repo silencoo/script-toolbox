@@ -86,6 +86,9 @@ def validate(component, install=False, containers=False):
     elif component == 'agent':
         if install:
             run(sys.executable, '-m', 'pip', 'install', 'pytest')
+            # agent/test.sh discovers the Store's Wrangler runtime tests on Unix.
+            if not windows:
+                run('npm', 'ci', cwd=ROOT / 'agent/toolbox-store')
         npm('agent/tui', 'test' if windows else 'validate', install)
         if not windows:
             run('git', 'diff', '--exit-code', '--', 'agent/tui/dist')

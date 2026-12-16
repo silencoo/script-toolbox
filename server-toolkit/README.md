@@ -12,6 +12,14 @@
 - `minimal`、`docker-host`、`dev-box`、`secure-server` 内置 Profile
 - 仅位于“高级 / 高风险”菜单、且需要输入确认的 DD 重装和痕迹清理
 
+## 运行时版本与升级
+
+- Python 默认使用 pyenv 的 3.15 分支，Java 默认使用 Temurin 25 LTS。Node.js 保留 NVM 的 LTS 选择，新装 NVM 固定为 v0.42.0。
+- Go 默认从官方元数据选择稳定版，也可选择 1.27、1.26 分支或指定补丁版本。下载校验失败时停止安装，保留原版本。
+- .NET 默认选择 10.0 LTS，选择 `latest` 时使用 11.0 STS。Ubuntu 使用发行版软件源，Debian 使用 Microsoft 的软件源。PHP 默认使用已配置的 APT 源提供的系统版本。
+- 运行时安装前保留原有版本。实际可用版本取决于系统架构、软件源和 pyenv 的版本定义。
+- Neovim 固定为 v0.13.0，为 x86_64 和 ARM64 分别校验 SHA-256。
+
 ## 使用方法
 
 脚本会修改系统配置，建议先在可恢复的测试服务器上验证，并备份重要数据。

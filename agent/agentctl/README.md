@@ -411,11 +411,12 @@ user-home paths.
 Pricing is an independent catalog, not a field in Provider profiles. It uses
 exact model IDs, Standard/Fast service tiers, prompt-context intervals,
 effective intervals, optional profile-specific overrides, and mandatory source
-provenance. A bundled snapshot is explicitly dated and limited to the current
-GPT-5.6 Sol/Terra/Luna family; it never auto-updates.
+provenance. The bundled OpenAI snapshot covers GPT-6.3 Astra, GPT-6.2 Sol,
+GPT-6.1 Terra and GPT-6 Luna plus historical GPT-5.6 rates. Bootstrap upgrades
+an unchanged GPT-5.6 snapshot and leaves customized catalogs alone.
 
 ```bash
-agentctl pricing init --preset openai-gpt-5.6 --yes
+agentctl pricing init --preset openai --yes
 # Or: agentctl pricing init --version 2026.08 --currency USD --yes
 agentctl pricing set work-model \
   --profile work-gateway \

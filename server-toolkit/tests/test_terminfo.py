@@ -115,7 +115,11 @@ install_terminal_terminfo
                 with self.subTest(terminal=terminal, capability=capability):
                     value = subprocess.run(['tput', '-T', terminal, capability],
                                            env=env, capture_output=True, check=True).stdout
-                    self.assertEqual(value, expected)
+                    # ncurses tput clear can append the entry's E3 (erase scrollback).
+                    if capability == 'clear':
+                        self.assertIn(value, (expected, expected + b'\x1b[3J'))
+                    else:
+                        self.assertEqual(value, expected)
         for entry in database.glob('*/*'):
             self.assertEqual(entry.stat().st_mode & 0o777, 0o644)
 

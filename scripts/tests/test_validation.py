@@ -47,6 +47,11 @@ class DiscoveryTests(unittest.TestCase):
                     if '-s' in args:
                         self.assertTrue((validation.ROOT / args[args.index('-s') + 1]).is_dir())
 
+    def test_agent_installs_runtime_test_dependencies_on_unix(self):
+        with patch.object(validation.sys, "platform", "linux"), patch.object(validation, "run") as run:
+            validation.validate("agent", install=True)
+        run.assert_any_call("npm", "ci", cwd=validation.ROOT / "agent/toolbox-store")
+
     def test_browser_projects_are_validated_in_their_new_categories(self):
         with patch.object(validation, 'syntax'), patch.object(validation, 'npm'), \
                 patch.object(validation, 'node_tests') as tests:

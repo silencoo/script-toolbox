@@ -168,6 +168,7 @@ grep -q '\[preview\]' "$TEST_ROOT/install-cli-preview.out" ||
   fail "standalone runtime omitted proxy runtime dependencies"
 [ -f "$RUNTIME/agentctl/pricing-client.mjs" ] &&
 [ -f "$RUNTIME/pricing/pricing.mjs" ] &&
+[ -f "$RUNTIME/pricing/openai-gpt-6-2026-12-16.json" ] &&
 [ -f "$RUNTIME/pricing/openai-gpt-5.6-2026-08-14.json" ] &&
 [ -f "$RUNTIME/proxy/model-mapper.mjs" ] &&
 [ -f "$RUNTIME/proxy/usage.mjs" ] ||

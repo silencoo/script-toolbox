@@ -236,7 +236,7 @@ cache-read, and cache-creation counts remain distinct.
 
 ```bash
 agentctl pricing status
-agentctl pricing init --preset openai-gpt-5.6 --yes
+agentctl pricing init --preset openai --yes
 agentctl proxy plan work-gateway --target codex \
   --pricing-source response
 agentctl proxy usage --last 20

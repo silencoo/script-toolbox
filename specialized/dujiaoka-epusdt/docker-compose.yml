@@ -1,6 +1,6 @@
 services:
   db:
-    image: mariadb:10.11
+    image: mariadb:10.11@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -19,13 +19,13 @@ services:
       start_period: 30s
 
   redis:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     restart: unless-stopped
     volumes:
       - ./data/redis:/data
 
   web:
-    image: stilleshan/dujiaoka
+    image: stilleshan/dujiaoka@sha256:3208185913903f177f0872d34beeee1943cc5b0b0055f7a20255022a6de7472e
     restart: unless-stopped
     environment:
       INSTALL: "false"
@@ -42,7 +42,7 @@ services:
       - ./storage:/dujiaoka/storage
 
   epusdt:
-    image: stilleshan/epusdt
+    image: stilleshan/epusdt@sha256:ae2c767a9ab355637cc571cbb47599d0655744702b7a9fc3059aa6b7ec1b70ef
     restart: unless-stopped
     depends_on:
       db:

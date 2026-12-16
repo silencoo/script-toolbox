@@ -36,5 +36,9 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.11'
+      - name: Validate deployment files
+        run: |
+          php -l specialized/dujiaoka-epusdt/scripts/generate-admin-password.php
+          MYSQL_ROOT_PASSWORD=test MYSQL_PASSWORD=test docker compose -f specialized/dujiaoka-epusdt/docker-compose.yml config --quiet
       - name: Validate misc
         run: python scripts/validate.py misc --install
