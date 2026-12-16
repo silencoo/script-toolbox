@@ -47,7 +47,14 @@ jobs:
           printf '%s\n' "$compat_bin" >> "$GITHUB_PATH"
           command -v jq >/dev/null || brew install jq
       - name: Validate agent
-        run: python scripts/validate.py agent --install
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            # Python and PowerShell must find Git Bash before the WSL launcher.
+            export PATH="/bin:$PATH"
+            unset PSModulePath
+          fi
+          python scripts/validate.py agent --install
     strategy:
       fail-fast: false
       matrix:
