@@ -549,6 +549,10 @@ const staticRules = [
   "RULE-SET,GitHub,GitHub",
   "RULE-SET,Docker,Docker",
 
+  // Proxy these trackers before the CDN and PrivateTracker defaults.
+  `DOMAIN-SUFFIX,avistaz.to,${PROXY_GROUPS.MANUAL}`,
+  `DOMAIN-SUFFIX,torrentleech.org,${PROXY_GROUPS.MANUAL}`,
+
   // CDN 资源
   "RULE-SET,StaticResources,CDN",
   "RULE-SET,CDNResources,CDN",

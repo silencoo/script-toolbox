@@ -178,7 +178,12 @@ test("keeps Gemini isolated while general Google traffic stays normal", async ()
   assert.ok(profile.rules.includes("DOMAIN-SUFFIX,grok.com,AI"));
   assert.ok(profile.rules.includes("GEOSITE,CATEGORY-AI-!CN,AI"));
   assert.equal(profile["rule-providers"].PrivateTracker.behavior, "classical");
-  assert.ok(profile.rules.includes("RULE-SET,PrivateTracker,Direct"));
+  const trackers = profile.rules.indexOf("RULE-SET,PrivateTracker,Direct");
+  const cdn = profile.rules.indexOf("RULE-SET,StaticResources,CDN");
+  for (const domain of ["avistaz.to", "torrentleech.org"]) {
+    const rule = profile.rules.indexOf(`DOMAIN-SUFFIX,${domain},Proxies`);
+    assert.ok(rule >= 0 && rule < cdn && rule < trackers, domain);
+  }
 });
 
 for (const { name, sourceFile, hosts, unrelatedHosts } of [
