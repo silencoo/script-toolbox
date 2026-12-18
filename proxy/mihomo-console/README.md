@@ -217,6 +217,8 @@ Mihomo Console 自带订阅管理 Web UI，与 MetaCubeXD 的节点选择面板�
 Web UI 支持添加/编辑订阅、仅校验、应用配置、选择自动更新订阅、删除订阅、
 设置更新间隔及查看最近结果。提供中英文和系统/浅色/深色主题。
 
+点击订阅名称可选择自动更新来源，不会立即下载配置。“校验”只检查配置，“应用”会下载并校验配置，成功后将该订阅设为自动更新来源。点击时钟旁的编辑按钮可调整自动更新计划。
+
 默认 Compose 把 Web UI 发布到 NAS **本机** `127.0.0.1:28743`。通过 SSH 隧道
 访问，无需开放额外管理端口：
 
@@ -276,8 +278,7 @@ Web UI 要求 Flask 3.1+、Waitress 3.0.2+；原生安装器自动创建永久�
 原始 ImageGen 输出保存在 `design/icons/originals/`，16/32/68/128 像素证明图位于
 `design/icons/proofs/`；[概念对比](design/icons/comparison-light.png) 和
 [原尺寸检查](design/icons/native-size-proofs.png) 用于选型。
-生成提示保存在 `design/icon-prompts.json`。已选用第 4 款 **Console Cat**，用于登录页、
-应用页眉、浏览器 favicon 和 Apple 主屏幕图标；Web 图标位于 `web/`，直接从原稿缩放导出。
+生成提示保存在 `design/icon-prompts.json`。登录页、应用页眉和浏览器 favicon 使用单色 **Console Cat**，随页面主题切换的标志位于 `web/index.html`。Apple 主屏幕图标保留第 4 款彩色原稿。
 
 镜像支持 `linux/amd64`、`linux/arm64` 和 `linux/arm/v7`：
 
