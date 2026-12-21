@@ -27,15 +27,18 @@ import * as yabson from "./../../lib/yabson/yabson.js";
 import * as ui from "./../../ui/content/content-ui.js";
 import { getSharePageBar, setLabels } from "./../../ui/common/common-content-ui.js";
 
+const singlefile = globalThis.singlefile;
 const MAX_CONTENT_SIZE = 16 * (1024 * 1024);
+const PROOF_METHOD_OPENTIMESTAMPS = "opentimestamps";
 
-let EMBEDDED_IMAGE_BUTTON_MESSAGE, SHARE_PAGE_BUTTON_MESSAGE, SHARE_SELECTION_BUTTON_MESSAGE, ERROR_TITLE_MESSAGE;
+let EMBEDDED_IMAGE_BUTTON_MESSAGE, SHARE_PAGE_BUTTON_MESSAGE, SHARE_SELECTION_BUTTON_MESSAGE, ERROR_TITLE_MESSAGE, FILENAME_PROMPT_MESSAGE = "Save as";
 
 try {
 	EMBEDDED_IMAGE_BUTTON_MESSAGE = browser.i18n.getMessage("topPanelEmbeddedImageButton");
 	SHARE_PAGE_BUTTON_MESSAGE = browser.i18n.getMessage("topPanelSharePageButton");
 	SHARE_SELECTION_BUTTON_MESSAGE = browser.i18n.getMessage("topPanelShareSelectionButton");
 	ERROR_TITLE_MESSAGE = browser.i18n.getMessage("topPanelError");
+	FILENAME_PROMPT_MESSAGE = browser.i18n.getMessage("promptFilename") || FILENAME_PROMPT_MESSAGE;
 	// eslint-disable-next-line no-unused-vars
 } catch (error) {
 	// ignored
@@ -57,6 +60,9 @@ export {
 async function downloadPage(pageData, options) {
 	if (options.includeBOM && typeof pageData.content == "string") {
 		pageData.content = "\ufeff" + pageData.content;
+		if (pageData.hash) {
+			pageData.hash = await singlefile.helper.digest("SHA-256", pageData.content);
+		}
 	}
 	const embeddedImage = options.embeddedImage;
 	const message = {
@@ -64,6 +70,9 @@ async function downloadPage(pageData, options) {
 		taskId: options.taskId,
 		addProof: options.addProof,
 		woleetKey: options.woleetKey,
+		proofMethod: options.proofMethod,
+		proofCalendarUrls: options.proofCalendarUrls,
+		hash: pageData.hash,
 		insertTextBody: options.insertTextBody,
 		confirmFilename: options.confirmFilename,
 		filenameConflictAction: options.filenameConflictAction,
@@ -107,11 +116,16 @@ async function downloadPage(pageData, options) {
 		disableCompression: options.disableCompression,
 		embeddedImage: embeddedImage ? Array.from(embeddedImage) : null,
 		preventAppendedData: options.preventAppendedData,
+		removeSavedDate: options.removeSavedDate,
 		maxAppendedDataLength: options.maxAppendedDataLength,
 		extractDataFromPage: options.extractDataFromPage,
+		archiveTask: options.archiveTask,
 		insertCanonicalLink: options.insertCanonicalLink,
 		insertMetaNoIndex: options.insertMetaNoIndex,
 		insertMetaCSP: options.insertMetaCSP,
+		blockImages: options.blockImages,
+		linkBlockedImages: options.linkBlockedImages,
+		includeBOM: options.includeBOM,
 		password: options.password,
 		compressContent: options.compressContent,
 		foregroundSave: options.foregroundSave,
@@ -140,7 +154,7 @@ async function downloadPage(pageData, options) {
 	}, 15000);
 	if (options.compressContent) {
 		if ((!options.backgroundSave || options.saveToGDrive || options.saveToGitHub || options.saveWithCompanion || options.saveWithWebDAV || options.saveWithMCP || options.saveToDropbox || options.saveToRestFormApi || options.saveToS3) && options.confirmFilename && !options.openEditor) {
-			pageData.filename = ui.prompt("Save as", pageData.filename);
+			pageData.filename = ui.prompt(FILENAME_PROMPT_MESSAGE, pageData.filename);
 		}
 		if (pageData.filename) {
 			const blob = new Blob([await yabson.serialize(pageData)], { type: pageData.mimeType });
@@ -177,10 +191,11 @@ async function downloadPage(pageData, options) {
 			browser.runtime.sendMessage({ method: "ui.processCancelled" });
 		}
 	} else {
-		if ((options.backgroundSave && !options.sharePage) || options.openEditor || options.saveToGDrive || options.saveToGitHub || options.saveWithCompanion || options.saveWithWebDAV || options.saveWithMCP || options.saveToDropbox || options.saveToRestFormApi || options.saveToS3) {
+		const savedInBackground = (options.backgroundSave && !options.sharePage) || options.openEditor || options.saveToGDrive || options.saveToGitHub || options.saveWithCompanion || options.saveWithWebDAV || options.saveWithMCP || options.saveToDropbox || options.saveToRestFormApi || options.saveToS3;
+		if (savedInBackground) {
 			let filename = pageData.filename;
 			if ((options.saveToGDrive || options.saveToGitHub || options.saveWithCompanion || options.saveWithWebDAV || options.saveWithMCP || options.saveToDropbox || options.saveToRestFormApi || options.saveToS3) && options.confirmFilename && !options.openEditor) {
-				filename = ui.prompt("Save as", pageData.filename);
+				filename = ui.prompt(FILENAME_PROMPT_MESSAGE, pageData.filename);
 			}
 			if (filename) {
 				message.filename = pageData.filename = filename;
@@ -218,8 +233,18 @@ async function downloadPage(pageData, options) {
 			}
 			browser.runtime.sendMessage({ method: "ui.processEnd" });
 		}
-		const hash = options.openEditor ? null : pageData.hash;
-		await browser.runtime.sendMessage({ method: "downloads.end", taskId: options.taskId, hash, woleetKey: options.woleetKey });
+		const hash = options.openEditor || (savedInBackground && options.proofMethod == PROOF_METHOD_OPENTIMESTAMPS) ? null : pageData.hash;
+		await browser.runtime.sendMessage({
+			method: "downloads.end",
+			taskId: options.taskId,
+			hash,
+			woleetKey: options.woleetKey,
+			proofMethod: options.proofMethod,
+			proofCalendarUrls: options.proofCalendarUrls,
+			filename: pageData.filename,
+			title: pageData.title,
+			originalUrl: options.url
+		});
 	}
 	clearInterval(pingInterval);
 }
@@ -233,7 +258,7 @@ async function downloadPageForeground(pageData, options) {
 	} else {
 		let filename = pageData.filename;
 		if (options.confirmFilename) {
-			filename = ui.prompt("Save as", pageData.filename);
+			filename = ui.prompt(FILENAME_PROMPT_MESSAGE, pageData.filename);
 			if (filename) {
 				pageData.filename = filename;
 			} else {
