@@ -1,5 +1,5 @@
 import { normalizeDomain } from "./update-ads.mjs";
-import { assertSafeBlocks, assertRoutingOrder, compactSuffixes } from "./ads-safety.mjs";
+import { assertSafeBlocks, assertRoutingOrder, compactSuffixes, coveredBy } from "./ads-safety.mjs";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,14 +46,8 @@ for (const [index, rawLine] of text.split(/\r?\n/).entries()) {
   seenDomains.add(domain);
 
   if (policy === "Ad Blocking") {
-    let candidate = domain;
-    while (candidate.includes(".")) {
-      if (allowDomains.has(candidate)) {
-        throw new Error(
-          `${path}:${index + 1}: block domain is covered by allow rule: ${domain}`,
-        );
-      }
-      candidate = candidate.slice(candidate.indexOf(".") + 1);
+    if (coveredBy(domain, allowDomains)) {
+      throw new Error(`${path}:${index + 1}: block domain is covered by allow rule: ${domain}`);
     }
     blockDomains.add(domain);
     reachedBlocks = true;
@@ -73,7 +67,12 @@ if (declaredTotal !== blockCount + allowCount) {
     `${path}: TOTAL header is ${declaredTotal}, counted ${blockCount + allowCount}`,
   );
 }
-console.log(`Validated ${blockCount} block rules and ${allowCount} allow rules.`);
+for (const domain of allowDomains) {
+  if (!coveredBy(domain, blockDomains)) {
+    throw new Error(`${path}: unnecessary DIRECT exception without a blocked parent: ${domain}`);
+  }
+}
+console.log(`Validated ${blockCount} block rules and ${allowCount} required DIRECT exceptions.`);
 
 assertSafeBlocks(blockDomains);
 if (compactSuffixes(blockDomains).size !== blockDomains.size ||

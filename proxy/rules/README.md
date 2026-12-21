@@ -41,7 +41,7 @@ expensive residential node.
   policies. Their client-neutral sources are also consumed directly by
   `convert-v2.js`, avoiding duplicated Clash rule definitions.
 - APNs uses an independent proxy-first policy and a generated `APNs.list`,
-  placed before generic direct exceptions and the broad Apple resource. Its
+  placed before the broad Apple resource. Its
   source contains push-specific domains and Apple's documented APNs IPv4/IPv6
   ranges (https://support.apple.com/en-us/102266). Other Apple services retain
   the direct-first `Apple` policy; the APNs list does not include all of
@@ -140,11 +140,24 @@ policy's `resource-tag-regex` to that resource tag. Duplicates already present
 inside one converted subscription must be removed by Sub-Store before import.
 
 For the generated Quantumult X ad rules, omit `force-policy` because the file
-contains both `direct` allow rules and switchable `Ad Blocking` rules:
+contains both `direct` exceptions to broader blocks and switchable `Ad Blocking` rules:
 
 ```ini
 https://raw.githubusercontent.com/silencoo/script-toolbox/main/proxy/rules/rules/quantumultx/Ads.list, tag=Ad Blocking, update-interval=172800, opt-parser=false, enabled=true
 ```
+
+An upstream allow entry means “do not block”, not “bypass the proxy”. The
+generator removes matching block suffixes and their children. It emits a
+`direct` exception only if a broader block still covers the allowed domain.
+Otherwise the hostname follows normal service routing (for example,
+`developers.google.com` falls through to `Final` in the template).
+
+**Existing profiles:** refresh the Ad Blocking resource and disable the old
+`Rule Fixes` (`Unbreak.list`) resource if it forces `direct`. Refreshing Ads
+does not update a copied profile. The template no longer forces unrelated
+exceptions such as Google downloads and push messaging to bypass the proxy.
+For a confirmed false positive, use a narrow local rule with the intended
+service policy rather than changing the route of an entire exception list.
 
 The repository checks both block sources every 12 hours, while the suggested
 device-side interval is 48 hours to avoid repeatedly downloading the merged
@@ -170,7 +183,7 @@ The pinned `tldts` public-suffix data covers ICANN and private suffixes such as
 hosts used to retrieve subscriptions. Three known invalid legacy upstream
 entries (`dfirma.pl`, `dkonto.pl`, `in-addr.arpa`) are discarded during import;
 new unsafe suffixes fail the update. Updates also stop when either additions or
-removals exceed 10% of the previous compacted block/allow set (minimum 10 rules).
+removals exceed 10% of the previous compacted block/required-exception set (minimum 10 rules).
 This catches replacements even when the total stays constant. A failed update
 requires review of the upstream diff before manually accepting a new baseline;
 there is no unattended bypass flag.

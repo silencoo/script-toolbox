@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { domainToASCII, fileURLToPath } from "node:url";
 
-import { assertSafeBlocks, assertReasonableChange, compactSuffixes, parseAds } from "./ads-safety.mjs";
+import { assertSafeBlocks, assertReasonableChange, compactSuffixes, coveredBy, parseAds } from "./ads-safety.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const goodbyeAdsRoot =
@@ -115,6 +115,19 @@ function parseAllowDomains(text) {
   return domains;
 }
 
+// An ad exception is not a routing preference. Remove matching blocks first;
+// only a surviving parent block requires a higher-priority DIRECT exception.
+export function compileAds(blockDomains, allowDomains) {
+  const exceptions = compactSuffixes(allowDomains);
+  const filtered = new Set();
+  for (const domain of blockDomains) {
+    if (!coveredBy(domain, exceptions)) filtered.add(domain);
+  }
+  const blocks = compactSuffixes(filtered);
+  const allows = new Set([...exceptions].filter(domain => coveredBy(domain, blocks)));
+  return { blocks, allows, removedByAllow: blockDomains.size - filtered.size };
+}
+
 function header(name, total) {
   return [
     `# NAME: ${name}`,
@@ -130,7 +143,7 @@ function header(name, total) {
 function quantumultXOutput(blockDomains, allowDomains) {
   return [
     ...header("Ads", blockDomains.length + allowDomains.length),
-    "# Allow rules must remain before block rules. Do not use force-policy.",
+    "# DIRECT exceptions only carve out blocked parents. Keep them first; do not use force-policy.",
     ...allowDomains.map((domain) => `HOST-SUFFIX,${domain},direct`),
     ...blockDomains.map((domain) => `HOST-SUFFIX,${domain},Ad Blocking`),
     "",
@@ -154,10 +167,9 @@ async function main() {
     const unsafeRemoved = excludedSuffixes.filter(suffix => previous.blocks.delete(suffix)).length;
     if (unsafeRemoved) console.warn(`Removed ${unsafeRemoved} invalid legacy public-suffix rules.`);
     assertSafeBlocks(previous.blocks);
-    const blocks = compactSuffixes(previous.blocks);
-    const allows = compactSuffixes(previous.allows);
+    const { blocks, allows } = compileAds(previous.blocks, previous.allows);
     await emit("rules/quantumultx/Ads.list", quantumultXOutput([...blocks].sort(), [...allows].sort()));
-    console.log(`Compacted ${previous.blocks.size} to ${blocks.size} block rules without changing coverage.`);
+    console.log(`Compacted to ${blocks.size} block rules and ${allows.size} required DIRECT exceptions.`);
     return;
   }
   const [goodbyeAdsBlockText, goodbyeAdsAllowText, catsTeamBlockText] =
@@ -176,28 +188,7 @@ async function main() {
   const mergedBlockSet = new Set([...goodbyeAds.domains, ...catsTeam.domains]);
   for (const suffix of excludedSuffixes) mergedBlockSet.delete(suffix);
   assertSafeBlocks(mergedBlockSet);
-  let removedByAllow = 0;
-
-  for (const domain of [...mergedBlockSet]) {
-    let candidate = domain;
-    while (candidate.includes(".")) {
-      if (allowSet.has(candidate)) {
-        mergedBlockSet.delete(domain);
-        removedByAllow += 1;
-        break;
-      }
-      candidate = candidate.slice(candidate.indexOf(".") + 1);
-    }
-  }
-
-  if (mergedBlockSet.size < 150_000) {
-    throw new Error(
-      `Merged block list is unexpectedly small: ${mergedBlockSet.size}`,
-    );
-  }
-
-  const blocks = compactSuffixes(mergedBlockSet);
-  const allows = compactSuffixes(allowSet);
+  const { blocks, allows, removedByAllow } = compileAds(mergedBlockSet, allowSet);
   if (blocks.size < 150_000) throw new Error(`Compacted block list is unexpectedly small: ${blocks.size}`);
   assertReasonableChange(previous, { blocks, allows });
   const blockDomains = [...blocks].sort();
@@ -211,7 +202,7 @@ async function main() {
   ]);
 
   console.log(
-    `Generated ${blockDomains.length} merged block domains and ${allowDomains.length} allow domains; ` +
+    `Generated ${blockDomains.length} merged block domains and ${allowDomains.length} required DIRECT exceptions; ` +
       `${goodbyeAds.domains.size} GOODBYEADS, ${catsTeam.domains.size} Cats-Team, ` +
       `${overlap} overlap, ${removedByAllow} removed by allow rules, ` +
       `${goodbyeAds.skipped + catsTeam.skipped} invalid or unsupported entries skipped.`,

@@ -124,7 +124,7 @@ for (const { name, source, hosts } of services) {
     const index = remotes.indexOf(entry);
     assert.ok(index > remotes.findIndex(({ options }) => options.tag === "Gemini"));
     for (const tag of ["Ad Blocking", "YouTube", "AI Models", "GitHub", "Docker",
-      "Rule Fixes", "Apple Services", "China Sites", "Global Media"]) {
+      "APNs", "Apple Services", "China Sites", "Global Media"]) {
       assert.ok(remotes.findIndex(({ options }) => options.tag === tag) > index, tag);
     }
   });

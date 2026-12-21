@@ -10,7 +10,7 @@ in the converter or edit generated lists by hand.
 ## Quantumult X resource order
 
 The template starts `[filter_remote]` with **Gemini, OpenAI, Claude**, before
-Ads, other service resources, Unbreak and the broad regional/media resources.
+Ads, other service resources and the broad regional/media resources.
 Gemini retains its existing precedence for shared Google hosts. The AI lists
 must precede broad remote allow rules as well as block/CDN rules: a `direct`
 exception inside the mixed Ads resource is still a routing decision, not just

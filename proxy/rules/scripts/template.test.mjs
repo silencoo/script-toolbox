@@ -11,7 +11,7 @@ test("does not include the removed provider-specific DNS override", () => {
   assert.doesNotMatch(template, /jeeyio\.com|placudoshai\.fun/i);
 });
 
-test("routes APNs before broad direct resources while keeping Apple direct-first", () => {
+test("routes APNs before the broad Apple resource while keeping Apple direct-first", () => {
   assert.match(template, /^static=APNs, proxy, direct,/m);
   assert.match(template, /^static=Apple, direct, proxy,/m);
   const remotes = template.split("[filter_remote]")[1].split("[rewrite_remote]")[0];
@@ -19,9 +19,7 @@ test("routes APNs before broad direct resources while keeping Apple direct-first
   const apns = lines.findIndex((line) => line.includes("/APNs.list,"));
   assert.ok(apns >= 0);
   assert.match(lines[apns], /tag=APNs,.*opt-parser=false, enabled=true$/);
-  for (const resource of ["/Unbreak.list,", "/Apple/Apple.list,"]) {
-    assert.ok(lines.findIndex((line) => line.includes(resource)) > apns);
-  }
+  assert.ok(lines.findIndex((line) => line.includes("/Apple/Apple.list,")) > apns);
 });
 
 test("APNs has a distinct notification icon from general Apple services", () => {
@@ -75,6 +73,31 @@ const remoteResources = activeLines(section("filter_remote")).map((line) => {
   }));
   return { url, options };
 }).filter(({ options }) => options.enabled !== "false");
+
+test("third-party Unbreak exceptions are not forced DIRECT", () => {
+  assert.ok(!remoteResources.some(({ url, options }) =>
+    url.endsWith("/Unbreak.list") && options["force-policy"]?.toLowerCase() === "direct"));
+});
+
+test("Google Developers reaches Final in the repository hostname lists", async () => {
+  const host = "developers.google.com";
+  for (const { url } of remoteResources) {
+    if (!url.includes("/script-toolbox/main/proxy/rules/rules/quantumultx/")) continue;
+    const name = url.split("/").at(-1);
+    const text = await readFile(new URL(`../rules/quantumultx/${name}`, import.meta.url), "utf8");
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.startsWith("HOST")) continue;
+      const [type, value, policy] = line.split(",");
+      if ((type === "HOST" && host === value) ||
+          (type === "HOST-SUFFIX" && (host === value || host.endsWith(`.${value}`))) ||
+          (type === "HOST-KEYWORD" && host.includes(value))) {
+        assert.equal(policy, "Final", `${name}: ${line}`);
+        return;
+      }
+    }
+  }
+  assert.fail("Missing hostname fallback");
+});
 
 test("local DNS uses encrypted defaults without an ordinary plaintext fallback", () => {
   const dns = activeLines(section("dns"));

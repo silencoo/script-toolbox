@@ -4,92 +4,25 @@
 # UPSTREAM-BLOCK: https://raw.githubusercontent.com/Cats-Team/AdRules/main/qx.conf
 # UPSTREAM-ALLOW: https://raw.githubusercontent.com/8680/GOODBYEADS/master/data/rules/allow.txt
 # LICENSE: generated data retains applicable upstream terms; see NOTICE.md
-# TOTAL: 249781
-# Allow rules must remain before block rules. Do not use force-policy.
-HOST-SUFFIX,acs.m.taobao.com,direct
-HOST-SUFFIX,ad.10010.com,direct
-HOST-SUFFIX,ad.abchina.com,direct
-HOST-SUFFIX,ad.kazakinfo.com,direct
-HOST-SUFFIX,ad.ourgame.com,direct
-HOST-SUFFIX,adblock.adguard.com,direct
-HOST-SUFFIX,adcdn.pingan.com,direct
-HOST-SUFFIX,admin.mailchimp.com,direct
-HOST-SUFFIX,adv.bloop.info,direct
-HOST-SUFFIX,advert.kf5.com,direct
+# TOTAL: 249714
+# DIRECT exceptions only carve out blocked parents. Keep them first; do not use force-policy.
 HOST-SUFFIX,alllaw.112.2o7.net,direct
 HOST-SUFFIX,ap6.ssl.msdk.qq.com,direct
 HOST-SUFFIX,api.ads.tvb.com,direct
-HOST-SUFFIX,app-advertise.zhihuishu.com,direct
 HOST-SUFFIX,app.message.sonicwall.com,direct
-HOST-SUFFIX,banner.dna.fi,direct
-HOST-SUFFIX,broadcastlv.chat.bilibili.com,direct
-HOST-SUFFIX,buyad.bi-xenon.cn,direct
-HOST-SUFFIX,c.y.qq.com,direct
-HOST-SUFFIX,captcha.su.baidu.com,direct
-HOST-SUFFIX,cbsi.map.fastly.net,direct
-HOST-SUFFIX,cdi.ofiii.com,direct
-HOST-SUFFIX,cdn.bootcdn.net,direct
-HOST-SUFFIX,cdn.datatables.net,direct
-HOST-SUFFIX,chaturbate.com,direct
-HOST-SUFFIX,cnlogin.cainiao.com,direct
-HOST-SUFFIX,content.ingbank.pl,direct
-HOST-SUFFIX,cstaticdun.126.net,direct
-HOST-SUFFIX,data.sec.miui.com,direct
-HOST-SUFFIX,data.service.paypal.com,direct
-HOST-SUFFIX,developers.google.com,direct
-HOST-SUFFIX,dl.reg.163.com,direct
-HOST-SUFFIX,download.adguard.com,direct
 HOST-SUFFIX,equifaxps.122.2o7.net,direct
-HOST-SUFFIX,fino.svc.litv.tv,direct
-HOST-SUFFIX,fp-it.fengkongcloud.com,direct
-HOST-SUFFIX,gma.alicdn.com,direct
-HOST-SUFFIX,hbbtv.kika.de,direct
-HOST-SUFFIX,hbbtv.prosieben.de,direct
-HOST-SUFFIX,hbbtv.redbutton.de,direct
-HOST-SUFFIX,hbbtv.zdf.de,direct
 HOST-SUFFIX,img.ads.tvb.com,direct
-HOST-SUFFIX,inews.gtimg.com,direct
 HOST-SUFFIX,infolink.pavv.co.kr,direct
-HOST-SUFFIX,injections.adguard.org,direct
 HOST-SUFFIX,kiplinger.112.2o7.net,direct
-HOST-SUFFIX,local.adguard.org,direct
-HOST-SUFFIX,logging.apache.org,direct
-HOST-SUFFIX,login.gaijin.net,direct
-HOST-SUFFIX,m.ctrip.com,direct
-HOST-SUFFIX,metrics.torproject.org,direct
 HOST-SUFFIX,mhc-ajax-eu-s2.myhomescreen.tv,direct
 HOST-SUFFIX,mhc-ajax-eu.myhomescreen.tv,direct
 HOST-SUFFIX,mhc-xpana-eu-s2.myhomescreen.tv,direct
 HOST-SUFFIX,mhc-xpana-eu.myhomescreen.tv,direct
-HOST-SUFFIX,minorshort.weixin.qq.com,direct
-HOST-SUFFIX,oauth-login-drcn.platform.dbankcloud.com,direct
-HOST-SUFFIX,onl.bz,direct
 HOST-SUFFIX,optout.rlcdn.com,direct
-HOST-SUFFIX,pgpartner.com,direct
-HOST-SUFFIX,pics.porn300.com,direct
 HOST-SUFFIX,puma.112.2o7.net,direct
-HOST-SUFFIX,puui.qpic.cn,direct
-HOST-SUFFIX,qlogo.cn,direct
-HOST-SUFFIX,redirect.disqus.com,direct
-HOST-SUFFIX,reports.adguard.com,direct
 HOST-SUFFIX,s.optnx.com,direct
-HOST-SUFFIX,s1.wp.com,direct
-HOST-SUFFIX,sgqcvfjvr.onet.pl,direct
-HOST-SUFFIX,shminorshort.weixin.qq.com,direct
-HOST-SUFFIX,stats.britishbaseball.org.uk,direct
-HOST-SUFFIX,support.weixin.qq.com,direct
-HOST-SUFFIX,thumbor.thedailymeal.com,direct
-HOST-SUFFIX,track2.royalmail.com,direct
-HOST-SUFFIX,tracker.ai.xiaomi.com,direct
 HOST-SUFFIX,vitacost.122.2o7.net,direct
 HOST-SUFFIX,vodafonelimited.tt.omtrdc.net,direct
-HOST-SUFFIX,waimai-guide.ele.me,direct
-HOST-SUFFIX,webstatic.nero.com,direct
-HOST-SUFFIX,webtrack.dhlglobalmail.com,direct
-HOST-SUFFIX,webzjcaptcha.reg.163.com,direct
-HOST-SUFFIX,wl.jd.com,direct
-HOST-SUFFIX,wwwimage-tve.cbsstatic.com,direct
-HOST-SUFFIX,zhuti.xiaomi.com,direct
 HOST-SUFFIX,0-02.net,Ad Blocking
 HOST-SUFFIX,0.avmarket.rs,Ad Blocking
 HOST-SUFFIX,0.myikas.com,Ad Blocking
