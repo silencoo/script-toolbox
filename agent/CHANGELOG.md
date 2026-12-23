@@ -1,5 +1,11 @@
 # Changelog — agent/
 
+## Unreleased
+
+- Moved local Promptctl operations to Node.js 22. The standalone command
+  no longer requires Python or uses `PROMPTCTL_PYTHON`. The optional advanced
+  instruction tools still use Python.
+
 ## 2026-12-16 — Provider model updates
 
 - Added OpenAI and Anthropic APIs to the visible catalog. New profiles use

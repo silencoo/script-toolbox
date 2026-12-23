@@ -416,7 +416,7 @@ stage_runtime() {
   copy_runtime_tree mcpctl/template-store
 
   copy_runtime_file promptctl/promptctl
-  copy_runtime_file promptctl/promptctl.py
+  copy_runtime_file promptctl/promptctl.mjs
   copy_runtime_file promptctl/prompt-remote.mjs
   copy_runtime_tree promptctl/templates
 

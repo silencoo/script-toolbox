@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # promptctl — guided Shell frontend for persistent Claude/Codex instructions.
 #
-# The Python file beside this script is deliberately a non-interactive engine.
+# The Node.js file beside this script is deliberately a non-interactive engine.
 # Keeping prompts and confirmations here makes the public entrypoint consistent
 # with the other script-toolbox tools while retaining deterministic operations.
 
@@ -18,11 +18,9 @@ while [ -L "$SOURCE_PATH" ]; do
   esac
 done
 SCRIPT_DIR="$(cd "$(dirname "$SOURCE_PATH")" && pwd)"
-ENGINE="${SCRIPT_DIR}/promptctl.py"
+ENGINE="${SCRIPT_DIR}/promptctl.mjs"
 REMOTE_CLIENT="${SCRIPT_DIR}/prompt-remote.mjs"
 TUI_CLIENT="${SCRIPT_DIR}/../tui/dist/toolbox-tui.mjs"
-PYTHON_BIN=""
-export PROMPTCTL_PROG="promptctl"
 
 # shellcheck source=../ctl-lib.sh
 . "${SCRIPT_DIR}/../ctl-lib.sh"
@@ -54,11 +52,10 @@ Usage:
 
 Run without arguments in a terminal for the unified TUI. Use "interactive"
 for the guided Shell setup. Every write is previewed and
-requires confirmation. Explicit subcommands are passed to the deterministic
-Python engine; use "promptctl <command> --help" for their options.
+requires confirmation. Local commands require Node.js 22 or newer.
+Use "promptctl <command> --help" for options.
 
 Environment:
-  PROMPTCTL_PYTHON   Python 3.9+ executable used by the internal engine.
   PROMPTCTL_REMOTE_CONFIG  Remote capability file.
 EOF
 }
@@ -67,38 +64,6 @@ run_remote_client() {
   require_node22 "Prompt Store commands"
   [ -r "$REMOTE_CLIENT" ] || die "Prompt Store client not found: $REMOTE_CLIENT"
   exec node "$REMOTE_CLIENT" "$@"
-}
-
-find_python() {
-  local candidate
-
-  [ -r "$ENGINE" ] || die "internal engine not found: $ENGINE"
-
-  if [ -n "${PROMPTCTL_PYTHON:-}" ]; then
-    candidate="$PROMPTCTL_PYTHON"
-    command -v "$candidate" >/dev/null 2>&1 ||
-      die "PROMPTCTL_PYTHON is not executable: $candidate"
-    "$candidate" -c 'import sys; raise SystemExit(sys.version_info < (3, 9))' \
-      >/dev/null 2>&1 ||
-      die "Promptctl requires Python 3.9 or newer: $candidate"
-    PYTHON_BIN="$candidate"
-    return 0
-  fi
-
-  for candidate in python3 python; do
-    if command -v "$candidate" >/dev/null 2>&1 &&
-       "$candidate" -c 'import sys; raise SystemExit(sys.version_info < (3, 9))' \
-         >/dev/null 2>&1; then
-      PYTHON_BIN="$candidate"
-      return 0
-    fi
-  done
-
-  die "Promptctl requires Python 3.9 or newer; install python3 and re-run"
-}
-
-run_engine() {
-  "$PYTHON_BIN" "$ENGINE" "$@"
 }
 
 normalize_profile() {
@@ -133,7 +98,7 @@ run_profile_engine() {
     command_args+=("--home" "$GUIDED_HOME")
   fi
   command_args+=("$@")
-  PROMPTCTL_GUIDED=1 "$PYTHON_BIN" "$ENGINE" "${command_args[@]}"
+  PROMPTCTL_GUIDED=1 node "$ENGINE" "${command_args[@]}"
 }
 
 run_interactive() {
@@ -248,7 +213,8 @@ case "${1:-}" in
     ;;
 esac
 
-find_python
+require_node22 "Promptctl"
+[ -r "$ENGINE" ] || die "internal engine not found: $ENGINE"
 
 if [ $# -eq 0 ]; then
   run_interactive
@@ -256,5 +222,5 @@ elif [ "$1" = "interactive" ]; then
   shift
   run_interactive "$@"
 else
-  exec "$PYTHON_BIN" "$ENGINE" "$@"
+  exec node "$ENGINE" "$@"
 fi

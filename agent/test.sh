@@ -611,7 +611,7 @@ EOF
 
   # Promptctl must coexist with provider/MCP TOML and keep an independent
   # uninstall lifecycle.
-  HOME="$test_home" PATH="${fake_bin}:${system_path}" \
+  HOME="$test_home" PATH="${real_node_dir}:${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/promptctl/promptctl" \
       install codex --yes >/dev/null || { rm -rf "$test_root"; return 1; }
   grep -qF '# script-toolbox-promptctl:start profile=personal' \
@@ -642,7 +642,7 @@ EOF
   [ ! -e "$test_home/.codex/provider-keys/script_toolbox_custom.key" ] || {
     rm -rf "$test_root"; return 1;
   }
-  HOME="$test_home" PATH="${fake_bin}:${system_path}" \
+  HOME="$test_home" PATH="${real_node_dir}:${fake_bin}:${system_path}" \
     "$SCRIPT_DIR/promptctl/promptctl" \
       uninstall codex --yes >/dev/null || { rm -rf "$test_root"; return 1; }
   ! grep -qF 'script-toolbox-promptctl' "$test_home/.codex/config.toml" || {
