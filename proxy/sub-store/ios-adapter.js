@@ -1,5 +1,6 @@
 // author=codex-5.6 sol extra high
 // Optional ordering: #noCache&countryorder=jp,us,hk,sg,nl,de,in.
+// Pass fakequota=false to preserve provider headers and account nodes.
 // Supports 60 locations, ISO codes and English names; see README.md.
 // QX AnyTLS: preserve source ALPN and normalize TLS aliases before export.
 
@@ -210,24 +211,27 @@ function adaptQxAnyTls(proxy, targetPlatform) {
 }
 
 function operator(proxies = [], targetPlatform, context) {
-  setFakeSubscriptionInfo();
+  const args = typeof $arguments === "object" && $arguments ? $arguments : {};
+  const fakeQuota = !/^(false|0)$/i.test(String(args.fakequota).trim());
+  if (fakeQuota) setFakeSubscriptionInfo();
   const input = Array.isArray(proxies) ? proxies : [];
-  const realNodes = input.filter((proxy) => {
+  const keptNodes = fakeQuota ? input.filter((proxy) => {
     const name = proxy && proxy.name != null ? String(proxy.name) : "";
     return !TRAFFIC_NODE_PATTERN.test(name);
-  });
-  const adaptedNodes = realNodes.map((proxy) => adaptQxAnyTls(proxy, targetPlatform));
+  }) : input;
+  const adaptedNodes = keptNodes.map((proxy) => adaptQxAnyTls(proxy, targetPlatform));
   const output = sortByCountry(adaptedNodes, (proxy) =>
     classifySortCountry(proxy && proxy.name != null ? String(proxy.name) : "")
-  ).concat(
-    FAKE_ACCOUNT_NODES.map((proxy) => Object.assign({}, proxy))
   );
+  if (fakeQuota) {
+    for (const proxy of FAKE_ACCOUNT_NODES) output.push(Object.assign({}, proxy));
+  }
   if (typeof $substore === "object" && $substore && typeof $substore.info === "function") {
     $substore.info(
       "iOS adapter: input=" + input.length +
       ", output=" + output.length +
-      ", removed=" + (input.length - realNodes.length) +
-      ", fake-account-nodes=" + FAKE_ACCOUNT_NODES.length
+      ", removed=" + (input.length - keptNodes.length) +
+      ", fake-account-nodes=" + (fakeQuota ? FAKE_ACCOUNT_NODES.length : 0)
     );
   }
   return output;

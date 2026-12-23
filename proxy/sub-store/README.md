@@ -67,6 +67,23 @@ unrelated subscriptions.
 The legacy `convert.js` operator was removed. Existing configurations should
 migrate to `convert-v2.js`.
 
+## Keep the provider's quota and expiry
+
+Append `#noCache&fakequota=false` to the script URL. If it already has a
+`#` fragment, append `&fakequota=false` instead. Set it on both scripts if
+you use them together, then refresh the subscription.
+
+```text
+https://raw.githubusercontent.com/silencoo/script-toolbox/main/proxy/sub-store/ios-adapter.js#noCache&fakequota=false
+https://raw.githubusercontent.com/silencoo/script-toolbox/main/proxy/sub-store/convert-v2.js#noCache&fakequota=false
+```
+
+With `fakequota=false` or `fakequota=0`, both scripts leave the subscription
+headers untouched. The iOS adapter keeps the provider's account entries, and
+the converter still puts traffic and expiry labels in `Account Info`.
+Neither script can recover values removed upstream. Omit the parameter or
+use `fakequota=true` to keep the default placeholder quota and expiry.
+
 ## AnyTLS for Quantumult X
 
 When the export target is `QX` / `QuantumultX`, `ios-adapter.js` prepares AnyTLS

@@ -141,6 +141,46 @@ test("v2 orders country references while keeping policy slots, filters and node 
   }
 });
 
+for (const script of ["ios-adapter", "convert-v2"]) {
+  test(`${script}: fakequota=false preserves provider metadata and labels while sorting`, () => {
+    const labels = ["剩余流量：1 GB", "到期时间：2030-01-01"];
+    for (const fakequota of ["false", false, "0", 0]) {
+      const { run, context } = load(script, { fakequota, countryorder: "jp,hk" });
+      context.$options = { _res: { headers: {
+        "subscription-userinfo": "upload=1; download=2; total=1073741827; expire=1893456000",
+        "profile-web-page-url": "https://example.test/account",
+        "plan-name": "Original",
+      } } };
+      const before = structuredClone(context.$options);
+      const input = nodes(["HK-01", "JP-01", ...labels]);
+      const result = run(input);
+      assert.deepEqual(context.$options, before);
+      assert.deepEqual(names(result.proxies), ["JP-01", "HK-01", ...labels]);
+      if (script === "convert-v2") {
+        const account = result["proxy-groups"].find((group) => group.name === "Account Info");
+        assert.deepEqual(Array.from(account.proxies), labels);
+      } else {
+        assert.deepEqual(Array.from(result.proxies.slice(2)), input.slice(2));
+      }
+      context.$options = {};
+      assert.deepEqual(names(run(nodes(["JP-01"])).proxies), ["JP-01"]);
+      assert.deepEqual(context.$options, {});
+    }
+  });
+
+  test(`${script}: fake quota stays enabled by default and with fakequota=true`, () => {
+    for (const args of [undefined, { fakequota: "true" }]) {
+      const { run, context } = load(script, args);
+      context.$options = {};
+      run(nodes(["JP-01"]));
+      const headers = context.$options._res.headers;
+      assert.match(headers["subscription-userinfo"], /total=10485760; expire=915148800/);
+      assert.equal(headers["profile-web-page-url"], null);
+      assert.equal(headers["plan-name"], null);
+    }
+  });
+}
+
 test("iOS keeps replacement account nodes last and subscription headers intact", () => {
   const { run, context } = load("ios-adapter", { countryorder: "de,nl,in" });
   context.$options = {};

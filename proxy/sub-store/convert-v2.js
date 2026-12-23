@@ -10,6 +10,7 @@
 // DNS args: dnslisten=127.0.0.1:1053.
 // Load-balance args: loadbalancestrategy=consistent-hashing.
 // Optional ordering: #noCache&countryorder=jp,us,hk,sg,nl,de,in.
+// Pass fakequota=false to preserve provider subscription headers.
 // Supports 60 locations, ISO codes and English names; see README.md.
 const PROFILE_FAKE_TOTAL_BYTES = 10 * 1024 * 1024;
 const PROFILE_FAKE_EXPIRE_TIMESTAMP = 915148800;
@@ -1362,7 +1363,9 @@ function deduplicateProxies(proxies) {
 }
 
 function main(e) {
-  setProfileSubscriptionInfo();
+  if (!/^(false|0)$/i.test(String(rawArgs.fakequota).trim())) {
+    setProfileSubscriptionInfo();
+  }
   const inputProxies = e.proxies || [];
   let proxies = inputProxies.map(normalizeTaiwanProxyFlag);
   const renamedNodes = new Map(
