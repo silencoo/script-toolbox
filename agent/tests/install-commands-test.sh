@@ -189,6 +189,16 @@ grep -q '"kind": "agentctl-proxy-usage-summary"' "$TEST_ROOT/proxy-usage.json" |
   fail "standalone proxy usage did not return a structured summary"
 "$PREFIX/mcpctl" --help >/dev/null || fail "mcpctl standalone command failed"
 "$PREFIX/promptctl" --help >/dev/null || fail "promptctl standalone command failed"
+# Exercise the installed engine and templates with no Python on PATH.
+mkdir "$TEST_ROOT/node-bin"
+for tool in bash dirname readlink node; do
+  ln -s "$(command -v "$tool")" "$TEST_ROOT/node-bin/$tool"
+done
+PATH="$TEST_ROOT/node-bin" "$PREFIX/promptctl" install all --home "$TEST_ROOT/prompt-home" --yes >/dev/null ||
+  fail "standalone promptctl install required more than Bash utilities and Node.js"
+[ -f "$TEST_ROOT/prompt-home/.codex/instructions/personal.md" ] &&
+[ -f "$TEST_ROOT/prompt-home/.claude/instructions/personal.md" ] ||
+  fail "standalone promptctl failed to create editable instructions"
 "$PREFIX/skillsctl" --help >/dev/null || fail "skillsctl standalone command failed"
 "$PREFIX/agentctl" bootstrap --yes >"$TEST_ROOT/bootstrap-again.out" 2>&1 ||
   fail "local Store bootstrap was not idempotent"

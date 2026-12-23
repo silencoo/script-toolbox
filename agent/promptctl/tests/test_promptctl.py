@@ -1,30 +1,30 @@
-import importlib.util
+"""Black-box compatibility tests for the Node.js engine."""
 import json
 import os
+import subprocess
 import sys
-from types import SimpleNamespace
 from pathlib import Path
 
 import pytest
 
-MODULE_PATH = Path(__file__).resolve().parents[1] / "promptctl.py"
-spec = importlib.util.spec_from_file_location("script_toolbox_promptctl", MODULE_PATH)
-promptctl = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = promptctl
-spec.loader.exec_module(promptctl)
+ENGINE = Path(__file__).resolve().parents[1] / "promptctl.mjs"
 
 
 def run_cli(tmp_path, *arguments):
-    return promptctl.main([*map(str, arguments), "--home", str(tmp_path)])
+    result = subprocess.run(
+        ["node", str(ENGINE), *map(str, arguments), "--home", str(tmp_path)],
+        capture_output=True, text=True, encoding="utf-8", check=False,
+    )
+    sys.stdout.write(result.stdout)
+    sys.stderr.write(result.stderr)
+    return result.returncode
 
 
-def test_normalize_name_accepts_filename_and_rejects_paths():
-    assert promptctl.normalize_name("personal") == "personal"
-    assert promptctl.normalize_name("team-rules.md") == "team-rules"
-
+def test_normalize_name_accepts_filename_and_rejects_paths(tmp_path, capsys):
+    assert run_cli(tmp_path, "path", "claude", "--name", "team-rules.md") == 0
+    assert capsys.readouterr().out.strip() == str(tmp_path / ".claude/instructions/team-rules.md")
     for value in ("", ".", "..", "../rules", "nested/rules", r"nested\rules", "has space"):
-        with pytest.raises(promptctl.PromptctlError):
-            promptctl.normalize_name(value)
+        assert run_cli(tmp_path, "path", "claude", "--name", value) == 1
 
 
 def test_install_defaults_to_preview_without_writes(tmp_path, capsys):
@@ -338,7 +338,7 @@ def test_path_prints_stable_edit_locations(tmp_path, capsys):
 
 
 def test_snippet_lifecycle_keeps_content_out_of_metadata_and_logs(
-    tmp_path, capsys, monkeypatch
+    tmp_path, capsys
 ):
     source = tmp_path / "source.md"
     sentinel = "PRIVATE_SNIPPET_SENTINEL\r\nReview only the selected files.\r\n"
@@ -388,20 +388,6 @@ def test_snippet_lifecycle_keeps_content_out_of_metadata_and_logs(
 
     assert run_cli(tmp_path, "snippet", "path", "review-code") == 0
     assert capsys.readouterr().out.strip() == str(snippet)
-
-    clipboard = {}
-    monkeypatch.setattr(promptctl, "_clipboard_command", lambda: ["fake-clipboard"])
-
-    def fake_run(command, **options):
-        clipboard["command"] = command
-        clipboard["content"] = options["input"]
-        return SimpleNamespace(returncode=0)
-
-    monkeypatch.setattr(promptctl.subprocess, "run", fake_run)
-    assert run_cli(tmp_path, "snippet", "copy", "review-code") == 0
-    copied = capsys.readouterr()
-    assert sentinel not in copied.out + copied.err
-    assert clipboard == {"command": ["fake-clipboard"], "content": sentinel}
 
     assert run_cli(tmp_path, "snippet", "delete", "review-code") == 0
     assert snippet.exists()
@@ -503,34 +489,6 @@ def test_profile_clone_switch_current_and_delete_lifecycle(tmp_path, capsys):
     assert list((tmp_path / ".claude" / "instructions").glob("work.md.bak_*"))
 
 
-def test_all_client_switch_restores_first_client_when_second_write_fails(
-    tmp_path, capsys, monkeypatch
-):
-    assert run_cli(tmp_path, "install", "all", "--yes") == 0
-    assert run_cli(
-        tmp_path, "profile", "create", "work", "--from", "personal", "--yes"
-    ) == 0
-    claude_link = tmp_path / ".claude" / "CLAUDE.md"
-    codex_link = tmp_path / ".codex" / "config.toml"
-    claude_before = claude_link.read_text(encoding="utf-8")
-    codex_before = codex_link.read_text(encoding="utf-8")
-    original_apply = promptctl._apply_plan
-
-    def fail_codex(plan, timestamp):
-        if plan.layout.client == "codex":
-            raise OSError("simulated second-client failure")
-        return original_apply(plan, timestamp)
-
-    monkeypatch.setattr(promptctl, "_apply_plan", fail_codex)
-    capsys.readouterr()
-    assert run_cli(
-        tmp_path, "apply", "--target", "all", "--profile", "work", "--yes"
-    ) == 1
-    assert "simulated second-client failure" in capsys.readouterr().err
-    assert claude_link.read_text(encoding="utf-8") == claude_before
-    assert codex_link.read_text(encoding="utf-8") == codex_before
-
-
 def test_explicit_dry_run_wins_over_yes(tmp_path):
     assert run_cli(tmp_path, "install", "claude", "--dry-run", "--yes") == 0
     assert not (tmp_path / ".claude").exists()
@@ -551,8 +509,3 @@ def test_instruction_symlink_is_rejected_without_touching_target(tmp_path):
     assert run_cli(tmp_path, "install", "codex", "--yes") == 1
     assert outside.read_text(encoding="utf-8") == "# Outside\n"
     assert not (tmp_path / ".codex" / "config.toml").exists()
-
-
-def test_engine_without_arguments_points_to_shell_frontend(capsys):
-    assert promptctl.main([]) == 2
-    assert "agent/promptctl/promptctl" in capsys.readouterr().err

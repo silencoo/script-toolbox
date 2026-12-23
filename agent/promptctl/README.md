@@ -14,8 +14,11 @@ Prompts:
 ./agent/promptctl/promptctl
 ```
 
-Node.js 22 or newer is required for the dashboard and encrypted Prompt Store
-operations. Use `promptctl tui` for the explicit dashboard entrypoint or
+Node.js 22 or newer is required for local commands, the dashboard and
+encrypted Prompt Store operations. The local engine uses only Node.js built-ins.
+The optional advanced Python tools below still require Python.
+
+Use `promptctl tui` for the explicit dashboard entrypoint or
 `promptctl interactive` for the older Shell menu. The Shell menu lets you
 configure, inspect, locate, or uninstall instructions.
 Every write is previewed and requires a separate `y` confirmation.
@@ -147,8 +150,8 @@ Use `--name NAME` with the legacy-compatible `install` commands or
 `--template /path/to/file.md` to choose initial content for a missing
 instruction file. A template is never copied over an existing file, and
 `install --name` still refuses to replace a different active profile.
-The Shell entrypoint delegates explicit commands to `promptctl.py`, which is
-an internal, non-interactive engine rather than the user-facing guide.
+The Shell entrypoint delegates local commands to the non-interactive
+`promptctl.mjs` engine.
 
 ## Encrypted backup and recovery
 
