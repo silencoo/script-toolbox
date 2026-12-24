@@ -70,6 +70,25 @@ const SAMPLES = [
 	"ends with a dot."
 ];
 
+// With an empty replacement character a rule removes its characters, and one space is kept between
+// two words when the removed run held white space of its own. A rule that removes the spaces
+// themselves leaves none since single-file-core 1.28.0: the preview said "John Doe" where the save
+// gave "JohnDoe".
+test("the options preview removes characters as the core helper does", () => {
+	const removals = [[" "], ["\\p{Extended_Pictographic}"], [" \\-"], ["o"]];
+	const samples = ["John Doe", "John   Doe", "John \u{1F525} Doe", "John\u{1F525}Doe", "John - Doe", " John Doe "];
+	for (const replaced of removals) {
+		const replacements = getReplacements({ filenameReplacedCharacters: replaced, filenameReplacementCharacters: [""] });
+		for (const sample of samples) {
+			assert.equal(
+				replaceCharacters(sample, replacements, ""),
+				getValidFilename(sample, replaced, "", [""]),
+				`${JSON.stringify(sample)} with ${JSON.stringify(replaced)} removed`);
+		}
+	}
+	assert.equal(replaceCharacters("John Doe", getReplacements({ filenameReplacedCharacters: [" "], filenameReplacementCharacters: [""] }), ""), "JohnDoe");
+});
+
 test("the options preview replaces the same characters as the core helper", () => {
 	for (const { replaced, replacement } of TABLES) {
 		const replacements = getReplacements({ filenameReplacedCharacters: replaced, filenameReplacementCharacters: replacement });
@@ -79,6 +98,14 @@ test("the options preview replaces the same characters as the core helper", () =
 				getValidFilename(sample, replaced, FALLBACK_CHARACTER, replacement),
 				`${JSON.stringify(sample)} with ${JSON.stringify(replaced)} and ${JSON.stringify(replacement)}`);
 		}
+	}
+});
+
+test("an empty fallback character removes the characters like the core helper", () => {
+	const samples = SAMPLES.concat(["John 🔥 Doe", "John🔥Doe", "Hot 🔥.html", "🔥 John", "a/ 🔥 b"]);
+	const replacements = getReplacements({ filenameReplacedCharacters: ["\\p{Extended_Pictographic}", "#"], filenameReplacementCharacters: ["", ""] });
+	for (const sample of samples) {
+		assert.equal(replaceCharacters(sample, replacements, ""), getValidFilename(sample, ["\\p{Extended_Pictographic}", "#"], "", ["", ""]), JSON.stringify(sample));
 	}
 });
 

@@ -1,146 +1,194 @@
 {
 	"extensionDescription": {
-		"message": "Salvar página inteira num único arquivo HTML",
+		"message": "Lưu toàn bộ trang web vào một tệp HTML duy nhất",
 		"description": "Description of the extension."
 	},
 	"commandSaveSelectedTabs": {
-		"message": "Salvar abas selecionadas ou conteúdo selecionado",
+		"message": "Lưu các thẻ đã chọn hoặc nội dung đã chọn trong đó",
 		"description": "Command (Ctrl+Shift+Y): 'Save the selected tabs or their selected contents'"
 	},
 	"commandSaveAllTabs": {
-		"message": "Salvar todas abas",
+		"message": "Lưu tất cả các thẻ",
 		"description": "Command (Ctrl+Shift+U): 'Save all tabs'"
 	},
+	"commandSaveEntireTabs": {
+		"message": "Lưu các thẻ đã chọn (toàn bộ trang)",
+		"description": "Command (no default shortcut): 'Save the selected tabs (entire pages)'"
+	},
 	"commandCustomShortcut": {
-		"message": "Atalho personalizado",
+		"message": "Phím tắt tùy chỉnh",
 		"description": "Command label: 'Custom shortcut'"
 	},
 	"commandCustomShortcut0": {
-		"message": "Atalho personalizado #1",
+		"message": "Phím tắt tùy chỉnh #1",
 		"description": "Command label: 'Custom shortcut #1'"
 	},
 	"commandCustomShortcut1": {
-		"message": "Atalho personalizado #2",
+		"message": "Phím tắt tùy chỉnh #2",
 		"description": "Command label: 'Custom shortcut #2'"
 	},
 	"commandCustomShortcut2": {
-		"message": "Atalho personalizado #3",
+		"message": "Phím tắt tùy chỉnh #3",
 		"description": "Command label: 'Custom shortcut #3'"
 	},
 	"commandCustomShortcut3": {
-		"message": "Atalho personalizado #4",
+		"message": "Phím tắt tùy chỉnh #4",
 		"description": "Command label: 'Custom shortcut #4'"
 	},
 	"commandCustomShortcut4": {
-		"message": "Atalho personalizado #5",
+		"message": "Phím tắt tùy chỉnh #5",
 		"description": "Command label: 'Custom shortcut #5'"
 	},
 	"commandCustomShortcut5": {
-		"message": "Atalho personalizado #6",
+		"message": "Phím tắt tùy chỉnh #6",
 		"description": "Command label: 'Custom shortcut #6'"
 	},
 	"commandCustomShortcut6": {
-		"message": "Atalho personalizado #7",
+		"message": "Phím tắt tùy chỉnh #7",
 		"description": "Command label: 'Custom shortcut #7'"
 	},
 	"commandCustomShortcut7": {
-		"message": "Atalho personalizado #8",
+		"message": "Phím tắt tùy chỉnh #8",
 		"description": "Command label: 'Custom shortcut #8'"
 	},
 	"commandCustomShortcut8": {
-		"message": "Atalho personalizado #9",
+		"message": "Phím tắt tùy chỉnh #9",
 		"description": "Command label: 'Custom shortcut #9'"
 	},
 	"commandCustomShortcut9": {
-		"message": "Atalho personalizado #10",
+		"message": "Phím tắt tùy chỉnh #10",
 		"description": "Command label: 'Custom shortcut #10'"
 	},
 	"menuSavePage": {
-		"message": "Salvar página via SingleFile",
+		"message": "Lưu trang bằng SingleFile",
 		"description": "Menu entry: 'Save page with SingleFile'"
 	},
 	"menuSaveSelectedLinks": {
-		"message": "Salvar links selecionados",
+		"message": "Lưu các liên kết đã chọn",
 		"description": "Menu entry: 'Save selected links'"
 	},
 	"menuEditPage": {
-		"message": "Anotar a página...",
+		"message": "Chú thích trang…",
 		"description": "Menu entry: 'Annotate the page...'"
 	},
 	"menuEditAndSavePage": {
-		"message": "Anotar e salvar a página...",
+		"message": "Chú thích và lưu trang…",
 		"description": "Menu entry: 'Annotate and save the page...'"
 	},
 	"menuSaveWithProfile": {
-		"message": "Salvar página com perfil",
+		"message": "Lưu trang với hồ sơ",
 		"description": "Menu entry: 'Save with profile'"
 	},
 	"menuViewPendingSaves": {
-		"message": "Ver conteúdo pendente...",
+		"message": "Xem các lượt lưu đang chờ…",
 		"description": "Menu entry: 'View pending saves...'"
 	},
 	"menuSelectProfile": {
-		"message": "Selecione perfil padrão",
+		"message": "Chọn hồ sơ mặc định",
 		"description": "Menu entry: 'Select the default profile'"
 	},
 	"menuUpdateRule": {
-		"message": "Selecione perfil da regra atual",
+		"message": "Chọn hồ sơ của quy tắc hiện tại",
 		"description": "Menu entry: 'Select the profile of the current rule'"
 	},
 	"menuCreateDomainRule": {
-		"message": "Selecione perfil do domínio atual",
+		"message": "Chọn hồ sơ của tên miền hiện tại",
 		"description": "Menu entry: 'Select the profile of the current domain'"
 	},
 	"menuSaveSelection": {
-		"message": "Salvar seleção",
+		"message": "Lưu vùng chọn",
 		"description": "Menu entry: 'Save selection'"
 	},
+	"menuEditAndSaveSelection": {
+		"message": "Chú thích và lưu vùng chọn…",
+		"description": "Menu entry: 'Annotate and save the selection...'"
+	},
 	"menuSaveFrame": {
-		"message": "Salvar frame",
+		"message": "Lưu khung",
 		"description": "Menu entry: 'Save frame'"
 	},
 	"menuSaveTabs": {
-		"message": "Salvar abas",
+		"message": "Lưu các thẻ",
 		"description": "Menu entry (SingleFile button only): 'Save tabs'"
 	},
 	"menuSaveSelectedTabs": {
-		"message": "Salvar abas selecionadas",
+		"message": "Lưu các thẻ đã chọn",
 		"description": "Menu entry: 'Save selected tabs'"
 	},
 	"menuSaveUnpinnedTabs": {
-		"message": "Salvar abas não fixadas",
+		"message": "Lưu các thẻ không được ghim",
 		"description": "Menu entry: 'Save unpinned tabs'"
 	},
 	"menuSaveAllTabs": {
-		"message": "Salvar todas abas",
+		"message": "Lưu tất cả các thẻ",
 		"description": "Menu entry: 'Save all tabs'"
 	},
+	"menuSaveTabGroup": {
+		"message": "Lưu nhóm thẻ",
+		"description": "Menu entry: 'Save tab group'"
+	},
+	"menuSaveSelectedTabsInArchive": {
+		"message": "Lưu các thẻ đã chọn vào một tệp lưu trữ",
+		"description": "Menu entry: 'Save selected tabs in one archive'"
+	},
+	"menuSaveUnpinnedTabsInArchive": {
+		"message": "Lưu các thẻ không được ghim vào một tệp lưu trữ",
+		"description": "Menu entry: 'Save unpinned tabs in one archive'"
+	},
+	"menuSaveAllTabsInArchive": {
+		"message": "Lưu tất cả các thẻ vào một tệp lưu trữ",
+		"description": "Menu entry: 'Save all tabs in one archive'"
+	},
+	"menuSaveTabGroupInArchive": {
+		"message": "Lưu nhóm thẻ vào một tệp lưu trữ",
+		"description": "Menu entry: 'Save tab group in one archive'"
+	},
+	"menuAddTabToArchive": {
+		"message": "Thêm thẻ vào tệp lưu trữ đang tạo",
+		"description": "Menu entry: 'Add the tab to the archive in progress'"
+	},
+	"menuAddSelectedTabsToArchive": {
+		"message": "Thêm các thẻ đã chọn vào tệp lưu trữ đang tạo",
+		"description": "Menu entry: 'Add the selected tabs to the archive in progress'"
+	},
+	"menuAddTabGroupToArchive": {
+		"message": "Thêm nhóm thẻ vào tệp lưu trữ đang tạo",
+		"description": "Menu entry: 'Add the tab group to the archive in progress'"
+	},
+	"menuViewArchive": {
+		"message": "Xem tệp lưu trữ đang tạo…",
+		"description": "Menu entry: 'View the archive in progress...'"
+	},
+	"menuViewProofs": {
+		"message": "Xem các bằng chứng tồn tại…",
+		"description": "Menu entry: 'View the proofs of existence...'"
+	},
 	"menuBatchSaveUrls": {
-		"message": "Salvar em lote as URLs...",
+		"message": "Lưu hàng loạt URL…",
 		"description": "Menu entry: 'Batch save URLs...'"
 	},
 	"menuAutoSave": {
-		"message": "Salvar autom.",
+		"message": "Tự động lưu",
 		"description": "Menu entry: 'Auto-save'"
 	},
 	"menuAutoSaveDisabled": {
-		"message": "Desativado",
+		"message": "Đã tắt",
 		"description": "Menu entry: 'Auto-save' > Disabled'"
 	},
 	"menuAutoSaveTab": {
-		"message": "Salvar autom. esta aba",
+		"message": "Tự động lưu thẻ này",
 		"description": "Menu entry: 'Auto-save' > Auto-save this tab'"
 	},
 	"menuAutoSaveUnpinnedTabs": {
-		"message": "Salvar autom. abas não fixadas",
+		"message": "Tự động lưu các thẻ không được ghim",
 		"description": "Menu entry: 'Auto-save' > Auto-save unpinned tabs'"
 	},
 	"menuAutoSaveAllTabs": {
-		"message": "Salvar autom. todas abas",
+		"message": "Tự động lưu tất cả các thẻ",
 		"description": "Menu entry: 'Auto-save' > Auto-save all tabs'"
 	},
 	"buttonDefaultTooltip": {
-		"message": "Salvar página via SingleFile",
+		"message": "Lưu trang bằng SingleFile",
 		"description": "Button title: 'Save page with SingleFile'"
 	},
 	"buttonBlockedBadge": {
@@ -148,11 +196,11 @@
 		"description": "Button badge when the page is blocked: '🚫'"
 	},
 	"buttonBlockedTooltip": {
-		"message": "Esta página não pode ser salva via SingleFile",
+		"message": "Không thể lưu trang này bằng SingleFile",
 		"description": "Button title: 'This page cannot be saved with SingleFile'"
 	},
 	"buttonInitializingTooltip": {
-		"message": "Inicializando SingleFile",
+		"message": "Đang khởi tạo SingleFile",
 		"description": "Button title during initialization: 'Initializing SingleFile (x/2)'"
 	},
 	"buttonInitializingBadge": {
@@ -160,11 +208,11 @@
 		"description": "Badge label during initialization: '•••'"
 	},
 	"buttonSaveProgressTooltip": {
-		"message": "Progresso do salvamento: ",
+		"message": "Tiến trình lưu: ",
 		"description": "Button title during save: 'Save progress: xx%'"
 	},
 	"buttonUploadProgressTooltip": {
-		"message": "Progresso do envio: ",
+		"message": "Tiến trình tải lên: ",
 		"description": "Button title during save: 'Upload progress: xx%'"
 	},
 	"buttonOKBadge": {
@@ -172,11 +220,11 @@
 		"description": "Badge label: 'OK'"
 	},
 	"buttonErrorBadge": {
-		"message": "ERRO",
+		"message": "LỖI",
 		"description": "Badge label for unexpected errors"
 	},
 	"buttonAutoSaveActiveTooltip": {
-		"message": "Salvar autom. ativo",
+		"message": "Đang bật tự động lưu",
 		"description": "Button title: 'Auto-save active'"
 	},
 	"buttonAutoSaveActiveBadge": {
@@ -184,199 +232,211 @@
 		"description": "Badge label when auto-save is active"
 	},
 	"optionsTitle": {
-		"message": "Opções",
+		"message": "Tùy chọn",
 		"description": "Options page title"
 	},
 	"optionsNewWindowLink": {
-		"message": "Abrir as opções em uma nova aba",
+		"message": "Mở tùy chọn trong thẻ mới",
 		"description": "Accessible label of the icon opening the options in a new tab"
 	},
 	"optionsEditorLink": {
-		"message": "Abrir o editor de opções",
+		"message": "Mở trình chỉnh sửa tùy chọn",
 		"description": "Accessible label of the icon opening the options editor"
 	},
 	"optionsUserInterfaceSubTitle": {
-		"message": "Interface de usuário",
+		"message": "Giao diện người dùng",
 		"description": "Options sub-title: 'User interface'"
 	},
 	"optionAddMenuEntry": {
-		"message": "adicionar uma entrada em menu do contexto da página",
+		"message": "thêm mục vào menu ngữ cảnh của trang web",
 		"description": "Options page label: 'add entry in the context menu of the webpage'"
 	},
 	"optionDisplayShadow": {
-		"message": "sobrepor a sombra em página durante processamento",
+		"message": "phủ bóng mờ lên trang trong khi xử lý",
 		"description": "Options page label: 'overlay a shadow on the page during processing'"
 	},
 	"optionDisplayInfobar": {
-		"message": "mostrar o infobar ao ver uma página salva",
+		"message": "hiển thị thanh thông tin khi xem trang đã lưu",
 		"description": "Options page label: 'display an infobar when viewing a saved page'"
 	},
+	"optionDisplayInfobarFileAccessFirefox": {
+		"message": "SingleFile không thể hiển thị thanh thông tin hoặc lưu các trang được mở từ hệ thống tệp vì không được phép truy cập tệp cục bộ. Để khắc phục, hãy bật “Truy cập các tập tin cục bộ trên máy tính của bạn” trong “Quyền hạn và dữ liệu” trên trang SingleFile trong about:addons.",
+		"description": "Options page warning displayed in Firefox when the extension cannot access local files: 'SingleFile cannot display the infobar or save pages opened from the filesystem because it is not allowed to access local files. To fix this, enable \"Access local files on your computer\" in \"Permissions and data\" on the SingleFile page in about:addons.'"
+	},
+	"optionDisplayInfobarFileAccessChromium": {
+		"message": "SingleFile không thể hiển thị thanh thông tin hoặc lưu các trang được mở từ hệ thống tệp vì không được phép truy cập URL của tệp. Để khắc phục, hãy bật “Cho phép truy cập vào các URL của tệp” trên trang SingleFile trong trang tiện ích mở rộng của trình duyệt.",
+		"description": "Options page warning displayed in Chromium-based browsers when the extension cannot access file URLs: 'SingleFile cannot display the infobar or save pages opened from the filesystem because it is not allowed to access file URLs. To fix this, enable \"Allow access to file URLs\" on the SingleFile page in the extensions page of the browser.'"
+	},
 	"optionInfobarTemplate": {
-		"message": "modelo de conteúdo do infobar",
+		"message": "mẫu nội dung thanh thông tin",
 		"description": "Options page label: 'template of the infobar content'"
 	},
 	"optionBlockMixedContent": {
-		"message": "bloquear conteúdo misto",
+		"message": "chặn nội dung hỗn hợp",
 		"description": "Options page label: 'block mixed content'"
 	},
 	"optionSaveOriginalURLs": {
-		"message": "salvar URLs originais de recursos integrados",
+		"message": "lưu URL gốc của các tài nguyên nhúng",
 		"description": "Options page label: 'save original URLs of embedded resources'"
 	},
 	"optionIncludeInfobar": {
-		"message": "incluir o infobar na página salva",
+		"message": "đưa thanh thông tin vào trang đã lưu",
 		"description": "Options page label: 'include the infobar in the saved page'"
 	},
 	"optionOpenInfobar": {
-		"message": "manter o infobar aberto",
+		"message": "giữ thanh thông tin luôn mở",
 		"description": "Options page label: 'keep infobar open'"
 	},
 	"optionAnimateInfobar": {
-		"message": "animar o infobar",
+		"message": "tạo hiệu ứng động cho thanh thông tin",
 		"description": "Options page label: 'animate the infobar'"
 	},
 	"optionRemoveInfobarSavedDate": {
-		"message": "não incluir data de salvamento",
+		"message": "không bao gồm ngày lưu",
 		"description": "Options page label: 'do not include the saved date'"
 	},
 	"optionConfirmInfobar": {
-		"message": "abrir um diálogo com aviso para editar conteúdo do infobar",
+		"message": "mở hộp thoại để chỉnh sửa nội dung thanh thông tin",
 		"description": "Options page label: 'open a prompt dialog to edit the infobar content'"
 	},
 	"optionAutoClose": {
-		"message": "fechar autom. a aba após página ser salva",
+		"message": "tự động đóng thẻ sau khi đã lưu trang",
 		"description": "Options page label: 'auto-close the tab after the page is saved'"
 	},
+	"optionButtonSaveSelection": {
+		"message": "lưu vùng chọn, nếu có, khi nhấp vào nút SingleFile",
+		"description": "Options page label: 'save the selection, if there is one, when clicking on the SingleFile button'"
+	},
 	"optionCustomShortcut": {
-		"message": "comando de atalho de teclado",
+		"message": "lệnh phím tắt",
 		"description": "Options page label: 'keyboard shortcut command'"
 	},
 	"optionCustomShortcutDefault": {
-		"message": "atalho padrão",
+		"message": "phím tắt mặc định",
 		"description": "Options page label: 'default shortcut'"
 	},
 	"optionsFileNameSubTitle": {
-		"message": "Nome de arquivo",
+		"message": "Tên tệp",
 		"description": "Options sub-title: 'File name'"
 	},
 	"optionFilenameTemplate": {
-		"message": "modelo",
+		"message": "mẫu",
 		"description": "Options page label: 'template'"
 	},
 	"optionFilenameMaxLength": {
-		"message": "tamanho máximo",
+		"message": "độ dài tối đa",
 		"description": "Options page label: 'max length'"
 	},
 	"optionFilenameMaxLengthBytesUnit": {
-		"message": "bytes",
+		"message": "byte",
 		"description": "Options page label: 'bytes'"
 	},
 	"optionFilenameMaxLengthCharsUnit": {
-		"message": "caracteres",
+		"message": "ký tự",
 		"description": "Options page label: 'characters'"
 	},
 	"optionFilenameReplacementCharacter": {
-		"message": "caractere de substituição",
+		"message": "ký tự thay thế",
 		"description": "Options page label: 'replacement character'"
 	},
 	"optionFilenameReplacements": {
-		"message": "caracteres substituídos nos nomes de arquivo",
+		"message": "các ký tự được thay thế trong tên tệp",
 		"description": "Options page label: 'characters replaced in file names'"
 	},
 	"optionsFilenameReplacedCharacters": {
-		"message": "Caractere(s)",
+		"message": "Ký tự",
 		"description": "Options page column label in the replaced characters table: 'Character(s)'"
 	},
 	"optionsFilenameReplacementCharacters": {
-		"message": "Substituído por",
+		"message": "Thay bằng",
 		"description": "Options page column label in the replaced characters table: 'Replaced with'"
 	},
 	"optionsFilenameReplacedCharactersPlaceholder": {
-		"message": "Digite um caractere (p. ex. \":\")",
+		"message": "Nhập một ký tự (ví dụ: “:”)",
 		"description": "Placeholder in the replaced characters table: 'Type a character (e.g. \":\")'"
 	},
 	"optionsAddFilenameReplacementTooltip": {
-		"message": "Adicionar o caractere",
+		"message": "Thêm ký tự",
 		"description": "Popup text 'Add the character' in the options page"
 	},
 	"optionsDeleteFilenameReplacementTooltip": {
-		"message": "Parar de substituir este caractere",
+		"message": "Ngừng thay thế ký tự này",
 		"description": "Popup text 'Stop replacing this character' in the options page"
 	},
 	"optionsFilenameReplacementsResetButton": {
-		"message": "Restaurar os caracteres padrão",
+		"message": "Khôi phục các ký tự mặc định",
 		"description": "Button label 'Restore default characters' in the options page"
 	},
 	"optionsFilenameReplacementsPreviewFilename": {
-		"message": "Teste um nome de arquivo",
+		"message": "Thử một tên tệp",
 		"description": "Options page column label in the preview table: 'Test a file name'"
 	},
 	"optionsFilenameReplacementsPreviewResult": {
-		"message": "Resultado",
+		"message": "Kết quả",
 		"description": "Options page column label in the preview table: 'Result'"
 	},
 	"optionsFilenameReplacementsPreviewPlaceholder": {
-		"message": "Digite um nome de arquivo",
+		"message": "Nhập một tên tệp",
 		"description": "Placeholder in the preview table: 'Type a file name'"
 	},
 	"optionReplaceEmojisInFilename": {
-		"message": "substituir emojis por texto",
+		"message": "thay biểu tượng cảm xúc bằng văn bản",
 		"description": "Options page label: 'replace emojis with text'"
 	},
 	"optionSaveFilenameTemplateData": {
-		"message": "salvar os dados do modelo de nome de arquivo na página",
+		"message": "lưu dữ liệu mẫu tên tệp vào trang",
 		"description": "Options page label: 'save the filename template data into the page'"
 	},
 	"optionConfirmFilename": {
-		"message": "abrir o diálogo \"Salvar como\" para confirmar nome de arquivo",
+		"message": "mở hộp thoại “Lưu thành” để xác nhận tên tệp",
 		"description": "Options page label: 'open the \"Save as\" dialog to confirm the file name'"
 	},
 	"optionFilenameConflictAction": {
-		"message": "resolução de conflito do nome de arquivo",
+		"message": "xử lý trùng tên tệp",
 		"description": "Options page label: 'filename conflict resolution'"
 	},
 	"optionFilenameConflictActionUniquify": {
-		"message": "criar um nome único",
+		"message": "tạo tên không trùng lặp",
 		"description": "Value for 'filename conflict resolution' option: 'create a unique name'"
 	},
 	"optionFilenameConflictActionOverwrite": {
-		"message": "substituir o arquivo já existente",
+		"message": "ghi đè tệp hiện có",
 		"description": "Value for 'filename conflict resolution' option: 'overwrite the existing file'"
 	},
 	"optionFilenameConflictActionPrompt": {
-		"message": "solicitar por um nome",
+		"message": "hỏi tên tệp",
 		"description": "Value for 'name conflict resolution' option: 'prompt for a name'"
 	},
 	"optionFilenameConflictActionSkip": {
-		"message": "pular arquivos duplicados",
+		"message": "bỏ qua tệp trùng lặp",
 		"description": "Value for 'filename conflict resolution' option: 'skip duplicate files'"
 	},
 	"optionsHTMLContentSubTitle": {
-		"message": "conteúdo HTML",
+		"message": "Nội dung HTML",
 		"description": "Options sub-title: 'HTML content'"
 	},
 	"optionCompressHTML": {
-		"message": "compactar conteúdo HTML",
+		"message": "nén nội dung HTML",
 		"description": "Options page label: 'compress HTML content'"
 	},
 	"optionRemoveFrames": {
-		"message": "remover frames",
+		"message": "xóa các khung",
 		"description": "Options page label: 'remove frames'"
 	},
 	"optionRemoveHiddenElements": {
-		"message": "remover elementos escondidos",
+		"message": "xóa các phần tử bị ẩn",
 		"description": "Options page label: 'remove hidden elements'"
 	},
 	"optionRemovedElementsSelector": {
-		"message": "remover elementos específicos",
+		"message": "xóa các phần tử cụ thể",
 		"description": "Options page label: 'remove specific elements'"
 	},
 	"optionsFileFormatSubTitle": {
-		"message": "Formato do arquivo",
+		"message": "Định dạng tệp",
 		"description": "Options sub-title: 'File format'"
 	},
 	"optionFileFormat": {
-		"message": "formato",
+		"message": "định dạng",
 		"description": "Options page label: 'format'"
 	},
 	"optionFileFormatSelectHTML": {
@@ -384,11 +444,11 @@
 		"description": "Options page label: 'HTML'"
 	},
 	"optionFileFormatSelectSelfExtractingUniversal": {
-		"message": "ZIP autoextraível (universal)",
+		"message": "ZIP tự giải nén (phổ dụng)",
 		"description": "Options page label: 'self-extracting ZIP (universal)'"
 	},
 	"optionFileFormatSelectSelfExtracting": {
-		"message": "ZIP autoextraível",
+		"message": "ZIP tự giải nén",
 		"description": "Options page label: 'self-extracting ZIP'"
 	},
 	"optionFileFormatSelectZIP": {
@@ -396,187 +456,263 @@
 		"description": "Options page label: 'ZIP'"
 	},
 	"optionPassword": {
-		"message": "senha",
+		"message": "mật khẩu",
 		"description": "Options page label: 'password'"
 	},
 	"optionCreateRootDirectory": {
-		"message": "criar um diretório raiz",
+		"message": "tạo thư mục gốc",
 		"description": "Options page label: 'create a root directory'"
 	},
+	"optionArchiveDedupPages": {
+		"message": "chỉ lưu một lần các tệp dùng chung giữa các trang của tệp lưu trữ nhiều trang",
+		"description": "Options page label: 'store only once the files shared by the pages of a multi-page archive'"
+	},
+	"optionArchiveTableOfContents": {
+		"message": "thêm mục lục vào các tệp lưu trữ nhiều trang",
+		"description": "Options page label: 'add a table of contents to multi-page archives'"
+	},
+	"optionArchiveMarkUnarchivedLinks": {
+		"message": "đánh dấu các liên kết đến những trang không có trong tệp lưu trữ nhiều trang",
+		"description": "Options page label: 'mark the links to pages that are not in the multi-page archive'"
+	},
+	"optionArchivePageTransitions": {
+		"message": "hiệu ứng chuyển trang trong các tệp lưu trữ nhiều trang",
+		"description": "Options page label: 'page transitions in multi-page archives'"
+	},
+	"optionArchivePageTransitionsAuto": {
+		"message": "khi các trang đã lưu yêu cầu",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': a transition is displayed only when the saved page asks for one in its stylesheets"
+	},
+	"optionArchivePageTransitionsFade": {
+		"message": "mờ dần",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': 'fade'"
+	},
+	"optionArchivePageTransitionsNone": {
+		"message": "không có",
+		"description": "Options page label, entry of 'page transitions in multi-page archives': 'none'"
+	},
 	"optionDisableCompression": {
-		"message": "desabilitar compactação",
+		"message": "tắt nén",
 		"description": "Options page label: 'disable compression'"
 	},
 	"optionPreventAppendedData": {
-		"message": "não anexe dados após os dados ZIP",
+		"message": "không nối thêm dữ liệu sau dữ liệu ZIP",
 		"description": "Options page label: 'do not append data after the ZIP data'"
 	},
 	"optionInsertTextBody": {
-		"message": "tornar texto pesquisável",
+		"message": "cho phép tìm kiếm văn bản",
 		"description": "Options page label: 'make text searchable'"
 	},
 	"optionInsertEmbeddedImage": {
-		"message": "imagem incorporada",
+		"message": "nhúng hình ảnh",
 		"description": "Options page label: 'embed image'"
 	},
 	"optionInsertEmbeddedScreenshotImage": {
-		"message": "captura de tela",
+		"message": "ảnh chụp màn hình trang",
 		"description": "Options page label: 'page screenshot'"
 	},
 	"optionInsertEmbeddedCustomImage": {
-		"message": "imagem personalizada",
+		"message": "hình ảnh tùy chỉnh",
 		"description": "Options page label: 'custom image'"
 	},
 	"optionsInfobarSubTitle": {
-		"message": "Infobar",
+		"message": "Thanh thông tin",
 		"description": "Options sub-title: 'Infobar'"
 	},
 	"optionsImagesSubTitle": {
-		"message": "Imagens",
+		"message": "Hình ảnh",
 		"description": "Options sub-title: 'Images'"
 	},
 	"optionsDeferredContentSubTitle": {
-		"message": "Conteúdo diferido",
+		"message": "Nội dung tải sau",
 		"description": "Options sub-title: 'Deferred content'"
 	},
 	"optionGroupDuplicateImages": {
-		"message": "agrupar imagens duplicadas",
+		"message": "gộp các hình ảnh trùng lặp",
 		"description": "Options page label: 'group duplicate images together'"
 	},
 	"optionImageReductionFactor": {
-		"message": "fator de redução do tamanho da imagem",
+		"message": "hệ số thu nhỏ hình ảnh",
 		"description": "Options page label: 'image reduction factor'"
 	},
 	"optionImageQuality": {
-		"message": "qualidade das imagens reduzidas",
+		"message": "chất lượng hình ảnh đã đổi kích thước",
 		"description": "Options page label: 'quality of resized images'"
 	},
 	"optionLoadDeferredContent": {
-		"message": "salvar o conteúdo carregado ao rolar",
+		"message": "lưu nội dung được tải khi cuộn trang",
 		"description": "Options page label: 'save content loaded while scrolling'"
 	},
 	"optionLoadDeferredContentMaxIdleTime": {
-		"message": "tempo máximo de inatividade (ms)",
+		"message": "thời gian chờ tối đa (ms)",
 		"description": "Options page label: 'maximum idle time (ms)'"
 	},
 	"optionLoadDeferredContentKeepZoomLevel": {
-		"message": "diminuir o zoom da página durante a captura",
+		"message": "thu nhỏ trang trong khi lưu",
 		"description": "Options page label: 'zoom out the page during the capture'"
 	},
+	"optionLoadDeferredContentKeepEmulatedScreenSize": {
+		"message": "giữ kích thước màn hình giả lập trong khi lưu",
+		"description": "Options page label: 'keep the emulated screen size during the capture'"
+	},
 	"optionLoadDeferredContentDispatchScrollEvent": {
-		"message": "simular a rolagem",
+		"message": "giả lập cuộn trang",
 		"description": "Options page label: 'simulate scrolling'"
 	},
 	"optionLoadDeferredContentBeforeFrames": {
-		"message": "carregar primeiro nos frames",
+		"message": "tải nội dung trong các khung trước",
 		"description": "Options page label: 'load in frames first'"
 	},
 	"optionRemoveAlternativeImages": {
-		"message": "remover imagens para resoluções alternativas de tela",
+		"message": "xóa hình ảnh dành cho các độ phân giải màn hình khác",
 		"description": "Options page label: 'remove images for alternative screen resolutions'"
 	},
 	"optionsFontsSubTitle": {
-		"message": "Fontes",
+		"message": "Phông chữ",
 		"description": "Options sub-title: 'Fonts'"
 	},
 	"optionRemoveUnusedFonts": {
-		"message": "remover fontes não usadas",
+		"message": "xóa các phông chữ không dùng",
 		"description": "Options page label: 'remove unused fonts'"
 	},
 	"optionRemoveUnusedGlyphs": {
-		"message": "remover glifos não usados",
+		"message": "xóa các glyph không dùng",
 		"description": "Options page label: 'remove unused glyphs'"
 	},
 	"optionRemoveAlternativeFonts": {
-		"message": "remover fontes alternativas",
+		"message": "xóa các phông chữ thay thế",
 		"description": "Options page label: 'remove alternative fonts'"
 	},
 	"optionsStylesheetsSubTitle": {
-		"message": "Folhas de estilo",
+		"message": "Bảng định kiểu",
 		"description": "Options sub-title: 'Stylesheets'"
 	},
 	"optionGroupDuplicateStylesheets": {
-		"message": "agrupar folhas de estilo duplicadas",
+		"message": "gộp các bảng định kiểu trùng lặp",
 		"description": "Options page label: 'group duplicate stylesheets together'"
 	},
 	"optionMoveStylesInHead": {
-		"message": "mover para elemento head os estilos encontrados fora dele",
+		"message": "chuyển các kiểu nằm ngoài phần tử head vào trong phần tử này",
 		"description": "Options page label: 'move in the head element the styles found outside of it'"
 	},
 	"optionCustomStylesheet": {
-		"message": "aplicar uma folha de estilos personalizada antes de salvar a página",
+		"message": "áp dụng bảng định kiểu tùy chỉnh trước khi lưu trang",
 		"description": "Options page label: 'apply a custom stylesheet before saving the page'"
 	},
 	"optionRemoveUnusedStyles": {
-		"message": "remover estilos não usados",
+		"message": "xóa các kiểu không dùng",
 		"description": "Options page label: 'remove unused styles'"
 	},
 	"optionRemoveAlternativeMedias": {
-		"message": "remover folhas de estilo para dispositivos além de telas",
+		"message": "xóa các bảng định kiểu dành cho thiết bị không phải màn hình",
 		"description": "Options page label: 'remove stylesheets for alternative devices to screens'"
 	},
+	"optionApplyPrintStylesheets": {
+		"message": "áp dụng các bảng định kiểu dành cho in (lưu trang như khi được in)",
+		"description": "Options page label: 'apply the print stylesheets (save the page as it would be printed)'"
+	},
 	"optionsNetworkSubTitle": {
-		"message": "Rede",
+		"message": "Mạng",
 		"description": "Options sub-title: 'Network'"
 	},
 	"optionsBlockedResources": {
-		"message": "recursos bloqueados",
+		"message": "tài nguyên bị chặn",
 		"description": "Options page label: 'blocked resources'"
 	},
 	"optionsAcceptHeaders": {
-		"message": "cabeçalho \"Accept\"",
+		"message": "tiêu đề “Accept”",
 		"description": "Options page label: '\"Accept\" header'"
 	},
 	"optionResourceScript": {
-		"message": "scripts",
+		"message": "tập lệnh",
 		"description": "Options page label: 'scripts'"
 	},
 	"optionResourceVideo": {
-		"message": "vídeos",
+		"message": "video",
 		"description": "Options page label: 'videos'"
 	},
 	"optionResourceAudio": {
-		"message": "áudios",
+		"message": "âm thanh",
 		"description": "Options page label: 'audios'"
 	},
 	"optionResourceDocument": {
-		"message": "documentos",
+		"message": "tài liệu",
 		"description": "Options page label: 'documents'"
 	},
 	"optionResourceFont": {
-		"message": "fontes",
+		"message": "phông chữ",
 		"description": "Options page label: 'fonts'"
 	},
 	"optionResourceStylesheet": {
-		"message": "folhas de estilo",
+		"message": "bảng định kiểu",
 		"description": "Options page label: 'stylesheets'"
 	},
 	"optionResourceImage": {
-		"message": "imagens",
+		"message": "hình ảnh",
 		"description": "Options page label: 'images'"
 	},
+	"optionLinkBlockedImages": {
+		"message": "tải các hình ảnh bị chặn từ trang web gốc (trang đã lưu không còn độc lập)",
+		"description": "Options page label: 'load the blocked images from the original site (the saved page is not self-contained)'"
+	},
 	"optionsDestinationSubTitle": {
-		"message": "Destino",
+		"message": "Nơi lưu",
 		"description": "Options sub-title: 'Destination'"
 	},
 	"optionsBookmarkSubTitle": {
-		"message": "Favoritos",
+		"message": "Dấu trang",
 		"description": "Options sub-title: 'Bookmarks'"
 	},
 	"optionsAutoSaveSubTitle": {
-		"message": "Salvar automaticamente",
+		"message": "Tự động lưu",
 		"description": "Options sub-title: 'Auto-save'"
 	},
 	"optionsAutoSettingsSubTitle": {
-		"message": "Regras da configuração automática",
+		"message": "Quy tắc cài đặt tự động",
 		"description": "Options sub-title: the table of rules that pick a profile automatically from the URL of the page being saved"
 	},
+	"optionsGlobalSettingsSubTitle": {
+		"message": "Cài đặt dùng chung cho mọi hồ sơ",
+		"description": "Options title displayed above the sections that do not depend on the selected profile"
+	},
+	"optionsAutoSaveTabsSubTitle": {
+		"message": "Các thẻ được tự động lưu",
+		"description": "Options sub-title: the tab groups and the containers whose tabs are auto-saved"
+	},
+	"optionAutoSaveTabsDescription": {
+		"message": "các thẻ của những nhóm và ngăn chứa đã chọn được tự động lưu, ngoài các thẻ đã chọn trong trình đơn tự động lưu",
+		"description": "Options page: description displayed under the sub-title 'Auto-saved tabs'"
+	},
+	"optionAutoSaveTabGroups": {
+		"message": "nhóm thẻ",
+		"description": "Options page label: title of the list of tab groups whose tabs are auto-saved"
+	},
+	"optionAutoSaveTabGroupsPermission": {
+		"message": "Cho phép SingleFile đọc các nhóm thẻ",
+		"description": "Options page button: asks the browser for the permission to read the names of the tab groups"
+	},
+	"optionAutoSaveTabGroupsEmpty": {
+		"message": "Không có nhóm thẻ được đặt tên nào đang mở",
+		"description": "Options page: text displayed in place of the list of tab groups when there is none"
+	},
+	"optionAutoSaveTabGroupNotOpen": {
+		"message": "(không mở)",
+		"description": "Options page: suffix displayed after the name of a checked tab group that is not open in the browser"
+	},
+	"optionAutoSaveContainers": {
+		"message": "ngăn chứa",
+		"description": "Options page label: title of the list of containers (Firefox) whose tabs are auto-saved"
+	},
+	"optionAutoSaveNoContainer": {
+		"message": "các thẻ không có ngăn chứa",
+		"description": "Options page option: auto-save the tabs that are not in a container (Firefox)"
+	},
 	"optionsDeleteDisplayedRulesConfirm": {
-		"message": "Confirmar eliminação de todas as regras exibidas",
+		"message": "Xác nhận xóa tất cả các quy tắc đang hiển thị",
 		"description": "Popup text 'Confirm the deletion of all displayed rules'"
 	},
 	"optionsDeleteRulesTooltip": {
-		"message": "Excluir todas as regras exibidas",
+		"message": "Xóa tất cả các quy tắc đang hiển thị",
 		"description": "Popup text 'Delete all displayed rules'"
 	},
 	"optionsAutoSettingsUrl": {
@@ -584,159 +720,159 @@
 		"description": "Column header in the Auto-settings rules table: the complete or partial URL a rule matches against the page being saved"
 	},
 	"optionsAutoSettingsUrlPlaceholder": {
-		"message": "Digite uma URL completa ou parcial (p. ex. algum-site.com)",
+		"message": "Nhập URL đầy đủ hoặc một phần (ví dụ: example.com)",
 		"description": "Placeholder of the URL field in the Auto-settings rules table"
 	},
 	"optionsAutoSettingsProfile": {
-		"message": "Perfil",
+		"message": "Hồ sơ",
 		"description": "Column header in the Auto-settings rules table, naming the profile of settings used when a page matching the rule is saved manually. It is a noun, the name of a profile, not an instruction to save"
 	},
 	"optionsAutoSettingsAutoSaveProfile": {
-		"message": "Perfil de salvamento automático",
+		"message": "Hồ sơ tự động lưu",
 		"description": "Column header in the Auto-settings rules table, naming the profile of settings used when a page matching the rule is saved automatically. It is a noun phrase, 'the profile used for auto-saving', never 'automatically save the profile'"
 	},
 	"optionsAutoSettingsShowAllProfiles": {
-		"message": "mostrar todos perfis",
+		"message": "hiển thị tất cả các hồ sơ",
 		"description": "Checkbox label under the Auto-settings rules table: list the rules of every profile instead of only those of the profile selected above"
 	},
 	"optionsAutoSettingsShowAutoSaveProfile": {
-		"message": "mostrar coluna 'Perfil de salvamento automático'",
+		"message": "hiển thị cột “Hồ sơ tự động lưu”",
 		"description": "Checkbox label under the Auto-settings rules table: show or hide the 'Auto-save profile' column. The quoted name must match the translation of optionsAutoSettingsAutoSaveProfile"
 	},
 	"optionsUpdateRuleTooltip": {
-		"message": "Atualizar a regra",
+		"message": "Cập nhật quy tắc",
 		"description": "Popup text 'Update the rule' in the options page"
 	},
 	"optionsDeleteRuleTooltip": {
-		"message": "Excluir a regra",
+		"message": "Xóa quy tắc",
 		"description": "Popup text 'Delete the rule' in the options page"
 	},
 	"optionsAddRuleTooltip": {
-		"message": "Adicionar a regra",
+		"message": "Thêm quy tắc",
 		"description": "Popup text 'Add the rule' in the options page"
 	},
 	"optionsValidateChangesTooltip": {
-		"message": "Validar as mudanças",
+		"message": "Xác nhận thay đổi",
 		"description": "Popup text 'Validate changes' in the options page"
 	},
 	"optionsCancelChangesTooltip": {
-		"message": "Cancelar as mudanças",
+		"message": "Hủy thay đổi",
 		"description": "Popup text 'Cancel changes' in the options page"
 	},
 	"optionsDeleteRuleConfirm": {
-		"message": "Confirmar a eliminação da regra selecionada",
+		"message": "Xác nhận xóa quy tắc đã chọn",
 		"description": "Popup text 'Confirm the deletion of the selected rule' in the options page"
 	},
 	"optionAutoSaveLoadOrUnload": {
-		"message": "salvar autom. após o carregamento ou ao descarregar a página",
+		"message": "tự động lưu sau khi tải trang hoặc khi rời trang",
 		"description": "auto-save after page load or on page unload"
 	},
 	"optionAutoSaveLoad": {
-		"message": "salvar autom. após carregamento da página",
+		"message": "tự động lưu sau khi tải trang",
 		"description": "Options page label: 'auto-save after page load'"
 	},
 	"optionAutoSaveUnload": {
-		"message": "salvar autom. ao descarregar a página",
+		"message": "tự động lưu khi rời trang",
 		"description": "Options page label: 'auto-save on page unload'"
 	},
 	"optionAutoSaveDiscard": {
-		"message": "salvar autom. ao descartar a aba",
+		"message": "tự động lưu khi thẻ bị loại bỏ khỏi bộ nhớ",
 		"description": "Options page label: 'auto-save on tab discard'"
 	},
 	"optionAutoSaveRemove": {
-		"message": "salvar autom. ao remover a aba",
+		"message": "tự động lưu khi đóng thẻ",
 		"description": "Options page label: 'auto-save on tab removal'"
 	},
 	"optionAutoSaveDelay": {
-		"message": "salvar autom. após aguardar o carregamento da página (s)",
+		"message": "thời gian chờ tự động lưu sau khi tải trang (giây)",
 		"description": "Options page label: 'auto-save waiting delay after page load (s)'"
 	},
 	"optionAutoSaveRepeat": {
-		"message": "salvar autom. periodicamente",
+		"message": "tự động lưu định kỳ",
 		"description": "Options page label: 'auto-save periodically'"
 	},
 	"optionAutoSaveRepeatDelay": {
-		"message": "intervalo (s.)",
+		"message": "chu kỳ (giây)",
 		"description": "Options page label: 'period (s)'"
 	},
 	"optionAutoSaveExternalSave": {
-		"message": "salvar a página via SingleFile Companion",
+		"message": "lưu trang bằng SingleFile Companion",
 		"description": "Options page label: 'save the page with SingleFile Companion'"
 	},
 	"optionsEditorSubTitle": {
-		"message": "Editor de anotações",
+		"message": "Trình chỉnh sửa chú thích",
 		"description": "Options sub-title: 'Annotation editor'"
 	},
 	"optionOpenEditor": {
-		"message": "anotar a página antes de salvar",
+		"message": "chú thích trang trước khi lưu",
 		"description": "Options page label: 'annotate the page before saving'"
 	},
 	"optionOpenSavedPage": {
-		"message": "abrir páginas salvas numa aba nova",
+		"message": "mở các trang đã lưu trong thẻ mới",
 		"description": "Options page label: 'open saved pages in a new tab'"
 	},
 	"optionAutoOpenEditor": {
-		"message": "abrir páginas salvas via SingleFile em editor de anotações",
+		"message": "mở các trang đã lưu bằng SingleFile trong trình chỉnh sửa chú thích",
 		"description": "Options page label: 'open pages saved with SingleFile in the annotation editor'"
 	},
 	"optionDefaultEditorMode": {
-		"message": "modo padrão",
+		"message": "chế độ mặc định",
 		"description": "Options page label: 'default mode'"
 	},
 	"optionDefaultEditorModeNormal": {
-		"message": "normal",
+		"message": "bình thường",
 		"description": "Options page label: 'default mode > normal'"
 	},
 	"optionDefaultEditorModeEdit": {
-		"message": "editar a página",
+		"message": "chỉnh sửa trang",
 		"description": "Options page label: 'default mode > edit the page'"
 	},
 	"optionDefaultEditorModeFormat": {
-		"message": "formatar a página",
+		"message": "định dạng trang",
 		"description": "Options page label: 'default mode > format the page'"
 	},
 	"optionDefaultEditorModeCut": {
-		"message": "remover elementos",
+		"message": "xóa phần tử",
 		"description": "Options page label: 'default mode > remove elements'"
 	},
 	"optionDefaultEditorModeCutExternal": {
-		"message": "remover elementos externos",
+		"message": "xóa phần tử bên ngoài",
 		"description": "Options page label: 'default mode > remove external elements'"
 	},
 	"optionApplySystemTheme": {
-		"message": "aplicar tema do sistema ao formatar uma página",
+		"message": "áp dụng chủ đề hệ thống khi định dạng trang",
 		"description": "Title of the button 'apply the system theme when formatting a page'"
 	},
 	"optionContentWidth": {
-		"message": "largura do conteúdo ao formatar uma página (em)",
+		"message": "độ rộng nội dung khi định dạng trang (em)",
 		"description": "Options page label: 'content width when formatting a page (em)'"
 	},
 	"optionWarnUnsavedPage": {
-		"message": "dar aviso ao sair da página sem previamente salvar as mudanças",
+		"message": "cảnh báo khi rời trang có thay đổi chưa lưu",
 		"description": "Title of the button 'warn if leaving page with unsaved changes'"
 	},
 	"optionDisplayInfobarInEditor": {
-		"message": "exibir o infobar",
+		"message": "hiển thị thanh thông tin",
 		"description": "Title of the button 'display the infobar'"
 	},
 	"optionsMiscSubTitle": {
-		"message": "Diversos",
+		"message": "Khác",
 		"description": "Options sub-title: 'Misc.'"
 	},
 	"optionsExternalCapturePermissionsSubTitle": {
-		"message": "API de captura externa",
+		"message": "API ghi lại trang từ bên ngoài",
 		"description": "Options sub-title: 'External capture API'"
 	},
 	"optionExternalCaptureAllowedIds": {
-		"message": "extensões permitidas, uma por linha",
+		"message": "các tiện ích mở rộng được phép, mỗi tiện ích một dòng",
 		"description": "Options page label: 'allowed extensions, one per line'"
 	},
 	"optionExternalCaptureDeniedIds": {
-		"message": "extensões bloqueadas, uma por linha",
+		"message": "các tiện ích mở rộng bị chặn, mỗi tiện ích một dòng",
 		"description": "Options page label: 'blocked extensions, one per line'"
 	},
 	"optionsExternalCapturePendingRequest": {
-		"message": "A extensão $EXTENSION_ID$ quer usar o SingleFile para capturar páginas neste navegador e receber o conteúdo HTML delas. Se você permitir, ela poderá capturar qualquer aba a qualquer momento sem perguntar novamente, até que você a remova da lista abaixo.",
+		"message": "Tiện ích mở rộng $EXTENSION_ID$ muốn dùng SingleFile để ghi lại các trang trong trình duyệt này và nhận nội dung HTML của chúng. Nếu bạn cho phép, tiện ích này có thể ghi lại bất kỳ thẻ nào vào bất kỳ lúc nào mà không hỏi lại, cho đến khi bạn gỡ bỏ nó khỏi danh sách bên dưới.",
 		"description": "Options page prompt to approve an external extension capture request.",
 		"placeholders": {
 			"extension_id": {
@@ -746,131 +882,143 @@
 		}
 	},
 	"optionsExternalCaptureApproveButton": {
-		"message": "Permitir",
+		"message": "Cho phép",
 		"description": "Options button: 'Allow'"
 	},
 	"optionsExternalCaptureDenyButton": {
-		"message": "Negar",
+		"message": "Từ chối",
 		"description": "Options button: 'Deny'"
 	},
 	"optionBackgroundSave": {
-		"message": "salvar páginas em segundo plano",
+		"message": "lưu trang trong nền",
 		"description": "Options page label: 'save pages in background'"
 	},
 	"optionDisplayStats": {
-		"message": "exibir estatísticas no console após processamento",
+		"message": "hiển thị thống kê trong bảng điều khiển sau khi xử lý",
 		"description": "Options page label: 'display stats in the console after processing'"
 	},
 	"optionSetMaxResourceSize": {
-		"message": "definir tamanho máximo",
+		"message": "đặt kích thước tối đa",
 		"description": "Options page label: 'set maximum size'"
 	},
 	"optionMaxResourceSize": {
-		"message": "tamanho máximo (MB)",
+		"message": "kích thước tối đa (MB)",
 		"description": "Options page label: 'maximum size (MB)'"
 	},
 	"optionSetMaxResourceDelay": {
-		"message": "definir tempo máximo de download",
+		"message": "đặt thời gian tải xuống tối đa",
 		"description": "Options page label: 'set maximum download time'"
 	},
 	"optionMaxResourceDelay": {
-		"message": "tempo máximo de download (s)",
+		"message": "thời gian tải xuống tối đa (giây)",
 		"description": "Options page label: 'maximum download time (s)'"
 	},
 	"optionPassReferrerOnError": {
-		"message": "passar o cabeçalho \"Referer\" após um erro de pedido de origem cruzada",
+		"message": "gửi tiêu đề “Referer” sau lỗi yêu cầu khác nguồn gốc",
 		"description": "Options page label: 'pass \"Referer\" header after a cross-origin request error'"
 	},
 	"optionSaveRawPage": {
-		"message": "salvar página em bruto",
+		"message": "lưu trang thô",
 		"description": "Options page label: 'save raw page'"
 	},
 	"optionInsertMetaCSP": {
-		"message": "definir a política de segurança de conteúdo",
+		"message": "đặt chính sách bảo mật nội dung",
 		"description": "Options page label: 'set content security policy'"
 	},
 	"optionInsertCanonicalLink": {
-		"message": "salvar o link canônico da página",
+		"message": "lưu liên kết chuẩn của trang",
 		"description": "Options page label: 'save the canonical link of the page'"
 	},
 	"optionSaveToClipboard": {
-		"message": "copiar para a área de transferência",
+		"message": "sao chép vào bảng nhớ tạm",
 		"description": "Options page label: 'copy to clipboard'"
 	},
 	"optionSaveToFilesystem": {
-		"message": "salvar no sistema de arquivos",
+		"message": "lưu vào hệ thống tệp",
 		"description": "Options page label: 'save to filesystem'"
 	},
 	"optionSharePage": {
-		"message": "partilhar página",
+		"message": "chia sẻ trang",
 		"description": "Options page label: 'share page'"
 	},
 	"optionAddProof": {
-		"message": "adicionar prova de existência",
+		"message": "thêm bằng chứng tồn tại",
 		"description": "Options page label: 'add proof of existence'"
 	},
 	"optionsAddProofConfirm": {
-		"message": "Confirme que você permite que o SingleFile envie para a API do Woleet um hash SHA256 de cada página que você vai salvar. Você pode obter mais informações sobre esse recurso na página de ajuda ou clicando no ponto de interrogação ao lado da opção.",
+		"message": "Xác nhận rằng bạn cho phép SingleFile gửi mã băm SHA256 của mỗi trang bạn sắp lưu đến API Woleet. Bạn có thể tìm thêm thông tin về tính năng này trong trang trợ giúp hoặc bằng cách nhấp vào dấu chấm hỏi bên cạnh tùy chọn.",
 		"description": "Popup text displayed wen enabling the option 'add proof of existence'"
 	},
+	"optionsAddProofOpenTimestampsConfirm": {
+		"message": "Xác nhận rằng bạn cho phép SingleFile gửi mã băm được tạo từ mỗi trang bạn sắp lưu đến các máy chủ lịch OpenTimestamps, và lưu một tệp bằng chứng (.ots) bên cạnh trang. Bạn có thể tìm thêm thông tin về tính năng này trong trang trợ giúp hoặc bằng cách nhấp vào dấu chấm hỏi bên cạnh tùy chọn.",
+		"description": "Popup text displayed when enabling the option 'add proof of existence' with the proof method 'OpenTimestamps'"
+	},
+	"optionProofMethod": {
+		"message": "phương thức chứng minh",
+		"description": "Options page label: 'proof method'"
+	},
+	"proofFileNotSavedError": {
+		"message": "Không thể lưu tệp bằng chứng với đích lưu này",
+		"description": "Error message displayed when the proof file (.ots) cannot be saved next to the page"
+	},
 	"optionWoleetKey": {
-		"message": "token de acesso",
+		"message": "mã truy cập",
 		"description": "Options page label: 'access token'"
 	},
 	"optionSaveToGDrive": {
-		"message": "enviar para o Google Drive",
+		"message": "tải lên Google Drive",
 		"description": "Options page label: 'upload to Google Drive'"
 	},
 	"optionSaveToDropbox": {
-		"message": "enviar para o Dropbox",
+		"message": "tải lên Dropbox",
 		"description": "Options page label: 'upload to Dropbox'"
 	},
 	"optionSaveToGitHub": {
-		"message": "enviar para o GitHub",
+		"message": "tải lên GitHub",
 		"description": "Options page label: 'upload to GitHub'"
 	},
 	"optionGitHubToken": {
-		"message": "token de acesso",
+		"message": "mã truy cập",
 		"description": "Options page label: 'access token'"
 	},
 	"optionGitHubUser": {
-		"message": "nome de usuário",
+		"message": "tên người dùng",
 		"description": "Options page label: 'user name'"
 	},
 	"optionGitHubRepository": {
-		"message": "nome de repositório",
+		"message": "tên kho lưu trữ",
 		"description": "Options page label: 'repository name'"
 	},
 	"optionGitHubBranch": {
-		"message": "nome do branch (ramo)",
+		"message": "tên nhánh",
 		"description": "Options page label: 'branch name'"
 	},
 	"optionSaveToS3": {
-		"message": "enviar para o Amazon S3",
+		"message": "tải lên Amazon S3",
 		"description": "Options page label: 'upload to Amazon S3'"
 	},
 	"optionS3Domain": {
-		"message": "domínio",
+		"message": "tên miền",
 		"description": "Options page label: 'domain'"
 	},
 	"optionS3Region": {
-		"message": "região",
+		"message": "khu vực",
 		"description": "Options page label: 'region'"
 	},
 	"optionS3Bucket": {
-		"message": "nome do bucket",
+		"message": "tên bucket",
 		"description": "Options page label: 'bucket name'"
 	},
 	"optionS3AccessKey": {
-		"message": "chave de acesso",
+		"message": "khóa truy cập",
 		"description": "Options page label: 'access key'"
 	},
 	"optionS3SecretKey": {
-		"message": "chave secreta",
+		"message": "khóa bí mật",
 		"description": "Options page label: 'secret key'"
 	},
 	"optionSaveWithWebDAV": {
-		"message": "enviar para um servidor WebDAV",
+		"message": "tải lên máy chủ WebDAV",
 		"description": "Options page label: 'upload to a WebDAV server'"
 	},
 	"optionWebDAVURL": {
@@ -878,75 +1026,75 @@
 		"description": "Options page label: 'URL'"
 	},
 	"optionWebDAVUser": {
-		"message": "identificador do usuário",
+		"message": "tên người dùng",
 		"description": "Options page label: 'user identifier'"
 	},
 	"optionWebDAVPassword": {
-		"message": "senha",
+		"message": "mật khẩu",
 		"description": "Options page label: 'password'"
 	},
 	"optionSaveWithMCP": {
-		"message": "enviar para um servidor MCP",
+		"message": "tải lên máy chủ MCP",
 		"description": "Options page label: 'upload to an MCP server'"
 	},
 	"optionMCPServerUrl": {
-		"message": "URL do servidor",
+		"message": "URL máy chủ",
 		"description": "Options page label: 'server URL'"
 	},
 	"optionMCPAuthToken": {
-		"message": "token de autenticação",
+		"message": "mã xác thực",
 		"description": "Options page label: 'authentication token'"
 	},
 	"optionSaveWithCompanion": {
-		"message": "salvar via SingleFile Companion",
+		"message": "lưu bằng SingleFile Companion",
 		"description": "Options page label: 'save with SingleFile Companion'"
 	},
 	"optionSaveCreatedBookmarks": {
-		"message": "salvar página de um favorito recém-criado",
+		"message": "lưu trang của dấu trang vừa tạo",
 		"description": "Options page label: 'save the page of a newly created bookmark'"
 	},
 	"optionReplaceBookmarkURL": {
-		"message": "vincular um novo favorito a página salva",
+		"message": "liên kết dấu trang mới với trang đã lưu",
 		"description": "Options page label: 'link the new bookmark to the saved page'"
 	},
 	"optionAllowedBookmarkFolders": {
-		"message": "pastas permitidas",
+		"message": "các thư mục được phép",
 		"description": "Options page label: 'allowed folders'"
 	},
 	"optionIgnoredBookmarkFolders": {
-		"message": "pastas ignoradas",
+		"message": "các thư mục bị bỏ qua",
 		"description": "Options page label: 'ignored folders'"
 	},
 	"optionsHelpLink": {
-		"message": "ajuda",
+		"message": "trợ giúp",
 		"description": "Options help link"
 	},
 	"optionSynchronize": {
-		"message": "sincronizar opções",
+		"message": "đồng bộ hóa tùy chọn",
 		"description": "Options label: 'synchronize options'"
 	},
 	"optionSynchronizeError": {
-		"message": "Não foi possível copiar as opções para o armazenamento sincronizado, elas continuam salvas localmente.",
+		"message": "Không thể sao chép tùy chọn sang bộ nhớ đồng bộ, tùy chọn vẫn được lưu cục bộ.",
 		"description": "Options error: 'The options could not be copied to the synchronized storage, they are still stored locally.'"
 	},
 	"optionsResetButton": {
-		"message": "Restaurar",
+		"message": "Đặt lại",
 		"description": "Options button: 'Reset'"
 	},
 	"optionsResetTooltip": {
-		"message": "Restaurar todas as opções para os valores padrão",
+		"message": "Đặt lại tất cả tùy chọn về giá trị mặc định",
 		"description": "Options 'Reset' button tooltip"
 	},
 	"optionsResetConfirm": {
-		"message": "Confirmar restauração de todas as opções ou do perfil atual",
+		"message": "Xác nhận đặt lại tất cả tùy chọn hoặc hồ sơ hiện tại",
 		"description": "Popup text 'Confirm the reset of all options or the current profile' in the options page"
 	},
 	"optionsResetAllButton": {
-		"message": "Resetar todas as opções",
+		"message": "Đặt lại tất cả tùy chọn",
 		"description": "Options confirm button: 'Reset all options'"
 	},
 	"optionsResetCurrentButton": {
-		"message": "Resetar o perfil atual",
+		"message": "Đặt lại hồ sơ hiện tại",
 		"description": "Options confirm button: 'Reset current profile'"
 	},
 	"optionsOKButton": {
@@ -954,227 +1102,251 @@
 		"description": "Options confirm button: 'OK'"
 	},
 	"optionsCancelButton": {
-		"message": "Cancelar",
+		"message": "Hủy",
 		"description": "Options confirm button: 'Cancel'"
 	},
 	"optionsExportButton": {
-		"message": "Exportar",
+		"message": "Xuất",
 		"description": "Options button: 'Export'"
 	},
 	"optionsImportButton": {
-		"message": "Importar",
+		"message": "Nhập",
 		"description": "Options button: 'Import'"
 	},
 	"optionsImportError": {
-		"message": "Não foi possível importar as opções, as opções atuais permanecem inalteradas.",
+		"message": "Không thể nhập cài đặt, cài đặt hiện tại vẫn được giữ nguyên.",
 		"description": "Options error: 'The settings could not be imported, the current settings are unchanged.'"
 	},
 	"logPanelDeferredContent": {
-		"message": "Conteúdo diferido",
+		"message": "Nội dung tải sau",
 		"description": "Label 'Deferred content' in the log panel"
 	},
 	"logPanelFrameContents": {
-		"message": "Conteúdo do frame",
+		"message": "Nội dung khung",
 		"description": "Label 'Frame contents' in the log panel"
 	},
 	"logPanelEmbeddedImage": {
-		"message": "Imagem incorporada",
+		"message": "Hình ảnh nhúng",
 		"description": "Label 'Embedded image' in the log panel"
 	},
 	"logPanelStep": {
-		"message": "Passo",
+		"message": "Bước",
 		"description": "Label 'Step' (for 'Step x / 4') in the log panel"
 	},
 	"logPanelWidth": {
-		"message": "122",
+		"message": "130",
 		"description": "Width of the log panel in pixels, it should be adjusted for the longest label beginning with 'log' (e.g. 'logPanelDeferredContent')"
 	},
 	"maskCancelButton": {
-		"message": "Cancelar (Esc)",
+		"message": "Hủy (Esc)",
 		"description": "Button 'Cancel (Esc)' in the mask displayed while a page is being saved"
 	},
+	"promptFilename": {
+		"message": "Lưu thành",
+		"description": "Text of the prompt asking to confirm the file name before a page is saved"
+	},
+	"promptFilenameConflict": {
+		"message": "Trùng tên tệp, vui lòng nhập tên tệp mới",
+		"description": "Text of the prompt asking for a new file name when a file with the same name exists"
+	},
 	"topPanelError": {
-		"message": "Erro do SingleFile: ",
+		"message": "Lỗi SingleFile: ",
 		"description": "Label 'SingleFile error: ' in the top panel when displaying an error message"
 	},
 	"topPanelCopyDetailsButton": {
-		"message": "Copiar detalhes",
+		"message": "Sao chép chi tiết",
 		"description": "Button label 'Copy details' in the top panel next to an error message"
 	},
 	"topPanelEmbeddedImageButton": {
-		"message": "Abrir imagem...",
+		"message": "Mở hình ảnh…",
 		"description": "Top panel button 'Open image...' when embedding an image"
 	},
 	"topPanelSharePageButton": {
-		"message": "Partilhar página...",
+		"message": "Chia sẻ trang…",
 		"description": "Top panel button 'Share page...' when sharing a page"
 	},
 	"topPanelShareSelectionButton": {
-		"message": "Partilhar seleção...",
+		"message": "Chia sẻ vùng chọn…",
 		"description": "Top panel button 'Share selection...' when sharing selected content"
 	},
 	"profileDefaultSettings": {
-		"message": "Configurações padrão",
+		"message": "Cài đặt mặc định",
 		"description": "Label 'Default settings' of the default settings in the options page"
 	},
 	"profileDisabled": {
-		"message": "Desativado",
+		"message": "Đã tắt",
 		"description": "Label 'Disabled' of the disabled profile name in the options page"
 	},
 	"profileAddButtonTooltip": {
-		"message": "Adicionar um novo perfil",
+		"message": "Thêm hồ sơ mới",
 		"description": "Tooltip 'Add a new profile' in the options page"
 	},
 	"profileRenameButtonTooltip": {
-		"message": "Renomear o perfil",
+		"message": "Đổi tên hồ sơ",
 		"description": "Tooltip 'Rename the profile' in the options page"
 	},
 	"profileDeleteButtonTooltip": {
-		"message": "Eliminar o perfil",
+		"message": "Xóa hồ sơ",
 		"description": "Tooltip 'Delete the profile' in the options page"
 	},
 	"profileAddPrompt": {
-		"message": "Digite um nome para este novo perfil",
+		"message": "Nhập tên cho hồ sơ mới này",
 		"description": "Popup text 'Enter a name for this new profile' in the options page"
 	},
 	"profileDeleteConfirm": {
-		"message": "Confirmar a eliminação do perfil selecionado",
+		"message": "Xác nhận xóa hồ sơ đã chọn",
 		"description": "Popup text 'Confirm the deletion of the selected profile' in the options page"
 	},
 	"profileRenamePrompt": {
-		"message": "Digite um novo nome para o perfil selecionado",
+		"message": "Nhập tên mới cho hồ sơ đã chọn",
 		"description": "Popup text 'Enter a new name for the selected profile' in the options page"
 	},
 	"editorAddYellowNote": {
-		"message": "Adicionar anotação amarela",
+		"message": "Thêm ghi chú màu vàng",
 		"description": "Title of the button 'Add a yellow note' in the editor"
 	},
 	"editorAddPinkNote": {
-		"message": "Adicionar anotação rosa",
+		"message": "Thêm ghi chú màu hồng",
 		"description": "Title of the button 'Add a pink note' in the editor"
 	},
 	"editorAddBlueNote": {
-		"message": "Adicionar anotação azul",
+		"message": "Thêm ghi chú màu xanh lam",
 		"description": "Title of the button 'Add a blue note' in the editor"
 	},
 	"editorAddGreenNote": {
-		"message": "Adicionar anotação verde",
+		"message": "Thêm ghi chú màu xanh lục",
 		"description": "Title of the button 'Add a green note' in the editor"
 	},
 	"editorHighlightYellow": {
-		"message": "Destacar texto selecionado em amarelo",
+		"message": "Tô sáng văn bản đã chọn bằng màu vàng",
 		"description": "Title of the button 'Highlight selected text in yellow' in the editor"
 	},
 	"editorHighlightPink": {
-		"message": "Destacar texto selecionado em cor-de-rosa",
+		"message": "Tô sáng văn bản đã chọn bằng màu hồng",
 		"description": "Title of the button 'Highlight selected text in pink' in the editor"
 	},
 	"editorHighlightBlue": {
-		"message": "Destacar texto selecionado em azul",
+		"message": "Tô sáng văn bản đã chọn bằng màu xanh lam",
 		"description": "Title of the button 'Highlight selected text in blue' in the editor"
 	},
 	"editorHighlightGreen": {
-		"message": "Destacar texto selecionado em verde",
+		"message": "Tô sáng văn bản đã chọn bằng màu xanh lục",
 		"description": "Title of the button 'Highlight selected text in green' in the editor"
 	},
 	"editorToggleNotes": {
-		"message": "Mostrar/esconder anotações",
+		"message": "Hiện/ẩn ghi chú",
 		"description": "Title of the button 'Display/hide notes' in the editor"
 	},
 	"editorToggleHighlights": {
-		"message": "Mostrar/esconder texto destacado",
+		"message": "Hiện/ẩn văn bản được tô sáng",
 		"description": "Title of the button 'Display/hide the highlighted text' in the editor"
 	},
 	"editorRemoveHighlight": {
-		"message": "Remover o texto destacado selecionado",
+		"message": "Bỏ tô sáng văn bản đã chọn",
 		"description": "Title of the button 'Remove the selected highlighted text' in the editor"
 	},
 	"editorEditPage": {
-		"message": "Ativar/desativar modo somente leitura",
+		"message": "Bật/tắt chế độ chỉ đọc",
 		"description": "Title of the button 'Enable/disable read-only' in the editor"
 	},
 	"editorFormatPage": {
-		"message": "Formatar a página para melhor legibilidade",
+		"message": "Định dạng trang để dễ đọc hơn",
 		"description": "Title of the button 'Format the page for better readability' in the editor"
 	},
+	"editorEditInfobar": {
+		"message": "Sửa thông điệp của thanh thông tin",
+		"description": "Title of the button 'Edit the infobar message' in the editor, also the text of the prompt asking for the message"
+	},
+	"editorPasswordPrompt": {
+		"message": "Vui lòng nhập mật khẩu để xem trang",
+		"description": "Text of the prompt asking for the password of a protected page opened in the editor"
+	},
 	"editorCutInnerPage": {
-		"message": "Ativar/desativar a remoção de elementos internos",
-		"description": "Title of the button 'Enable/disable removing of internal elements' in the editor"
+		"message": "Xóa phần tử dưới con trỏ chuột (viền đỏ)",
+		"description": "Title of the button 'Remove the element under the mouse' in the editor"
 	},
 	"editorCutOuterPage": {
-		"message": "Ativar/desativar a remoção de elementos externos",
-		"description": "Title of the button 'Enable/disable removing of external elements' in the editor"
+		"message": "Giữ phần tử dưới con trỏ chuột và xóa tất cả phần còn lại (viền xanh lá)",
+		"description": "Title of the button 'Keep the element under the mouse and remove everything else' in the editor"
 	},
 	"editorUndoCutPage": {
-		"message": "Restaurar o último elemento removido",
+		"message": "Khôi phục phần tử bị xóa gần nhất",
 		"description": "Title of the button 'Restore last removed element' in the editor"
 	},
 	"editorUndoAllCutPage": {
-		"message": "Restaurar todos os elementos removidos",
+		"message": "Khôi phục tất cả phần tử đã xóa",
 		"description": "Title of the button 'Restore all removed elements' in the editor"
 	},
 	"editorRedoCutPage": {
-		"message": "Remover o último elemento restaurado",
+		"message": "Xóa phần tử được khôi phục gần nhất",
 		"description": "Title of the button 'Remove last restored element' in the editor"
 	},
 	"editorSavePage": {
-		"message": "Salvar a página",
+		"message": "Lưu trang",
 		"description": "Title of the button 'Save the page' in the editor"
 	},
 	"editorPrintPage": {
-		"message": "Imprimir a página",
+		"message": "In trang",
 		"description": "Title of the button 'Print the page' in the editor"
 	},
 	"editorImportMht": {
-		"message": "Importar arquivo MHTML",
+		"message": "Nhập tệp MHTML",
 		"description": "Title of the button 'Import MHTML file' in the editor"
 	},
 	"editorArchiveToc": {
-		"message": "Sumário",
+		"message": "Mục lục",
 		"description": "Title of the table of contents button displayed in the editor when viewing a multi-page archive"
 	},
 	"pendingsTitle": {
-		"message": "Conteúdo para ser salvo",
+		"message": "Lượt lưu đang chờ",
 		"description": "Title of the pending save page 'Pending saves' in the editor"
 	},
 	"pendingsCancelAllButton": {
-		"message": "Cancelar tudo",
+		"message": "Hủy tất cả",
 		"description": "Pending saves button 'Cancel all'"
+	},
+	"pendingsPauseButton": {
+		"message": "Tạm dừng",
+		"description": "Pending saves button 'Pause'"
+	},
+	"pendingsResumeButton": {
+		"message": "Tiếp tục",
+		"description": "Pending saves button 'Resume'"
 	},
 	"pendingsURLTitle": {
 		"message": "URL",
 		"description": "Title of the first column in the table of the pending saves 'URL'"
 	},
 	"pendingsTitleTitle": {
-		"message": "Título",
+		"message": "Tiêu đề",
 		"description": "Title of the first column in the table of the pending saves 'Title'"
 	},
 	"pendingsStatusTitle": {
-		"message": "progresso",
+		"message": "trạng thái",
 		"description": "Title of the second column in the table of the pending saves 'status'"
 	},
 	"pendingsPendingStatus": {
-		"message": "pendente",
+		"message": "đang chờ",
 		"description": "Value of 'status' for pending saves"
 	},
 	"pendingsProcessingStatus": {
-		"message": "processando",
+		"message": "đang xử lý",
 		"description": "Value of 'status' for current saves"
 	},
 	"pendingsCancellingStatus": {
-		"message": "cancelando",
+		"message": "đang hủy",
 		"description": "Value of 'status' for cancelled saves"
 	},
 	"pendingsNoPendings": {
-		"message": "Nenhum conteúdo pendente a ser salvo",
+		"message": "Không có lượt lưu nào đang chờ",
 		"description": "Label displayed when there are no pending saves"
 	},
 	"pendingsAddUrlsButton": {
-		"message": "Adicionar URLs",
+		"message": "Thêm URL",
 		"description": "button 'Add URLs'"
 	},
 	"pendingsAddUrls": {
-		"message": "Digite uma lista de URLs, separadas por uma nova linha",
+		"message": "Nhập danh sách URL, mỗi URL một dòng",
 		"description": "Label of the add URLs input"
 	},
 	"pendingsAddUrlsOKButton": {
@@ -1182,47 +1354,51 @@
 		"description": "Add URLs popup confirm button: 'OK'"
 	},
 	"pendingsAddUrlsCancelButton": {
-		"message": "Cancelar",
+		"message": "Hủy",
 		"description": "Add URLs popup cancel button: 'Cancel'"
 	},
 	"batchSaveUrlsTitle": {
-		"message": "Salvar URLs em lote",
+		"message": "Lưu hàng loạt URL",
 		"description": "Title of the 'batch save URLs' page"
 	},
 	"batchSaveUrlsNoURLs": {
-		"message": "Nenhuma URL",
+		"message": "Không có URL nào",
 		"description": "Label displayed when there are no URLs"
 	},
 	"batchSaveUrlsAddUrlButton": {
-		"message": "Adicionar URL",
+		"message": "Thêm URL",
 		"description": "label of the button 'Add URL'"
 	},
 	"batchSaveUrlsAddUrlsButton": {
-		"message": "Adicionar URLs...",
+		"message": "Thêm các URL…",
 		"description": "label of the button 'Add URLs...'"
 	},
 	"batchSaveUrlsRemoveAllButton": {
-		"message": "Remover tudo",
+		"message": "Gỡ bỏ tất cả",
 		"description": "label of the button 'Remove all'"
 	},
 	"batchSaveUrlsSavePagesButton": {
-		"message": "Salvar as páginas",
+		"message": "Lưu các trang",
 		"description": "label of the button 'Save pages'"
+	},
+	"batchSaveUrlsAddToArchiveButton": {
+		"message": "Thêm vào tệp lưu trữ đang tạo",
+		"description": "Button label in the 'batch save URLs' page: 'Add to the archive in progress'"
 	},
 	"batchSaveUrlsURLTitle": {
 		"message": "URL",
 		"description": "Title of the column in the table of the URLs"
 	},
 	"batchSaveUrlsProfileAuto": {
-		"message": "Perfil conforme as regras e a seleção atual",
+		"message": "Hồ sơ theo quy tắc và lựa chọn hiện tại",
 		"description": "First entry of the profile dropdown of the 'batch save URLs' page: the profile of each URL comes from the rules and from the profile selected in the options page"
 	},
 	"batchSaveUrlsSkippedByRule": {
-		"message": "Ignorada: uma regra associa esta página ao perfil desativado",
+		"message": "Đã bỏ qua: một quy tắc gán trang này cho hồ sơ đã tắt",
 		"description": "Status displayed next to a URL the batch save skipped because its rule maps it to the disabled profile"
 	},
 	"optionSaveToRestFormApi": {
-		"message": "enviar para um API de formulário REST",
+		"message": "tải lên REST Form API",
 		"description": "Options page label: 'upload to a REST Form API'"
 	},
 	"optionRestFormApiUrl": {
@@ -1230,67 +1406,67 @@
 		"description": "Options page label: 'URL'"
 	},
 	"optionRestFormApiToken": {
-		"message": "token de autorização",
+		"message": "mã ủy quyền",
 		"description": "Options page label: 'authorization token'"
 	},
 	"optionRestFormApiFileFieldName": {
-		"message": "nome do campo de dados do arquivo",
+		"message": "tên trường dữ liệu bản lưu trữ",
 		"description": "Options page label: 'archive data field name'"
 	},
 	"optionRestFormApiUrlFieldName": {
-		"message": "nome do campo URL do arquivo",
+		"message": "tên trường URL bản lưu trữ",
 		"description": "Options page label: 'archive URL field name'"
 	},
 	"optionsEditorTitle": {
-		"message": "Editor de opções",
+		"message": "Trình chỉnh sửa tùy chọn",
 		"description": "Options title: 'Options editor'"
 	},
 	"optionsEditorSaveButton": {
-		"message": "Salvar",
+		"message": "Lưu",
 		"description": "Options editor button: 'Save'"
 	},
 	"optionsEditorConfigSaved": {
-		"message": "Configuração salva",
+		"message": "Đã lưu cấu hình",
 		"description": "Options editor message: 'Configuration saved'"
 	},
 	"optionsEditorInvalidJSON": {
-		"message": "JSON inválido",
+		"message": "JSON không hợp lệ",
 		"description": "Options editor error message: 'Invalid JSON'"
 	},
 	"optionsMenusSubTitle": {
-		"message": "Menus",
+		"message": "Menu",
 		"description": "Options sub-title: 'Menus'"
 	},
 	"optionMenusEditor": {
-		"message": "escolher as entradas exibidas nos menus e a ordem delas (compartilhadas por todos os perfis)",
+		"message": "chọn các mục hiển thị trong menu và thứ tự của chúng (dùng chung cho mọi hồ sơ)",
 		"description": "Options page label: 'choose the entries displayed in the menus and their order (shared by all profiles)'"
 	},
 	"optionMenusEditorLink": {
-		"message": "Abrir o editor de menus...",
+		"message": "Mở trình chỉnh sửa menu…",
 		"description": "Options page link: 'Open the menu editor...'"
 	},
 	"optionMenusDefault": {
-		"message": "menus padrão",
+		"message": "menu mặc định",
 		"description": "Options page state: 'default menus'"
 	},
 	"optionMenusCustomized": {
-		"message": "menus personalizados",
+		"message": "menu đã tùy chỉnh",
 		"description": "Options page state: 'customized menus'"
 	},
 	"menuSubmenu": {
-		"message": "Submenu",
+		"message": "Menu con",
 		"description": "Menu editor entry: 'Submenu'"
 	},
 	"menuSeparator": {
-		"message": "Separador",
+		"message": "Dấu phân cách",
 		"description": "Menu editor entry: 'Separator'"
 	},
 	"menusTitle": {
-		"message": "Editor de menus",
+		"message": "Trình chỉnh sửa menu",
 		"description": "Menu editor title"
 	},
 	"menusSubTitle": {
-		"message": "Escolha o que aparece em cada menu do SingleFile e em que ordem. Essas configurações são compartilhadas por todos os perfis.",
+		"message": "Chọn những gì xuất hiện trong từng menu của SingleFile và thứ tự của chúng. Các cài đặt này được dùng chung cho mọi hồ sơ.",
 		"description": "Menu editor sub-title"
 	},
 	"menusSurfaceLabel": {
@@ -1298,235 +1474,335 @@
 		"description": "Menu editor label of the menu selector"
 	},
 	"menusSurfacePage": {
-		"message": "Menu de contexto da página",
+		"message": "Menu ngữ cảnh của trang",
 		"description": "Menu editor menu name: 'Page context menu'"
 	},
 	"menusSurfaceButton": {
-		"message": "Menu do botão",
+		"message": "Menu của nút",
 		"description": "Menu editor menu name: 'Button menu'"
 	},
 	"menusSurfaceTab": {
-		"message": "Menu da aba",
+		"message": "Menu của thẻ",
 		"description": "Menu editor menu name: 'Tab menu'"
 	},
 	"menusUseForAllButton": {
-		"message": "Usar em todos os menus",
+		"message": "Dùng cho mọi menu",
 		"description": "Menu editor button: 'Use for all menus'"
 	},
 	"menusUseForAllTooltip": {
-		"message": "Substituir os outros menus por este",
+		"message": "Thay thế các menu khác bằng menu này",
 		"description": "Menu editor tooltip of the 'Use for all menus' button"
 	},
 	"menusUseForAllStatus": {
-		"message": "Todos os menus agora usam estas entradas.",
-		"description": "Menu editor status after using a layout for all menus"
+		"message": "Tất cả các menu giờ đều dùng các mục này.",
+		"description": "Menu editor status after applying the entries of a menu to all the menus"
 	},
 	"menusContextPage": {
-		"message": "Página",
+		"message": "Trang",
 		"description": "Menu editor context: 'Page'"
 	},
 	"menusContextSelection": {
-		"message": "Seleção",
+		"message": "Vùng chọn",
 		"description": "Menu editor context: 'Selection'"
 	},
 	"menusContextFrame": {
-		"message": "Frame",
+		"message": "Khung",
 		"description": "Menu editor context: 'Frame'"
 	},
 	"menusContextLink": {
-		"message": "Link",
+		"message": "Liên kết",
 		"description": "Menu editor context: 'Link'"
 	},
 	"menusHintPage": {
-		"message": "Exibido ao clicar com o botão direito em uma página. As entradas em cinza não aparecem no contexto selecionado.",
+		"message": "Hiển thị khi nhấp chuột phải vào trang. Các mục bị làm mờ không xuất hiện trong ngữ cảnh đã chọn.",
 		"description": "Menu editor hint of the page context menu"
 	},
 	"menusHintButton": {
-		"message": "Exibido ao clicar com o botão direito no botão do SingleFile na barra de ferramentas.",
+		"message": "Hiển thị khi nhấp chuột phải vào nút SingleFile trên thanh công cụ.",
 		"description": "Menu editor hint of the button menu"
 	},
 	"menusHintTab": {
-		"message": "Exibido ao clicar com o botão direito em uma aba.",
+		"message": "Hiển thị khi nhấp chuột phải vào một thẻ.",
 		"description": "Menu editor hint of the tab menu"
 	},
 	"menusAddLabel": {
-		"message": "Adicionar",
+		"message": "Thêm",
 		"description": "Menu editor label of the entry selector"
 	},
 	"menusAddButton": {
-		"message": "Adicionar",
+		"message": "Thêm",
 		"description": "Menu editor button: 'Add'"
 	},
 	"menusEditHint": {
-		"message": "As novas entradas são inseridas após a entrada selecionada, ou dentro de um submenu selecionado. Arraste para reordenar, solte sobre um submenu para aninhar, clique duas vezes em um rótulo para renomeá-lo e pressione Delete para remover.",
+		"message": "Mục mới được thêm sau mục đang chọn, hoặc vào trong menu con đang chọn. Kéo để sắp xếp lại, thả vào một menu con để lồng vào, nhấp đúp vào nhãn để đổi tên, nhấn Delete để gỡ bỏ.",
 		"description": "Menu editor hint about editing"
 	},
 	"menusDynamicBadge": {
-		"message": "dinâmica",
+		"message": "động",
 		"description": "Menu editor badge of the entries managed by SingleFile"
 	},
 	"menusRemoveTooltip": {
-		"message": "Remover deste menu",
+		"message": "Gỡ bỏ khỏi menu này",
 		"description": "Menu editor tooltip of the remove button"
 	},
 	"menusActionLimitLine": {
-		"message": "Somente as primeiras $1 entradas são exibidas",
+		"message": "Chỉ hiển thị $1 mục đầu tiên",
 		"description": "Menu editor line marking the entries hidden by the browser in the button menu"
 	},
 	"menusActionLimitNote": {
-		"message": "O navegador exibe no máximo $1 entradas de primeiro nível no menu do botão.",
+		"message": "Trình duyệt chỉ hiển thị tối đa $1 mục cấp cao nhất trong menu của nút.",
 		"description": "Menu editor note about the limit of top-level entries in the button menu"
 	},
 	"menusActionLimitLineWrapped": {
-		"message": "O Firefox move as entradas a seguir para um submenu 'SingleFile'",
+		"message": "Firefox chuyển các mục sau vào menu con “SingleFile”",
 		"description": "Menu editor line marking the entries Firefox moves into an automatic submenu in the button menu"
 	},
 	"menusActionLimitNoteWrapped": {
-		"message": "O Firefox mantém as primeiras $1 entradas de primeiro nível no menu do botão e move as demais para um submenu 'SingleFile'.",
+		"message": "Firefox giữ $1 mục cấp cao nhất đầu tiên trong menu của nút và chuyển các mục còn lại vào menu con “SingleFile”.",
 		"description": "Menu editor note about Firefox moving the extra top-level entries of the button menu into an automatic submenu"
 	},
 	"menusWrapButton": {
-		"message": "Agrupar o restante em um submenu",
+		"message": "Gộp các mục còn lại vào menu con",
 		"description": "Menu editor button: 'Wrap the rest in a submenu'"
 	},
 	"menusMoreSubmenu": {
-		"message": "Mais...",
+		"message": "Khác…",
 		"description": "Menu editor default label of the submenu created to wrap the hidden entries"
 	},
 	"menusInspectorEmpty": {
-		"message": "Selecione uma entrada no menu para alterar o rótulo, vinculá-la a um perfil ou escolher quando ela aparece.",
+		"message": "Chọn một mục trong menu để thay đổi nhãn, gắn mục đó với một hồ sơ hoặc chọn thời điểm mục đó xuất hiện.",
 		"description": "Menu editor text when no entry is selected"
 	},
 	"menusInspectorSeparator": {
-		"message": "Separador. Arraste-o para movê-lo e pressione Delete para removê-lo.",
+		"message": "Dấu phân cách. Kéo để di chuyển, nhấn Delete để gỡ bỏ.",
 		"description": "Menu editor text when a separator is selected"
 	},
 	"menusLabelField": {
-		"message": "Rótulo",
+		"message": "Nhãn",
 		"description": "Menu editor field: 'Label'"
 	},
 	"menusLabelHelp": {
-		"message": "Deixe em branco para usar o rótulo padrão. No Windows e no Linux, um & antes de uma letra a define como tecla de atalho.",
+		"message": "Để trống để dùng nhãn tiêu chuẩn. Trên Windows và Linux, ký tự & đặt trước một chữ cái sẽ biến chữ cái đó thành phím truy cập.",
 		"description": "Menu editor help of the 'Label' field"
 	},
 	"menusProfileField": {
-		"message": "Perfil",
+		"message": "Hồ sơ",
 		"description": "Menu editor field: 'Profile'"
 	},
 	"menusProfileNone": {
-		"message": "Perfil em uso para a página",
+		"message": "Hồ sơ đang dùng cho trang",
 		"description": "Menu editor option when no profile is bound to the entry"
 	},
 	"menusProfileHelp": {
-		"message": "Vincule esta entrada a um perfil para salvar com ele em um clique, seja qual for o perfil atual.",
+		"message": "Gắn mục này với một hồ sơ để lưu bằng hồ sơ đó chỉ với một cú nhấp, bất kể hồ sơ hiện tại là gì.",
 		"description": "Menu editor help of the 'Profile' field"
 	},
 	"menusPresentationField": {
-		"message": "Apresentação",
+		"message": "Cách trình bày",
 		"description": "Menu editor field: 'Presentation'"
 	},
 	"menusPresentationSubmenu": {
-		"message": "Um submenu 'Salvar página com perfil'",
+		"message": "Một menu con “Lưu trang với hồ sơ”",
 		"description": "Menu editor presentation option: submenu"
 	},
 	"menusPresentationInline": {
-		"message": "Uma entrada por perfil, listadas diretamente",
+		"message": "Mỗi hồ sơ một mục, liệt kê trực tiếp",
 		"description": "Menu editor presentation option: inline"
 	},
 	"menusPresentationHelp": {
-		"message": "A lista segue os perfis definidos nas opções. Para mostrar apenas alguns perfis, adicione entradas 'Salvar página' vinculadas a eles.",
+		"message": "Danh sách theo các hồ sơ được định nghĩa trong tùy chọn. Để chỉ hiển thị một số hồ sơ, hãy thêm các mục “Lưu trang” được gắn với các hồ sơ đó.",
 		"description": "Menu editor help of the 'Presentation' field"
 	},
 	"menusContentsField": {
-		"message": "Conteúdo",
+		"message": "Nội dung",
 		"description": "Menu editor field: 'Contents'"
 	},
 	"menusContentsHelp": {
-		"message": "Esta entrada é um grupo de botões de opção cujas escolhas são gerenciadas pelo SingleFile. Você pode movê-la ou renomeá-la, mas não editar as escolhas.",
+		"message": "Mục này là một nhóm nút chọn, các lựa chọn trong đó do SingleFile quản lý. Bạn có thể di chuyển hoặc đổi tên mục này, nhưng không thể sửa các lựa chọn.",
 		"description": "Menu editor help of the 'Contents' field"
 	},
 	"menusContextsField": {
-		"message": "Aparece ao clicar com o botão direito em",
+		"message": "Hiển thị khi nhấp chuột phải vào:",
 		"description": "Menu editor field: 'Appears when right-clicking'"
 	},
 	"menusAltLabelHelp": {
-		"message": "Sem um rótulo personalizado, o menu mostra '$1' quando se aplica à página.",
+		"message": "Khi không có nhãn tùy chỉnh, menu sẽ hiển thị “$1” khi mục này áp dụng cho trang.",
 		"description": "Menu editor help about the alternative label of an entry"
 	},
 	"menusSubmenuField": {
-		"message": "Submenu",
+		"message": "Menu con",
 		"description": "Menu editor field: 'Submenu'"
 	},
 	"menusSubmenuHelp": {
-		"message": "$1 entradas. Solte entradas sobre esta linha para adicioná-las.",
+		"message": "$1 mục. Thả các mục vào hàng này để thêm chúng.",
 		"description": "Menu editor help of the 'Submenu' field"
 	},
 	"menusRemoveButton": {
-		"message": "Remover deste menu",
+		"message": "Gỡ bỏ khỏi menu này",
 		"description": "Menu editor button: 'Remove from this menu'"
 	},
 	"menusPageOnly": {
-		"message": "'$1' só existe no menu de contexto da página.",
+		"message": "“$1” chỉ có trong menu ngữ cảnh của trang.",
 		"description": "Menu editor status when an entry is not allowed in a menu"
 	},
 	"menusJsonLabel": {
-		"message": "Menus em JSON",
-		"description": "Menu editor section: 'Layout as JSON'"
+		"message": "Menu dưới dạng JSON",
+		"description": "Menu editor section: 'Menus as JSON'"
 	},
 	"menusJsonApplyButton": {
-		"message": "Aplicar",
+		"message": "Áp dụng",
 		"description": "Menu editor button: 'Apply'"
 	},
 	"menusJsonInvalid": {
-		"message": "JSON inválido",
+		"message": "JSON không hợp lệ",
 		"description": "Menu editor status: 'Invalid JSON'"
 	},
 	"menusJsonIgnored": {
-		"message": "Aplicado, mas $1 entradas inválidas foram ignoradas.",
+		"message": "Đã áp dụng, nhưng $1 mục không hợp lệ đã bị bỏ qua.",
 		"description": "Menu editor status after applying JSON that contained entries which are not valid (unknown action, wrong shape)"
 	},
 	"menusUnsupportedBadge": {
-		"message": "não suportada",
+		"message": "không hỗ trợ",
 		"description": "Menu editor badge of the entries the current browser cannot show"
 	},
 	"menusUnsupportedActionHelp": {
-		"message": "Este navegador não suporta esta entrada, por isso ela não é exibida.",
+		"message": "Mục này không được hiển thị vì trình duyệt này không hỗ trợ.",
 		"description": "Menu editor note for an entry the current browser cannot show"
 	},
 	"menusProfileMissingHelp": {
-		"message": "O perfil '$1' não existe mais, por isso esta entrada usa o perfil em uso para a página.",
+		"message": "Hồ sơ “$1” không còn tồn tại. Mục này dùng hồ sơ đang dùng cho trang.",
 		"description": "Menu editor note for an entry bound to a deleted profile"
 	},
 	"menusEmptySubmenuHelp": {
-		"message": "Este submenu não tem entradas visíveis, por isso não é exibido.",
+		"message": "Menu con này không được hiển thị vì không có mục nào hiển thị.",
 		"description": "Menu editor note for a submenu whose entries are all skipped"
 	},
 	"menusResetButton": {
-		"message": "Restaurar o padrão",
+		"message": "Khôi phục mặc định",
 		"description": "Menu editor button: 'Reset to default'"
 	},
 	"menusResetConfirm": {
-		"message": "Restaurar os menus padrão?",
+		"message": "Khôi phục menu mặc định?",
 		"description": "Menu editor confirmation before restoring the default menus"
 	},
 	"menusSaveError": {
-		"message": "Não foi possível salvar os menus: $1",
+		"message": "Không thể lưu menu: $1",
 		"description": "Menu editor status when saving the layout fails (for example the sync storage quota)"
 	},
 	"menusUnsupported": {
-		"message": "Este navegador não suporta menus de extensões, então não há nada para personalizar aqui.",
+		"message": "Trình duyệt này không hỗ trợ menu tiện ích mở rộng. Không có gì để tùy chỉnh ở đây.",
 		"description": "Menu editor message shown instead of the editor when the browser has no menus API (for example on Android)"
 	},
 	"menusProfilesBadge": {
-		"message": "requer 2+ perfis",
+		"message": "cần 2+ hồ sơ",
 		"description": "Menu editor badge of the entries that only appear when more than one profile exists"
 	},
 	"menusProfilesHelp": {
-		"message": "Esta entrada só é exibida quando você tem mais de um perfil.",
+		"message": "Mục này chỉ hiển thị khi bạn có nhiều hơn một hồ sơ.",
 		"description": "Menu editor note for the entries that only appear when more than one profile exists"
 	},
 	"menusContextHelp": {
-		"message": "Esta entrada não é exibida no contexto selecionado ($1).",
+		"message": "Mục này không được hiển thị trong ngữ cảnh đã chọn ($1).",
 		"description": "Menu editor note for an entry whose contexts exclude the context selected above the list"
+	},
+	"archiveTitle": {
+		"message": "Tệp lưu trữ đang tạo",
+		"description": "Title of the 'Archive in progress' page, which lists the pages added to a multi-page archive before it is saved"
+	},
+	"archiveNoPages": {
+		"message": "Không có trang nào",
+		"description": "Text displayed in the 'Archive in progress' page when no page has been added"
+	},
+	"archiveRemoveAllButton": {
+		"message": "Gỡ bỏ tất cả",
+		"description": "Button label in the 'Archive in progress' page: 'Remove all'"
+	},
+	"archiveSaveButton": {
+		"message": "Lưu tệp lưu trữ",
+		"description": "Button label in the 'Archive in progress' page: 'Save the archive'"
+	},
+	"archiveFilenameLabel": {
+		"message": "Tên tệp",
+		"description": "Label of the file name field in the 'Archive in progress' page"
+	},
+	"archiveProfileLabel": {
+		"message": "Hồ sơ",
+		"description": "Label of the profile dropdown in the 'Archive in progress' page"
+	},
+	"archiveMoveUpButton": {
+		"message": "Di chuyển lên",
+		"description": "Tooltip of the button moving a page up in the 'Archive in progress' page"
+	},
+	"archiveMoveDownButton": {
+		"message": "Di chuyển xuống",
+		"description": "Tooltip of the button moving a page down in the 'Archive in progress' page"
+	},
+	"archiveRemoveButton": {
+		"message": "Gỡ bỏ",
+		"description": "Tooltip of the button removing a page in the 'Archive in progress' page"
+	},
+	"archiveNotSaved": {
+		"message": "không lưu được",
+		"description": "Status displayed in the 'Archive in progress' page for a page that could not be saved"
+	},
+	"archiveFailedPages": {
+		"message": "Trang không lưu được: $1",
+		"description": "Text displayed in the 'Archive in progress' page with the number of pages that could not be saved"
+	},
+	"proofsTitle": {
+		"message": "Bằng chứng tồn tại",
+		"description": "Title of the 'Proofs of existence' page"
+	},
+	"proofsNoProofs": {
+		"message": "Không có bằng chứng nào",
+		"description": "Text displayed in the 'Proofs of existence' page when it lists no proof"
+	},
+	"proofsStatePending": {
+		"message": "đang chờ",
+		"description": "State displayed in the 'Proofs of existence' page for a proof that is not in a Bitcoin block yet"
+	},
+	"proofsStateComplete": {
+		"message": "hoàn tất (khối Bitcoin $1)",
+		"description": "State displayed in the 'Proofs of existence' page for a proof that is in a Bitcoin block, with the height of the block"
+	},
+	"proofsDownloadButton": {
+		"message": "Tải xuống bằng chứng",
+		"description": "Tooltip of the button downloading a proof in the 'Proofs of existence' page"
+	},
+	"proofsRemoveButton": {
+		"message": "Gỡ bỏ",
+		"description": "Tooltip of the button removing a proof in the 'Proofs of existence' page"
+	},
+	"proofsCheckFileButton": {
+		"message": "Kiểm tra một tệp…",
+		"description": "Button label in the 'Proofs of existence' page: 'Check a file...'"
+	},
+	"proofsCheckButton": {
+		"message": "Kiểm tra ngay",
+		"description": "Button label in the 'Proofs of existence' page: 'Check now'"
+	},
+	"proofsExportButton": {
+		"message": "Xuất tất cả",
+		"description": "Button label in the 'Proofs of existence' page: 'Export all'"
+	},
+	"proofsRemoveAllButton": {
+		"message": "Gỡ bỏ tất cả",
+		"description": "Button label in the 'Proofs of existence' page: 'Remove all'"
+	},
+	"proofsRemoveAllConfirm": {
+		"message": "Gỡ bỏ tất cả bằng chứng? Bằng chứng chưa được lưu thành tệp sẽ bị mất.",
+		"description": "Confirmation displayed in the 'Proofs of existence' page before removing all the proofs"
+	},
+	"proofsFileMatch": {
+		"message": "Tệp này khớp với bằng chứng được tạo vào $1",
+		"description": "Text displayed in the 'Proofs of existence' page when the checked file matches a proof, with the date of the proof"
+	},
+	"proofsFileNoMatch": {
+		"message": "Không có bằng chứng nào khớp với tệp này",
+		"description": "Text displayed in the 'Proofs of existence' page when the checked file matches no proof"
+	},
+	"proofsCheckFailures": {
+		"message": "Không thể truy vấn một số máy chủ: $1",
+		"description": "Text displayed in the 'Proofs of existence' page with the servers that failed"
 	}
 }
