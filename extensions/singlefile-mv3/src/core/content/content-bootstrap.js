@@ -21,15 +21,18 @@
  *   Source.
  */
 
-/* global browser, document, location, setTimeout, addEventListener, XMLHttpRequest, Node, DOMParser, Blob, URL, Image, OffscreenCanvas, CustomEvent, TextDecoder */
+/* global browser, document, location, setTimeout, clearTimeout, addEventListener, XMLHttpRequest, Node, DOMParser, Blob, URL, Image, OffscreenCanvas, CustomEvent, TextDecoder, MutationObserver */
 
 const MAX_CONTENT_SIZE = 32 * (1024 * 1024);
+const AUTO_SAVE_LOAD_TIMEOUT = 30 * 1000;
 const ARCHIVE_SCAN_LENGTH = 1024 * 1024;
 
+const LOCAL_PAGE_PROTOCOLS = ["file:", "content:", "moz-extension:", "chrome-extension:", "safari-web-extension:"];
+const LOCAL_PAGE_HOSTNAMES = ["localhost", "127.0.0.1", "[::1]"];
 const singlefile = globalThis.singlefileBootstrap;
 const pendingResponses = new Map();
 
-let unloadListenerAdded, optionsAutoSave, tabId, tabIndex, autoSaveEnabled, autoSaveTimeout, autoSavingPage, pageAutoSaved, previousLocationHref, savedPageDetected, compressContent, extractDataFromPageTags, insertTextBody, insertMetaCSP;
+let unloadListenerAdded, optionsAutoSave, tabId, tabIndex, incognito, autoSaveEnabled, autoSaveTimeout, autoSavingPage, pageAutoSaved, pageCapturedBeforeUnload, previousLocationHref, savedPageDetected, savedPageDetectionComplete, compressContent, extractDataFromPageTags, insertTextBody, insertMetaCSP;
 singlefile.pageInfo = {
 	updatedResources: {},
 	visitDate: new Date()
@@ -39,6 +42,7 @@ browser.runtime.sendMessage({ method: "bootstrap.init" }).then(message => {
 	const options = message.options;
 	tabId = message.tabId;
 	tabIndex = message.tabIndex;
+	incognito = message.incognito;
 	autoSaveEnabled = message.autoSaveEnabled;
 	if (options && options.autoOpenEditor && detectSavedPage(document)) {
 		if (document.readyState == "loading") {
@@ -47,10 +51,13 @@ browser.runtime.sendMessage({ method: "bootstrap.init" }).then(message => {
 			openEditor(document);
 		}
 	} else {
-		if (document.readyState == "loading") {
-			document.addEventListener("DOMContentLoaded", refresh);
-		} else {
-			refresh();
+		refresh();
+		if (options && options.autoOpenEditor && document.readyState == "loading") {
+			document.addEventListener("DOMContentLoaded", () => {
+				if (detectSavedPage(document)) {
+					openEditor(document);
+				}
+			});
 		}
 	}
 });
@@ -86,7 +93,7 @@ function cancelSaveKeyListener(event) {
 }
 
 async function extractFile() {
-	if (document.documentElement.dataset && document.documentElement.dataset.sfz !== undefined) {
+	if (isSelfExtractingPage(document)) {
 		const data = await getContent();
 		document.querySelectorAll("#sfz-error-message").forEach(element => element.remove());
 		executeBootstrap(data);
@@ -129,8 +136,9 @@ function executeBootstrap(data) {
 
 async function onMessage(message) {
 	if (autoSaveEnabled && message.method == "content.autosave") {
+		const response = { pageAutoSaved: Boolean(pageAutoSaved) };
 		initAutoSavePage(message);
-		return {};
+		return response;
 	}
 	if (message.method == "content.maybeInit") {
 		init();
@@ -202,7 +210,7 @@ function init() {
 async function initAutoSavePage(message) {
 	optionsAutoSave = message.options;
 	if (document.readyState != "complete") {
-		await new Promise(resolve => globalThis.addEventListener("load", resolve));
+		await waitForDocumentComplete();
 	}
 	await autoSavePage();
 	if (optionsAutoSave.autoSaveRepeat) {
@@ -214,6 +222,25 @@ async function initAutoSavePage(message) {
 			}
 		}, optionsAutoSave.autoSaveRepeatDelay * 1000);
 	}
+}
+
+function waitForDocumentComplete() {
+	return new Promise(resolve => {
+		let timeoutReached;
+		const timeout = setTimeout(() => {
+			timeoutReached = true;
+			onReadyStateChange();
+		}, AUTO_SAVE_LOAD_TIMEOUT);
+		document.addEventListener("readystatechange", onReadyStateChange);
+
+		function onReadyStateChange() {
+			if (document.readyState == "complete" || (timeoutReached && document.readyState == "interactive")) {
+				clearTimeout(timeout);
+				document.removeEventListener("readystatechange", onReadyStateChange);
+				setTimeout(resolve);
+			}
+		}
+	});
 }
 
 async function autoSavePage() {
@@ -235,7 +262,7 @@ async function autoSavePage() {
 			if (optionsAutoSave.userScriptEnabled && waitForUserScript) {
 				await waitForUserScript(helper.ON_BEFORE_CAPTURE_EVENT_NAME);
 			}
-			const docData = helper.preProcessDoc(document, globalThis, optionsAutoSave);
+			const docData = helper.preProcessDoc(document, globalThis, getPreProcessOptions());
 			savePage(docData, frames);
 			if (framesSessionId) {
 				singlefile.processors.frameTree.cleanup(framesSessionId);
@@ -253,12 +280,14 @@ async function autoSavePage() {
 function refresh() {
 	if (autoSaveEnabled && optionsAutoSave && (optionsAutoSave.autoSaveUnload || optionsAutoSave.autoSaveLoadOrUnload || optionsAutoSave.autoSaveDiscard || optionsAutoSave.autoSaveRemove)) {
 		if (!unloadListenerAdded) {
-			globalThis.addEventListener("unload", onUnload);
+			globalThis.addEventListener("beforeunload", onBeforeUnload);
+			globalThis.addEventListener("pagehide", onUnload);
 			document.addEventListener("visibilitychange", onVisibilityChange);
 			unloadListenerAdded = true;
 		}
 	} else {
-		globalThis.removeEventListener("unload", onUnload);
+		globalThis.removeEventListener("beforeunload", onBeforeUnload);
+		globalThis.removeEventListener("pagehide", onUnload);
 		document.removeEventListener("visibilitychange", onVisibilityChange);
 		unloadListenerAdded = false;
 	}
@@ -270,13 +299,37 @@ function onVisibilityChange() {
 	}
 }
 
-function onUnload() {
-	if (!pageAutoSaved && (optionsAutoSave.autoSaveUnload || optionsAutoSave.autoSaveLoadOrUnload || optionsAutoSave.autoSaveRemove)) {
-		autoSaveUnloadedPage({ autoSaveUnload: optionsAutoSave.autoSaveUnload, autoSaveRemove: optionsAutoSave.autoSaveRemove });
+function onBeforeUnload() {
+	if (isUnloadedPageAutoSaved()) {
+		autoSaveUnloadedPage({
+			autoSaveUnload: optionsAutoSave.autoSaveUnload || optionsAutoSave.autoSaveLoadOrUnload,
+			autoSaveDiscard: optionsAutoSave.autoSaveDiscard,
+			autoSaveRemove: optionsAutoSave.autoSaveRemove,
+			autoSaveBeforeUnload: true
+		});
+		pageCapturedBeforeUnload = true;
 	}
 }
 
-function autoSaveUnloadedPage({ autoSaveUnload, autoSaveDiscard, autoSaveRemove }) {
+function onUnload() {
+	if (isUnloadedPageAutoSaved()) {
+		if (pageCapturedBeforeUnload) {
+			browser.runtime.sendMessage({ method: "autosave.unload", tabId });
+		} else {
+			autoSaveUnloadedPage({ autoSaveUnload: optionsAutoSave.autoSaveUnload || optionsAutoSave.autoSaveLoadOrUnload, autoSaveRemove: optionsAutoSave.autoSaveRemove });
+		}
+	}
+}
+
+function isUnloadedPageAutoSaved() {
+	return !pageAutoSaved && document.body && (optionsAutoSave.autoSaveUnload || optionsAutoSave.autoSaveLoadOrUnload || optionsAutoSave.autoSaveRemove);
+}
+
+function getPreProcessOptions() {
+	return optionsAutoSave.applyPrintStylesheets ? { ...optionsAutoSave, removeHiddenElements: false } : optionsAutoSave;
+}
+
+function autoSaveUnloadedPage({ autoSaveUnload, autoSaveDiscard, autoSaveRemove, autoSaveBeforeUnload }) {
 	const helper = singlefile.helper;
 	const waitForUserScript = globalThis[helper.WAIT_FOR_USERSCRIPT_PROPERTY_NAME];
 	let frames = [];
@@ -286,11 +339,15 @@ function autoSaveUnloadedPage({ autoSaveUnload, autoSaveDiscard, autoSaveRemove 
 	if (optionsAutoSave.userScriptEnabled && waitForUserScript) {
 		waitForUserScript(helper.ON_BEFORE_CAPTURE_EVENT_NAME);
 	}
-	const docData = helper.preProcessDoc(document, globalThis, optionsAutoSave);
-	savePage(docData, frames, { autoSaveUnload, autoSaveDiscard, autoSaveRemove });
+	const docData = helper.preProcessDoc(document, globalThis, getPreProcessOptions());
+	savePage(docData, frames, { autoSaveUnload, autoSaveDiscard, autoSaveRemove, autoSaveBeforeUnload });
+	if (frames && frames.sessionId) {
+		singlefile.processors.frameTree.cleanup(frames.sessionId);
+	}
+	helper.postProcessDoc(document, docData.markedElements, docData.invalidElements);
 }
 
-function savePage(docData, frames, { autoSaveUnload, autoSaveDiscard, autoSaveRemove } = {}) {
+function savePage(docData, frames, { autoSaveUnload, autoSaveDiscard, autoSaveRemove, autoSaveBeforeUnload } = {}) {
 	const helper = singlefile.helper;
 	const updatedResources = singlefile.pageInfo.updatedResources;
 	const visitDate = singlefile.pageInfo.visitDate.getTime();
@@ -307,6 +364,7 @@ function savePage(docData, frames, { autoSaveUnload, autoSaveDiscard, autoSaveRe
 		images: docData.images,
 		posters: docData.posters,
 		usedFonts: docData.usedFonts,
+		usedFontsCharacters: docData.usedFontsCharacters,
 		shadowRoots: docData.shadowRoots,
 		videos: docData.videos,
 		referrer: docData.referrer,
@@ -315,10 +373,12 @@ function savePage(docData, frames, { autoSaveUnload, autoSaveDiscard, autoSaveRe
 		frames: frames,
 		url: location.href,
 		updatedResources,
+		incognito,
 		visitDate,
 		autoSaveUnload,
 		autoSaveDiscard,
-		autoSaveRemove
+		autoSaveRemove,
+		autoSaveBeforeUnload
 	});
 }
 
@@ -353,6 +413,9 @@ async function openEditor(document) {
 		} else {
 			message.embeddedImage = await extractEmbeddedImage(content);
 			message.content = content instanceof Uint8Array ? Array.from(content) : content;
+		}
+		if (compressContent && (!message.truncated || message.finished)) {
+			new MutationObserver(() => browser.runtime.sendMessage({ method: "editor.reopen" }).catch(() => { })).observe(document, { childList: true });
 		}
 		await browser.runtime.sendMessage(message);
 	}
@@ -391,17 +454,28 @@ function detectArchiveOptions(content) {
 	insertMetaCSP = prologue.includes("http-equiv=content-security-policy");
 }
 
+function isSelfExtractingPage(document) {
+	const { dataset } = document.documentElement;
+	return Boolean(dataset && dataset.sfz !== undefined) ||
+		Boolean(document.getElementById("sfz-wait-message") && document.getElementById("sfz-error-message"));
+}
+
+function testLocalPage() {
+	return LOCAL_PAGE_PROTOCOLS.includes(location.protocol) || LOCAL_PAGE_HOSTNAMES.includes(location.hostname);
+}
+
 function detectSavedPage(document) {
-	if (savedPageDetected === undefined) {
+	if (!savedPageDetected && !savedPageDetectionComplete) {
+		savedPageDetectionComplete = document.readyState != "loading";
 		const helper = singlefile.helper;
 		const firstDocumentChild = document.documentElement.firstChild;
-		compressContent = document.documentElement.dataset && document.documentElement.dataset.sfz == "";
+		compressContent = isSelfExtractingPage(document);
 		extractDataFromPageTags = Boolean(document.querySelector("sfz-extra-data"));
 		insertTextBody = Boolean(document.querySelector("body > main[hidden]"));
 		insertMetaCSP = Boolean(document.querySelector("meta[http-equiv=content-security-policy]"));
-		savedPageDetected = compressContent || (
+		savedPageDetected = testLocalPage() && (compressContent || (
 			firstDocumentChild.nodeType == Node.COMMENT_NODE &&
-			(firstDocumentChild.textContent.includes(helper.COMMENT_HEADER) || firstDocumentChild.textContent.includes(helper.COMMENT_HEADER_LEGACY)));
+			(firstDocumentChild.textContent.includes(helper.COMMENT_HEADER) || firstDocumentChild.textContent.includes(helper.COMMENT_HEADER_LEGACY))));
 	}
 	return savedPageDetected;
 }
