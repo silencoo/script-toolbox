@@ -31,14 +31,20 @@ const ERR_HOST_FETCH = "Host fetch error (SingleFile)";
 const USE_HOST_FETCH = Boolean(window.wrappedJSObject);
 const HTTP_PROTOCOLS = ["http:", "https:"];
 const DOWNGRADE_EMPTY_POLICIES = ["no-referrer-when-downgrade", "strict-origin", "strict-origin-when-cross-origin"];
+const NO_REFERRER_POLICY = "no-referrer";
+const REFUSED_STATUSES = [401, 403, 404];
+const MIN_ERROR_STATUS = 400;
 const REFERRER_POLICIES = ["no-referrer", "no-referrer-when-downgrade", "origin", "origin-when-cross-origin", "same-origin", "strict-origin", "strict-origin-when-cross-origin", "unsafe-url"];
 
 const fetch = window.fetch.bind(window);
 
+const backgroundOrigins = new Set();
+const urlsRefusedToFrame = new Set();
+
 let requestId = 0, pendingResponses = new Map(), hostFetchSupported;
 
 browser.runtime.onMessage.addListener(message => {
-	if (message.method == "singlefile.fetchFrame" && window.frameId && window.frameId == message.frameId) {
+	if (message.method == "singlefile.fetchFrame" && globalThis.frameId && globalThis.frameId == message.frameId) {
 		return onFetchFrame(message);
 	}
 	if (message.method == "singlefile.fetchResponse") {
@@ -51,6 +57,7 @@ async function onFetchFrame(message) {
 		const response = await fetch(message.url, { cache: message.cache || "force-cache", headers: message.headers, referrerPolicy: "strict-origin-when-cross-origin" });
 		return {
 			status: response.status,
+			url: response.url,
 			headers: [...response.headers],
 			array: Array.from(new Uint8Array(await response.arrayBuffer()))
 		};
@@ -82,6 +89,7 @@ async function onFetchResponse(message) {
 			if (!message.truncated || message.finished) {
 				pendingResponse.resolve({
 					status: message.status,
+					url: message.url,
 					headers: getHeaders(message.headers),
 					arrayBuffer: async () => new Uint8Array(message.array).buffer
 				});
@@ -110,6 +118,7 @@ async function hostFetch(url, options) {
 						if (event.detail.response) {
 							resolve({
 								status: event.detail.status,
+								url: event.detail.responseURL,
 								headers: getHeaders(event.detail.headers),
 								arrayBuffer: async () => event.detail.response
 							});
@@ -134,48 +143,110 @@ export {
 	frameFetch
 };
 
-async function fetchResource(url, options = {}, useHostFetch = true) {
-	try {
-		const fetchOptions = {
-			cache: options.cache || "force-cache",
-			headers: options.headers,
-			referrerPolicy: isStylesheetReferrerEmpty(url, options) ? "no-referrer" : options.referrerPolicy || "strict-origin-when-cross-origin"
-		};
-		let response;
+async function fetchResource(url, options = {}) {
+	const fetchOptions = {
+		cache: options.cache || "force-cache",
+		headers: options.headers,
+		referrerPolicy: isStylesheetReferrerEmpty(url, options) ? NO_REFERRER_POLICY : options.referrerPolicy || undefined
+	};
+	const useHostFetch = !options.referrer || USE_HOST_FETCH;
+	const backgroundOrigin = getBackgroundOrigin(url, options);
+	let refusedResponse, documentFetchFailed, backgroundResponse, backgroundError;
+	const refusedToFrame = urlsRefusedToFrame.delete(url);
+	if (refusedToFrame || backgroundOrigins.has(backgroundOrigin)) {
 		try {
-			if ((options.referrer && !USE_HOST_FETCH) || !useHostFetch) {
-				response = await fetch(url, fetchOptions);
-			} else {
-				response = await hostFetch(url, fetchOptions);
-			}
-			if (response.status == 401 || response.status == 403 || response.status == 404) {
-				if (fetchOptions.referrerPolicy != "no-referrer" && !options.referrer) {
-					response = await fetchResource(url, { ...fetchOptions, referrerPolicy: "no-referrer" }, useHostFetch);
-				}
+			backgroundResponse = await backgroundFetch(url, options);
+			if (backgroundResponse.status < MIN_ERROR_STATUS) {
+				return backgroundResponse;
 			}
 		} catch (error) {
-			if (error && error.message == ERR_HOST_FETCH) {
-				response = await fetchResource(url, { ...fetchOptions }, false);
-			} else if (fetchOptions.referrerPolicy != "no-referrer" && !options.referrer) {
-				response = await fetchResource(url, { ...fetchOptions, referrerPolicy: "no-referrer" }, useHostFetch);
-			} else {
-				throw error;
-			}
+			backgroundError = error;
 		}
-		return response;
+	}
+	try {
+		let response = await documentFetch(url, fetchOptions, useHostFetch);
+		if (REFUSED_STATUSES.includes(response.status) && fetchOptions.referrerPolicy != NO_REFERRER_POLICY) {
+			refusedResponse = response;
+			response = await documentFetch(url, { ...fetchOptions, referrerPolicy: NO_REFERRER_POLICY }, useHostFetch);
+		}
+		if (REFUSED_STATUSES.includes(response.status)) {
+			refusedResponse = response;
+		} else {
+			return response;
+		}
 		// eslint-disable-next-line no-unused-vars
 	} catch (error) {
-		requestId++;
-		const promise = new Promise((resolve, reject) => pendingResponses.set(requestId, { resolve, reject }));
-		await sendMessage({ method: "singlefile.fetch", url, requestId, referrer: options.referrer, headers: options.headers, cache: options.cache });
-		return promise;
+		documentFetchFailed = true;
+	}
+	try {
+		if (backgroundError) {
+			throw backgroundError;
+		}
+		if (!backgroundResponse) {
+			backgroundResponse = await backgroundFetch(url, options);
+			if (documentFetchFailed && backgroundOrigin && backgroundResponse.status < MIN_ERROR_STATUS) {
+				backgroundOrigins.add(backgroundOrigin);
+			}
+		}
+		return backgroundResponse;
+	} catch (error) {
+		if (refusedResponse) {
+			return refusedResponse;
+		} else {
+			throw error;
+		}
 	}
 }
 
+function getBackgroundOrigin(url, options) {
+	try {
+		const { protocol, origin } = new URL(url);
+		if (USE_HOST_FETCH && HTTP_PROTOCOLS.includes(protocol) && origin != globalThis.location.origin) {
+			return JSON.stringify([origin, options.headers && options.headers.accept]);
+		}
+	} catch {
+		// ignored
+	}
+}
+
+function testBackgroundFirst(url) {
+	try {
+		const { protocol, origin } = new URL(url);
+		return !USE_HOST_FETCH && HTTP_PROTOCOLS.includes(protocol) && origin != globalThis.location.origin;
+	} catch {
+		return false;
+	}
+}
+
+async function documentFetch(url, fetchOptions, useHostFetch) {
+	if (useHostFetch) {
+		try {
+			return await hostFetch(url, fetchOptions);
+		} catch (error) {
+			if (!error || error.message != ERR_HOST_FETCH) {
+				throw error;
+			}
+		}
+	}
+	return fetch(url, fetchOptions);
+}
+
+async function backgroundFetch(url, options) {
+	requestId++;
+	const promise = new Promise((resolve, reject) => pendingResponses.set(requestId, { resolve, reject }));
+	await sendMessage({ method: "singlefile.fetch", url, requestId, referrer: options.referrer, headers: options.headers, cache: options.cache, anonymous: options.anonymous });
+	return promise;
+}
+
 async function frameFetch(url, options) {
-	const response = await sendMessage({ method: "singlefile.fetchFrame", url, frameId: options.frameId, referrer: options.referrer, headers: options.headers, cache: options.cache });
+	const response = await browser.runtime.sendMessage({ method: "singlefile.fetchFrame", url, frameId: options.frameId, referrer: options.referrer, headers: options.headers, cache: options.cache });
+	if (response && response.error && testBackgroundFirst(url)) {
+		urlsRefusedToFrame.add(url);
+	}
+	checkResponse(response);
 	return {
 		status: response.status,
+		url: response.url,
 		headers: getHeaders(response.headers),
 		arrayBuffer: async () => new Uint8Array(response.array).buffer
 	};
@@ -214,9 +285,12 @@ function getHeaders(headers) {
 
 async function sendMessage(message) {
 	const response = await browser.runtime.sendMessage(message);
+	checkResponse(response);
+	return response;
+}
+
+function checkResponse(response) {
 	if (!response || response.error) {
 		throw new Error(response && response.error && response.error.toString());
-	} else {
-		return response;
 	}
 }

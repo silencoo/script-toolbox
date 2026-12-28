@@ -26,6 +26,7 @@
 import * as config from "./../../core/bg/config.js";
 import { queryTabs } from "./../../core/bg/tabs-util.js";
 import * as tabsData from "./../../core/bg/tabs-data.js";
+import * as proofsStore from "./../../core/bg/proofs-store.js";
 
 import { refreshAutoSaveTabs } from "./../../core/bg/autosave-util.js";
 import * as button from "./ui-button.js";
@@ -43,7 +44,7 @@ const SURFACE_CONTEXTS = {
 	button: ["action"],
 	tab: ["tab"]
 };
-const EDITOR_HIDDEN_ACTIONS = ["edit-and-save-page", "save-selected-links", "save-selection", "save-frame", "auto-save", "domain-rule"];
+const EDITOR_HIDDEN_ACTIONS = ["edit-and-save-page", "save-selected-links", "save-selection", "edit-and-save-selection", "save-frame", "auto-save", "domain-rule", "add-tab-to-archive"];
 const AUTO_SAVE_MODES = [
 	{ mode: "disabled", labelKey: "menuAutoSaveDisabled" },
 	{ mode: "tab", labelKey: "menuAutoSaveTab" },
@@ -54,6 +55,8 @@ const MENU_CREATE_DOMAIN_RULE_MESSAGE = browser.i18n.getMessage("menuCreateDomai
 const MENU_UPDATE_RULE_MESSAGE = browser.i18n.getMessage("menuUpdateRule");
 const PROFILE_DEFAULT_SETTINGS_MESSAGE = browser.i18n.getMessage("profileDefaultSettings");
 const REFRESH_MENUS_DELAY = 1000;
+const PROOFS_ACTION = "view-proofs";
+const PROOF_METHOD_OPENTIMESTAMPS = "opentimestamps";
 
 const menusCheckedState = new Map();
 const menusTitleState = new Map();
@@ -71,6 +74,7 @@ export {
 	refreshTab as onTabActivated,
 	refreshTab as onInit,
 	createMenus as refreshTab,
+	refreshMenus,
 	init
 };
 
@@ -119,7 +123,8 @@ async function buildMenus(tab) {
 			profiles,
 			profileNames: Object.keys(profiles),
 			allTabsData,
-			rule: tab && tab.url ? await config.getRule(tab.url, true) : undefined
+			rule: tab && tab.url ? await config.getRule(tab.url, true) : undefined,
+			proofsEntryDisplayed: await isProofsEntryDisplayed(profiles)
 		};
 		if (options.contextMenuEnabled) {
 			createEntries("page", layout.page, state);
@@ -138,6 +143,18 @@ async function buildMenus(tab) {
 	}
 }
 
+async function isProofsEntryDisplayed(profiles) {
+	if (Object.values(profiles).some(profile => profile.addProof && profile.proofMethod == PROOF_METHOD_OPENTIMESTAMPS)) {
+		return true;
+	}
+	try {
+		return Boolean(await proofsStore.count());
+		// eslint-disable-next-line no-unused-vars
+	} catch (error) {
+		return false;
+	}
+}
+
 function createEntries(surface, entries, state, parentId) {
 	entries.forEach((entry, index) => createEntry(surface, entry, (parentId || surface) + "-" + index, state, parentId));
 }
@@ -146,6 +163,9 @@ function isRenderable(surface, entry, state) {
 	const definition = ACTIONS[entry.action];
 	if (!definition || (definition.surfaces && !definition.surfaces.includes(surface)) || !getContexts(surface, entry).length) {
 		return false;
+	}
+	if (entry.action == PROOFS_ACTION) {
+		return state.proofsEntryDisplayed;
 	}
 	if (definition.dynamic && definition.dynamic != "radio-autosave") {
 		return state.profileNames.length > 1;
@@ -326,6 +346,9 @@ async function initialize() {
 		if (item.action == "save-selection") {
 			business.saveTabs([tab], Object.assign(profileOptions, { selected: true }));
 		}
+		if (item.action == "edit-and-save-selection") {
+			business.saveTabs([tab], Object.assign(profileOptions, { selected: true, openEditor: true }));
+		}
 		if (item.action == "save-frame") {
 			business.saveTabs([tab], { frameId: event.frameId });
 		}
@@ -340,6 +363,44 @@ async function initialize() {
 		if (item.action == "save-all-tabs") {
 			const tabs = await queryTabs({ currentWindow: true });
 			business.saveTabs(tabs, profileOptions);
+		}
+		if (item.action == "save-tab-group") {
+			business.saveTabGroup(tab, profileOptions);
+		}
+		if (item.action == "save-selected-tabs-in-archive") {
+			const tabs = await queryTabs({ currentWindow: true, highlighted: true });
+			business.saveTabsInArchive(tabs, profileOptions);
+		}
+		if (item.action == "save-unpinned-tabs-in-archive") {
+			const tabs = await queryTabs({ currentWindow: true, pinned: false });
+			business.saveTabsInArchive(tabs, profileOptions);
+		}
+		if (item.action == "save-all-tabs-in-archive") {
+			const tabs = await queryTabs({ currentWindow: true });
+			business.saveTabsInArchive(tabs, profileOptions);
+		}
+		if (item.action == "save-tab-group-in-archive") {
+			business.saveTabGroupInArchive(tab, profileOptions);
+		}
+		if (item.action == "add-tab-to-archive") {
+			if (event.linkUrl) {
+				business.addUrlsToArchive([event.linkUrl], item.profileName, tab);
+			} else {
+				business.addTabsToArchive([tab], profileOptions);
+			}
+		}
+		if (item.action == "add-selected-tabs-to-archive") {
+			const tabs = await queryTabs({ currentWindow: true, highlighted: true });
+			business.addTabsToArchive(tabs, profileOptions);
+		}
+		if (item.action == "add-tab-group-to-archive") {
+			business.addTabGroupToArchive(tab, profileOptions);
+		}
+		if (item.action == "view-archive") {
+			await browser.tabs.create({ active: true, url: "/src/ui/pages/archive.html" });
+		}
+		if (item.action == "view-proofs") {
+			await browser.tabs.create({ active: true, url: "/src/ui/pages/proofs.html" });
 		}
 		if (item.action == "batch-save-urls") {
 			business.batchSaveUrls();
@@ -454,6 +515,7 @@ async function refreshTab(tab) {
 					promises.push(menus.update(id, { visible: !options.openEditor || savedPageDetected }));
 				});
 				getItems("save-selection").forEach(([id]) => promises.push(menus.update(id, { visible: !options.saveRawPage })));
+				getItems("edit-and-save-selection").forEach(([id]) => promises.push(menus.update(id, { visible: !options.saveRawPage && !options.openEditor })));
 				const [profiles, rule] = await Promise.all([config.getProfiles(), config.getRule(tab.url, true)]);
 				const profileNames = Object.keys(profiles);
 				if (profileNames.length > 1) {

@@ -41,7 +41,7 @@ if (typeof globalThis == "undefined") {
 		}
 	}
 
-	globalThis.__defineGetter__("browser", () => ({
+	const browserAPI = {
 		action: {
 			onClicked: {
 				addListener: listener => nativeAPI.action.onClicked.addListener(listener)
@@ -84,6 +84,9 @@ if (typeof globalThis == "undefined") {
 			getUILanguage: () => nativeAPI.i18n.getUILanguage(),
 			getMessage: (messageName, substitutions) => nativeAPI.i18n.getMessage(messageName, substitutions)
 		},
+		extension: {
+			isAllowedFileSchemeAccess: () => new Promise(resolve => nativeAPI.extension.isAllowedFileSchemeAccess(resolve))
+		},
 		identity: {
 			// "identity" is an optional permission, so nativeAPI.identity is undefined
 			// until it is granted. The getters below allow callers to feature-detect it
@@ -118,6 +121,7 @@ if (typeof globalThis == "undefined") {
 		},
 		permissions: {
 			request: permissions => nativeAPI.permissions.request(permissions),
+			contains: permissions => nativeAPI.permissions.contains(permissions),
 			remove: permissions => nativeAPI.permissions.remove(permissions)
 		},
 		runtime: {
@@ -198,7 +202,7 @@ if (typeof globalThis == "undefined") {
 				}
 			}),
 			getURL: (path) => nativeAPI.runtime.getURL(path),
-			getContexts: (filter) => nativeAPI.runtime.getContexts(filter),
+			getContexts: nativeAPI.runtime.getContexts && ((filter) => nativeAPI.runtime.getContexts(filter)),
 			get lastError() {
 				return nativeAPI.runtime.lastError;
 			}
@@ -217,11 +221,23 @@ if (typeof globalThis == "undefined") {
 				addListener: listener => nativeAPI.storage.onChanged.addListener(listener),
 				removeListener: listener => nativeAPI.storage.onChanged.removeListener(listener)
 			},
+			session: {
+				set: value => nativeAPI.storage.session.set(value),
+				get: keys => nativeAPI.storage.session.get(keys),
+				remove: keys => nativeAPI.storage.session.remove(keys)
+			},
 			sync: {
 				set: value => nativeAPI.storage.sync.set(value),
 				get: keys => nativeAPI.storage.sync.get(keys),
 				clear: () => nativeAPI.storage.sync.clear(),
 				remove: keys => nativeAPI.storage.sync.remove(keys)
+			}
+		},
+		tabGroups: {
+			get: groupId => nativeAPI.tabGroups.get(groupId),
+			query: options => nativeAPI.tabGroups.query(options),
+			onUpdated: {
+				addListener: listener => nativeAPI.tabGroups.onUpdated.addListener(listener)
 			}
 		},
 		tabs: {
@@ -260,7 +276,9 @@ if (typeof globalThis == "undefined") {
 			}),
 			query: options => nativeAPI.tabs.query(options),
 			create: createProperties => nativeAPI.tabs.create(createProperties),
+			duplicate: (tabId, duplicateProperties) => nativeAPI.tabs.duplicate(tabId, duplicateProperties),
 			get: options => nativeAPI.tabs.get(options),
+			reload: tabId => nativeAPI.tabs.reload(tabId),
 			remove: tabId => nativeAPI.tabs.remove(tabId),
 			update: (tabId, updateProperties) => nativeAPI.tabs.update(tabId, updateProperties)
 		},
@@ -280,6 +298,8 @@ if (typeof globalThis == "undefined") {
 		declarativeNetRequest: {
 			updateSessionRules: parameters => nativeAPI.declarativeNetRequest.updateSessionRules(parameters)
 		}
-	}));
+	};
+
+	Object.defineProperty(globalThis, "browser", { value: browserAPI, configurable: true, enumerable: true, writable: true });
 
 })();

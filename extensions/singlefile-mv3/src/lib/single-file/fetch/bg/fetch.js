@@ -40,7 +40,7 @@ browser.runtime.onMessage.addListener((message, sender) => {
 async function onRequest(message, sender) {
 	if (message.method == "singlefile.fetch") {
 		try {
-			const response = await fetchResource(message.url, { referrer: message.referrer, headers: message.headers });
+			const response = await fetchResource(message.url, { referrer: message.referrer, headers: message.headers, credentials: message.anonymous || sender.tab.incognito ? "omit" : undefined });
 			return sendResponse(sender.tab.id, message.requestId, response);
 		} catch (error) {
 			return sendResponse(sender.tab.id, message.requestId, { error: error.message, array: [] });
@@ -57,6 +57,7 @@ async function sendResponse(tabId, requestId, response) {
 			requestId,
 			headers: response.headers,
 			status: response.status,
+			url: response.url,
 			error: response.error
 		};
 		message.truncated = response.array.length > MAX_CONTENT_SIZE;
@@ -84,7 +85,8 @@ async function fetchResource(url, { referrer, ...fetchOptions } = {}) {
 			return {
 				array,
 				headers,
-				status
+				status,
+				url: response.url
 			};
 		} finally {
 			await disableReferrerOnError(requestId);
@@ -97,7 +99,8 @@ async function fetchResource(url, { referrer, ...fetchOptions } = {}) {
 	return {
 		array,
 		headers,
-		status
+		status,
+		url: response.url
 	};
 }
 

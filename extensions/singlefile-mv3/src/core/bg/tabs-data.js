@@ -34,12 +34,13 @@ export {
 	remove
 };
 
-function onMessage(message) {
+async function onMessage(message) {
 	if (message.method.endsWith(".get")) {
 		return getPersistent();
 	}
 	if (message.method.endsWith(".set")) {
-		return setPersistent(message.tabsData);
+		await setPersistent(message.tabsData);
+		return {};
 	}
 }
 
@@ -47,7 +48,9 @@ async function onTabReplaced(addedTabId, removedTabId) {
 	let tabsData = await getPersistent();
 	await updateTabsData(tabsData, addedTabId, removedTabId);
 	setPersistent(tabsData);
-	await updateTabsData(temporaryData, addedTabId, removedTabId);
+	if (temporaryData) {
+		await updateTabsData(temporaryData, addedTabId, removedTabId);
+	}
 }
 
 async function updateTabsData(tabsData, addedTabId, removedTabId) {
